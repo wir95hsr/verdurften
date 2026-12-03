@@ -69,7 +69,7 @@ export interface TravianetBookingParams {
   adults?: number;
 }
 
-/** Baut die parametrisierte Deep-Link-URL der Buchungsstrecke ohne Iframe. */
+/** Baut die parametrisierte Deep-Link-URL der Buchungsstrecke. */
 export function travianetBookingUrl(p: TravianetBookingParams = {}): string {
   const view = p.view ?? (p.rgn || p.htln ? 'hotel' : 'region');
   const q: string[] = [];
