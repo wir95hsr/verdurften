@@ -208,11 +208,11 @@ const popularThemeCombos = [
           </div>
 
           <h1 class="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Zu viel Alltag? Zeit zu <span class="bg-gradient-to-r from-coral-400 via-amber-300 to-lagoon-400 bg-clip-text text-transparent">verduften.</span>
+            Schluss mit Alltag. <span class="bg-gradient-to-r from-coral-400 via-coral-500 to-mint-400 bg-clip-text text-transparent">Einfach verduften.</span>
           </h1>
 
           <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg">
-            Vergleiche Pauschalreisen, Last-Minute-Fluchten &amp; Top-Hotels aller großen Veranstalter – schnell, transparent und zum echten Bestpreis.
+            Handverlesene Pauschalreisen &amp; Last-Minute-Fluchten zum Direktpreis – alle großen Veranstalter im echten Preis-Check.
           </p>
 
           <!-- Theme Quick Links -->
@@ -254,18 +254,18 @@ const popularThemeCombos = [
                 <span class="rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold text-white shadow-md">
                   🏆 {topDeal.badge}
                 </span>
-                <span class="inline-flex -rotate-3 items-center rounded-lg border-2 border-dashed border-amber-300/90 bg-ocean-950/95 px-2.5 py-1 font-display text-xs font-extrabold text-amber-300 shadow-lg">
-                  -{topDeal.discountPercent} %
+                <span class="inline-flex -rotate-2 items-center rounded-lg bg-mint-500 px-2.5 py-1 font-display text-xs font-extrabold text-white shadow-lg ring-1 ring-white/25">
+                  {formatPrice(topDeal.originalPrice - topDeal.price)} gespart
                 </span>
               </div>
 
               <div class="absolute inset-x-0 bottom-0 p-4">
                 <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-ocean-950/90 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/20 backdrop-blur-sm">
-                  <span class="text-emerald-400">★ {topDealHotel?.recommendationRate ?? 97} % Weiterempfehlung</span>
+                  <span class="text-mint-400">★ {topDealHotel?.recommendationRate ?? 97} % Weiterempfehlung</span>
                   <span class="text-white/40">·</span>
-                  <span class="text-amber-300">{topDeal.nights} Nächte</span>
+                  <span class="text-white">{topDeal.nights} Nächte</span>
                   <span class="text-white/40">·</span>
-                  <span class="text-lagoon-400">{topDeal.board}</span>
+                  <span class="text-mint-400">{topDeal.board}</span>
                 </div>
                 <h2 class="mt-2 font-display text-lg font-extrabold leading-snug text-white drop-shadow">
                   {topDeal.shortTitle}
@@ -277,17 +277,19 @@ const popularThemeCombos = [
               <div>
                 <div class="flex items-center gap-2 text-xs">
                   <span class="text-white/60 line-through tabular-price">{formatPrice(topDeal.originalPrice)}</span>
-                  <span class="font-bold text-emerald-400">Spare {formatPrice(topDeal.originalPrice - topDeal.price)}</span>
+                  <span class="font-bold text-mint-400">
+                    nur {formatPrice(Math.round(topDeal.price / Math.max(1, topDeal.nights)))} / Nacht inkl. Flug
+                  </span>
                 </div>
                 <div class="font-display text-2xl font-extrabold text-white tabular-price">
                   ab {formatPrice(topDeal.price)}
                 </div>
                 <span class="block text-[11px] font-medium text-white/75">
-                  p. P. inkl. Flug · Angebot beim Reiseanbieter prüfen
+                  p. P. inkl. Flug · Weiterleitung zum Veranstalter
                 </span>
               </div>
-              <span class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-coral-500 px-4 py-2.5 font-display text-sm font-bold text-white shadow-md transition group-hover:bg-coral-400">
-                Zum Deal →
+              <span class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-coral-500 px-4 py-2.5 font-display text-sm font-extrabold text-white shadow-md transition group-hover:bg-coral-400">
+                Jetzt verduften →
               </span>
             </div>
           </a>
@@ -699,11 +701,26 @@ const popularThemeCombos = [
       const moreWrap = document.getElementById('deal-feed-more-wrap');
       const moreBtn = document.getElementById('deal-feed-more-btn');
       const catButtons = Array.from(document.querySelectorAll('[data-feed-category]'));
+      const budgetChips = Array.from(document.querySelectorAll('[data-budget-chip]'));
 
       if (!grid) return;
 
       let activeCategory = 'alle';
+      let activeBudgetMin = 0;
+      let activeBudgetMax = 99999;
+      let activeBudgetLabel = '';
       let showAll = false;
+
+      function syncBudgetChipsUi() {
+        budgetChips.forEach((chip) => {
+          const min = Number(chip.getAttribute('data-budget-min') || 0);
+          const max = Number(chip.getAttribute('data-budget-max') || 99999);
+          const isSelected = activeBudgetLabel !== '' && min === activeBudgetMin && max === activeBudgetMax;
+          chip.className = isSelected
+            ? 'budget-chip cursor-pointer rounded-full border border-ocean-900 bg-ocean-900 px-3 py-1.5 font-bold text-white shadow-sm transition'
+            : 'budget-chip cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600';
+        });
+      }
 
       function updateFeed() {
         const selectedCountry = countrySelect ? countrySelect.value : 'alle';
@@ -719,7 +736,8 @@ const popularThemeCombos = [
           return Number(cb.dataset.hot) - Number(ca.dataset.hot);
         });
 
-        const hasFilter = activeCategory !== 'alle' || selectedCountry !== 'alle';
+        const hasBudget = activeBudgetLabel !== '';
+        const hasFilter = activeCategory !== 'alle' || selectedCountry !== 'alle' || hasBudget;
         const limit = showAll || hasFilter ? 999 : 9;
 
         let matchedCount = 0;
@@ -727,9 +745,11 @@ const popularThemeCombos = [
 
         slots.forEach((slot) => {
           const card = slot.querySelector('[data-deal-card]');
+          const price = card ? Number(card.dataset.price) : 0;
           const matchCat = activeCategory === 'alle' || (card && card.dataset.category === activeCategory);
           const matchCountry = selectedCountry === 'alle' || (card && card.dataset.country === selectedCountry);
-          const ok = matchCat && matchCountry;
+          const matchBudget = !hasBudget || (price >= activeBudgetMin && price <= activeBudgetMax);
+          const ok = matchCat && matchCountry && matchBudget;
 
           if (ok) {
             matchedCount++;
@@ -743,10 +763,11 @@ const popularThemeCombos = [
         });
 
         if (countEl) {
+          const budgetNote = hasBudget ? ` · Budget: ${activeBudgetLabel}` : '';
           countEl.textContent =
             visibleCount < matchedCount
-              ? `Zeige ${visibleCount} von ${matchedCount} aktiven Deals`
-              : `${matchedCount} ${matchedCount === 1 ? 'aktiver Deal' : 'aktive Deals'} angezeigt`;
+              ? `Zeige ${visibleCount} von ${matchedCount} aktiven Deals${budgetNote}`
+              : `${matchedCount} ${matchedCount === 1 ? 'aktiver Deal' : 'aktive Deals'} angezeigt${budgetNote}`;
         }
         if (emptyEl) emptyEl.classList.toggle('hidden', matchedCount > 0);
         if (resetBtn) resetBtn.classList.toggle('hidden', !hasFilter);
@@ -755,6 +776,9 @@ const popularThemeCombos = [
 
       function resetFilters() {
         activeCategory = 'alle';
+        activeBudgetMin = 0;
+        activeBudgetMax = 99999;
+        activeBudgetLabel = '';
         showAll = false;
         if (countrySelect) countrySelect.value = 'alle';
         if (sortSelect) sortSelect.value = 'hot';
@@ -764,8 +788,35 @@ const popularThemeCombos = [
             ? 'feed-cat-btn shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition bg-ocean-900 text-white shadow-sm'
             : 'feed-cat-btn shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition border border-ocean-900/10 bg-white text-ocean-900/80 hover:border-ocean-900/30 hover:bg-sand-100';
         });
+        syncBudgetChipsUi();
         updateFeed();
       }
+
+      budgetChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const min = Number(chip.getAttribute('data-budget-min') || 0);
+          const max = Number(chip.getAttribute('data-budget-max') || 99999);
+          const label = chip.getAttribute('data-budget-label') || '';
+
+          if (activeBudgetLabel === label) {
+            activeBudgetMin = 0;
+            activeBudgetMax = 99999;
+            activeBudgetLabel = '';
+          } else {
+            activeBudgetMin = min;
+            activeBudgetMax = max;
+            activeBudgetLabel = label;
+          }
+
+          syncBudgetChipsUi();
+          updateFeed();
+
+          const feedSection = document.getElementById('deal-feed');
+          if (feedSection && activeBudgetLabel) {
+            feedSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
 
       catButtons.forEach((btn) => {
         btn.addEventListener('click', () => {

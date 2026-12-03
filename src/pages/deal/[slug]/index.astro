@@ -327,7 +327,7 @@ const offerSchema = {
                 Gesamtpreis (2 Personen): {formatPrice(deal.price * 2)}
               </div>
               <p class="mt-1.5 text-[11px] font-medium text-ocean-900/60">
-                p. P. inkl. Flug · Angebot beim Reiseanbieter prüfen
+                {deal.flightIncluded ? 'p. P. inkl. Flug · Weiterleitung zum Veranstalter' : 'p. P. · Weiterleitung zum Veranstalter'}
               </p>
             </div>
 

@@ -186,31 +186,56 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
       </select>
     </div>
 
-    <!-- Submit CTA -->
-    <div class:list={[isHero ? 'md:col-span-12 flex flex-col justify-between gap-3 pt-1 sm:flex-row sm:items-center' : 'md:col-span-2']}>
+    <!-- Submit CTA & Live Budget Quick-Chips -->
+    <div class:list={[isHero ? 'md:col-span-12 flex flex-col justify-between gap-3 pt-1 lg:flex-row lg:items-center' : 'md:col-span-2']}>
       {isHero && (
-        <div class="flex flex-wrap items-center gap-2 text-xs text-ocean-900/65">
-          <span class="font-bold text-ocean-900/80">Schnellwahl:</span>
-          <a href="/suche/" class="rounded-full bg-sand-100 px-3 py-1 font-semibold text-ocean-900 transition hover:bg-ocean-900 hover:text-white">
-            Alle Ziele
-          </a>
-          <a href="/urlaub/spanien/mallorca/" class="rounded-full bg-sand-100 px-3 py-1 font-semibold text-ocean-900 transition hover:bg-lagoon-100">
-            Mallorca ab 329 €
-          </a>
-          <a href="/all-inclusive/" class="rounded-full bg-sand-100 px-3 py-1 font-semibold text-ocean-900 transition hover:bg-lagoon-100">
-            5* All Inclusive
-          </a>
-          <a href="/last-minute/" class="rounded-full bg-sand-100 px-3 py-1 font-semibold text-ocean-900 transition hover:bg-coral-100 hover:text-coral-600">
-            🔥 Last Minute
-          </a>
-          <a href="/fruehbucher/" class="rounded-full bg-sand-100 px-3 py-1 font-semibold text-ocean-900 transition hover:bg-lagoon-100">
-            Frühbucher 2027
-          </a>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-extrabold tracking-wide text-ocean-900/70 uppercase">Budget-Filter:</span>
+          <button
+            type="button"
+            data-budget-chip
+            data-budget-min="0"
+            data-budget-max="399"
+            data-budget-label="Bis 399 €"
+            class="budget-chip cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600"
+          >
+            Bis 399 €
+          </button>
+          <button
+            type="button"
+            data-budget-chip
+            data-budget-min="0"
+            data-budget-max="599"
+            data-budget-label="Bis 599 €"
+            class="budget-chip cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600"
+          >
+            Bis 599 €
+          </button>
+          <button
+            type="button"
+            data-budget-chip
+            data-budget-min="0"
+            data-budget-max="899"
+            data-budget-label="Bis 899 €"
+            class="budget-chip cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600"
+          >
+            Bis 899 €
+          </button>
+          <button
+            type="button"
+            data-budget-chip
+            data-budget-min="900"
+            data-budget-max="99999"
+            data-budget-label="Luxus ab 900 €"
+            class="budget-chip cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600"
+          >
+            Luxus ab 900 €
+          </button>
           <button
             type="button"
             id="surprise-deal-btn"
             data-surprise-urls={JSON.stringify(surpriseDealUrls)}
-            class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-coral-500/30 bg-coral-50 px-3 py-1 font-bold text-coral-600 transition hover:bg-coral-500 hover:text-white active:scale-[0.98]"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-coral-500/35 bg-coral-50 px-3 py-1.5 font-extrabold text-coral-600 transition hover:bg-coral-500 hover:text-white active:scale-[0.98]"
           >
             🎲 Überrasch mich (unter 450 €)
           </button>
