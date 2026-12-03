@@ -4,14 +4,8 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../components/HotelCard.astro';
 import DealCard from '../../../components/DealCard.astro';
 import FaqAccordion from '../../../components/FaqAccordion.astro';
-import SpecialsIbe from '../../../components/SpecialsIbe.astro';
-import LiveHotelCard from '../../../components/LiveHotelCard.astro';
-import {
-  getLiveCountryConfig,
-  getLiveHotelsByTheme,
-  getLiveRegionConfig,
-  getSpecialsIbeParamsForTheme,
-} from '../../../lib/specials';
+import NativeBookingBar from '../../../components/NativeBookingBar.astro';
+import { travianetCountryUrl, travianetRegionUrl, travianetThemeOptions } from '../../../utils/travianet';
 import {
   GERMAN_AIRPORTS,
   SEO_THEMES,
@@ -50,11 +44,8 @@ interface Props {
 const { theme, dest } = Astro.props;
 const matchingHotels = getHotelsForThemeAndDestination(theme.slug, dest);
 const matchingDeals = getDealsForThemeAndDestination(theme.slug, dest);
-const themeIbeParams = getSpecialsIbeParamsForTheme(theme.slug);
-const destLiveRegion = dest.kind === 'region' ? getLiveRegionConfig(dest.slug) : undefined;
-const destLiveCountry = getLiveCountryConfig(dest.countrySlug);
-const liveThemeHotels = getLiveHotelsByTheme(theme.slug, dest.slug, dest.kind);
-const isNoindex = matchingHotels.length === 0 && liveThemeHotels.length === 0;
+const themeOpts = travianetThemeOptions(theme.slug);
+const isNoindex = matchingHotels.length === 0;
 
 const minPrice = matchingHotels.length > 0 ? Math.min(...matchingHotels.map((h) => h.priceFrom)) : 0;
 const avgPrice =
@@ -185,43 +176,26 @@ const pageSchema = {
     </div>
   </section>
 
-  <!-- Live-Buchungsmaschine vorkonfiguriert für Thema × Ziel -->
-  <SpecialsIbe
-    params={{
-      ...themeIbeParams,
-      regionId: destLiveRegion?.regionId || destLiveCountry?.primaryRegionId,
-      countryId: destLiveRegion?.countryId || destLiveCountry?.countryId,
-      duration: themeIbeParams.duration || '7-7',
-      adults: 2,
-    }}
-    title={`Live-Buchung: ${theme.name} in ${dest.name}`}
-    subtitle={`Alle aktuellen ${theme.name}-Angebote für ${dest.name} (${dest.countryName}) live mit tagesaktuellen Preisen vergleichen & direkt buchen.`}
-    badge={`⚡ Live-IBE · ${theme.name} · ${dest.name}`}
+  <!-- Native Buchungsmaske vorkonfiguriert für Thema × Ziel -->
+  <NativeBookingBar
+    defaultSparte={theme.slug === 'last-minute' ? 'lastminute' : 'pauschal'}
+    defaultCountrySlug={dest.countrySlug}
+    defaultRegionSlug={dest.kind === 'region' ? dest.slug : ''}
+    defaultMeal={themeOpts.meal ?? ''}
+    defaultAttr={themeOpts.attr ?? ''}
+    defaultCat={themeOpts.cat ?? ''}
+    defaultDdate={themeOpts.ddate ?? ''}
+    defaultRdate={themeOpts.rdate ?? ''}
+    title={`Direkt online buchen: ${theme.name} in ${dest.name}`}
+    subtitle={`Alle aktuellen ${theme.name}-Angebote für ${dest.name} (${dest.countryName}) direkt online prüfen und buchen.`}
+    badge={`🛎️ Direkt online buchen · ${theme.name} · ${dest.name}`}
+    quickChips={[
+      {
+        label: `${theme.name} ${dest.name} öffnen`,
+        href: dest.kind === 'country' ? travianetCountryUrl(dest.slug, themeOpts) : travianetRegionUrl(dest.slug, themeOpts),
+      },
+    ]}
   />
-
-  <!-- Echte Live-Hotels für Thema × Ziel -->
-  {liveThemeHotels.length > 0 && (
-    <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
-      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-        <div>
-          <span class="inline-flex items-center gap-1 rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-700 uppercase">
-            ⚡ Echte Live-Preise · Specials.de
-          </span>
-          <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
-            Live-Hotels: {theme.name} in {dest.name} ({liveThemeHotels.length})
-          </h2>
-        </div>
-        <a href="#live-buchungsmaschine" class="text-sm font-bold text-coral-600 hover:underline">
-          Alle Ergebnisse live filtern ↑
-        </a>
-      </div>
-      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {liveThemeHotels.slice(0, 6).map((lh) => (
-          <LiveHotelCard hotel={lh} boardCode={themeIbeParams.boardCode} />
-        ))}
-      </div>
-    </section>
-  )}
 
   <!-- Main Content -->
   <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">

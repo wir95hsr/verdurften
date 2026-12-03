@@ -1,13 +1,9 @@
 ---
 import SparteLanding from '../../components/SparteLanding.astro';
-import SpecialsIbe from '../../components/SpecialsIbe.astro';
-import LiveHotelCard from '../../components/LiveHotelCard.astro';
+import NativeBookingBar from '../../components/NativeBookingBar.astro';
 import HotelCard from '../../components/HotelCard.astro';
-import { getFeaturedLiveHotels } from '../../lib/specials';
 import { hotels } from '../../lib/travel';
-import { travianetBookingUrl, travianetRegionUrl } from '../../utils/travianet';
-
-const liveTopHotels = getFeaturedLiveHotels(6);
+import { travianetBookingUrl, travianetRegionUrl, travianetSiteUrl } from '../../utils/travianet';
 
 const topHotels = [...hotels]
   .sort((a, b) => b.recommendationRate - a.recommendationRate || a.priceFrom - b.priceFrom)
@@ -33,8 +29,8 @@ const quickChips = [
   headline="Hotels & Resorts direkt online buchen"
   intro="Ob Strandresort am Mittelmeer, Wellnesshotel in den Alpen oder Citytrip: Wähle dein Wunschhotel flexibel ohne Flugpaket und buche direkt online zum tagesaktuellen Tarif."
   heroImage="/images/sparten/hotels.jpg"
-  ctaLabel="Hotel-Verfügbarkeit prüfen ↓"
-  ctaHref="#live-buchungsmaschine"
+  ctaLabel="Hotel-Verfügbarkeit prüfen ↗"
+  ctaHref={travianetSiteUrl('hotels')}
   searchPlaceholder="Hotel, Stadt oder Urlaubsregion suchen (z. B. Mallorca, Tirol, Dubai)…"
   seoTitle="Flexibel buchen mit Nur-Hotel & Eigenanreise"
   seoParagraphs={[
@@ -65,25 +61,16 @@ const quickChips = [
     },
   ]}
 >
-  <SpecialsIbe
-    params={{ nurHotel: true, regionId: '133', duration: '7-7', adults: 2 }}
-    title="Nur-Hotel &amp; Eigenanreise Live-Buchung"
-    subtitle="Anreise, Aufenthaltsdauer, Verpflegung und Gästeanzahl festlegen und tagesaktuelle Zimmerpreise ohne Flugpaket direkt buchen."
-    badge="🏨 Nur-Hotel Live-IBE · Direkt online buchen"
-  />
-
-  {liveTopHotels.length > 0 && (
-    <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
-      <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
-        Beliebte Live-Hotels (auch als Nur-Hotel buchbar)
-      </h2>
-      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {liveTopHotels.map((lh) => (
-          <LiveHotelCard hotel={lh} />
-        ))}
-      </div>
-    </section>
-  )}
+  <div id="buchen">
+    <NativeBookingBar
+      defaultSparte="hotels"
+      ngn="hotel"
+      title="Wunschhotel & Reisedaten wählen"
+      subtitle="Anreise, Aufenthaltsdauer, Verpflegung und Gästeanzahl festlegen und tagesaktuelle Zimmerpreise abfragen."
+      badge="🏨 Nur-Hotel · Direkt online buchen"
+      quickChips={quickChips}
+    />
+  </div>
 
   <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">

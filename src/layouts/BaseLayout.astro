@@ -546,9 +546,6 @@ const escapeDeals = deals
           const matchedHotels = (index.hotels || []).filter((h) =>
             `${h.name} ${h.location} ${h.regionName} ${h.countryName} ${h.tags.join(' ')}`.toLowerCase().includes(q)
           );
-          const matchedLiveHotels = (index.liveHotels || []).filter((lh) =>
-            `${lh.name} ${lh.cityName} ${lh.regionName} ${lh.countryName}`.toLowerCase().includes(q)
-          );
           const matchedDeals = (index.deals || []).filter((d) =>
             `${d.title} ${d.shortTitle} ${d.regionName} ${d.countryName} ${d.category} ${d.board} ${d.hotelName}`
               .toLowerCase()
@@ -560,7 +557,6 @@ const escapeDeals = deals
             matchedRegions.length +
             matchedCities.length +
             matchedHotels.length +
-            matchedLiveHotels.length +
             matchedDeals.length;
 
           if (total === 0) {
@@ -604,23 +600,6 @@ const escapeDeals = deals
                     </button>
                     <a href="${ci.url}" class="shrink-0 rounded-lg bg-white px-2 py-1 text-[11px] font-bold text-coral-600 shadow-xs hover:bg-coral-50">Orts-Guide →</a>
                   </div>`
-              )
-              .join('');
-          }
-
-          if (matchedLiveHotels.length) {
-            html += `<div class="px-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-mint-700">⚡ Live-Hotels (${matchedLiveHotels.length})</div>`;
-            html += matchedLiveHotels
-              .slice(0, 4)
-              .map(
-                (lh) => `
-                <a href="${lh.url}" class="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 transition hover:bg-mint-50">
-                  <div class="min-w-0">
-                    <div class="truncate text-xs font-bold text-ocean-900">⚡ ${escapeHtml(lh.name)} (${lh.stars}★)</div>
-                    <div class="truncate text-[11px] text-ocean-900/60">${escapeHtml(lh.cityName || lh.regionName)} · ${lh.recommendation > 0 ? lh.recommendation + ' % HolidayCheck' : lh.boardName}</div>
-                  </div>
-                  <span class="shrink-0 text-xs font-extrabold text-mint-700">ab ${formatEur(lh.priceAdult)}</span>
-                </a>`
               )
               .join('');
           }
@@ -698,6 +677,19 @@ const escapeDeals = deals
               dropdown.classList.add('hidden');
             }
           });
+        });
+      })();
+
+      (function () {
+        document.addEventListener('click', (e) => {
+          const link = e.target instanceof Element
+            ? e.target.closest('a[href^="https://partner-app.tbe2.io/"]')
+            : null;
+          if (!link) return;
+          const href = link.getAttribute('href');
+          if (!href) return;
+          e.preventDefault();
+          window.location.href = '/buchen/?url=' + encodeURIComponent(href);
         });
       })();
     </script>
