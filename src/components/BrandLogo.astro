@@ -6,59 +6,52 @@ interface Props {
 
 const { dark = false, compact = false } = Astro.props;
 const wordFill = dark ? '#FFFFFF' : '#0B192C';
-const slipFill = dark ? 'rgba(255,255,255,0.45)' : 'rgba(11,25,44,0.28)';
+const arcSecondary = dark ? '#1CD494' : '#00B67A';
 ---
 
 <span class="inline-flex items-center select-none">
   <svg
     class:list={[compact ? 'h-9 w-auto' : 'h-11 w-auto']}
-    viewBox="0 0 248 54"
+    viewBox="0 0 226 52"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     role="img"
     aria-label="verduften.de Logo"
   >
-    <!-- Dynamic jet contrail bursting upward-right -->
+    <!-- Clean Takeoff Zone (strictly ABOVE the wordmark, zero overlap with .de) -->
+    <!-- Subtle mint takeoff tail curving smoothly upward -->
     <path
-      d="M148 39C174 34 198 24 221 9.5"
-      stroke="#00B67A"
+      d="M54 15.5C98 16.5 144 13.5 184 6.5"
+      stroke={arcSecondary}
       stroke-width="2"
       stroke-linecap="round"
       stroke-dasharray="4 4"
-      opacity="0.75"
+      opacity="0.85"
     />
+    <!-- Bold coral thrust arc lifting off upward-right -->
     <path
-      d="M170 34.5C192 28.5 210 19.5 226 8.5"
+      d="M126 13.8C152 12.2 175 9.2 195 4.8"
       stroke="#FF4D1C"
       stroke-width="2.6"
       stroke-linecap="round"
     />
 
-    <!-- Sleek Jet Silhouette breaking upward-right -->
-    <g transform="translate(219, 1) rotate(-26)">
-      <path d="M0 7.5L22 3.2L12.5 13L9.8 9L0 7.5Z" fill="#FF4D1C" />
-      <path d="M9.8 9L22 3.2L13.6 15.2L9.8 9Z" fill={dark ? '#FFFFFF' : '#0B192C'} />
+    <!-- Crisp Jet Silhouette climbing cleanly into the top-right sky -->
+    <g transform="translate(194, 0.5) rotate(-14)">
+      <path d="M0 6.5L21 3.2L11.5 11.4L9.2 7.8L0 6.5Z" fill="#FF4D1C" />
+      <path d="M9.2 7.8L21 3.2L12.6 13.2L9.2 7.8Z" fill={wordFill} />
     </g>
 
-    <!-- Extra-bold, dynamically slanted wordmark with windswept slipstream accents -->
-    <g transform="skewX(-8) translate(8, 0)">
-      <text
-        x="2"
-        y="40"
-        font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif"
-        font-size="31"
-        font-weight="900"
-        letter-spacing="-0.045em"
-      >
-        <tspan fill={wordFill}>verduften</tspan><tspan fill="#FF4D1C">.de</tspan>
-      </text>
-
-      <!-- Subtle windswept speed lines streaming off the right letter edges -->
-      <rect x="139" y="21" width="16" height="2.4" rx="1.2" fill={slipFill} />
-      <rect x="145" y="26.5" width="22" height="2.2" rx="1.1" fill="#FF4D1C" opacity="0.55" />
-      <rect x="141" y="32" width="13" height="2" rx="1" fill={slipFill} />
-      <rect x="200" y="24" width="18" height="2.2" rx="1.1" fill="#FF4D1C" opacity="0.75" />
-      <rect x="204" y="29.5" width="12" height="1.8" rx="0.9" fill="#00B67A" opacity="0.7" />
-    </g>
+    <!-- Crystal-clear, unobstructed wordmark: verduften + .de -->
+    <text
+      x="2"
+      y="43"
+      font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif"
+      font-size="31"
+      font-weight="800"
+      letter-spacing="-0.03em"
+    >
+      <tspan fill={wordFill}>verduften</tspan><tspan fill="#FF4D1C" dx="0.5">.de</tspan>
+    </text>
   </svg>
 </span>
