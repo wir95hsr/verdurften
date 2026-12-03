@@ -4,8 +4,13 @@ import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../../../components/HotelCard.astro';
 import ExcursionCard from '../../../../../components/ExcursionCard.astro';
 import FaqAccordion from '../../../../../components/FaqAccordion.astro';
-import NativeBookingBar from '../../../../../components/NativeBookingBar.astro';
-import { travianetRegionUrl } from '../../../../../utils/travianet';
+import SpecialsIbe from '../../../../../components/SpecialsIbe.astro';
+import LiveHotelCard from '../../../../../components/LiveHotelCard.astro';
+import {
+  getLiveCityId,
+  getLiveHotelsByRegion,
+  getLiveRegionConfig,
+} from '../../../../../lib/specials';
 import {
   SITE_URL,
   cities,
@@ -39,6 +44,9 @@ interface Props {
 
 const { country, region, city } = Astro.props;
 const localHotels = getHotelsNearCity(city);
+const regionLiveConfig = getLiveRegionConfig(region.slug);
+const cityLiveId = getLiveCityId(city.name);
+const cityLiveHotels = getLiveHotelsByRegion(region.slug).slice(0, 6);
 const nearbyExcursions = getExcursionsByCity(region.slug, city.slug);
 const neighborCities = getCitiesByRegion(region.slug).filter((c) => c.slug !== city.slug);
 const minHotelPrice = localHotels.length > 0 ? Math.min(...localHotels.map((h) => h.priceFrom)) : country.startingPrice;
@@ -160,19 +168,42 @@ const citySchema = {
     </div>
   </section>
 
-  <!-- Native Buchungsmaske für diesen Urlaubsort -->
-  <NativeBookingBar
-    defaultSparte="pauschal"
-    defaultCountrySlug={country.slug}
-    defaultRegionSlug={region.slug}
-    title={`Urlaub in ${city.name} (${region.name}) direkt online buchen`}
-    subtitle={`Alle verfügbaren Pauschalreisen und Hotels rund um ${city.name} ab deinem Wunschflughafen direkt online buchen.`}
-    badge={`🛎️ Direkt online buchen · 📍 ${city.name}`}
-    quickChips={[
-      { label: `Alle Hotels in ${region.name}`, href: travianetRegionUrl(region.slug) },
-      { label: `All Inclusive ${region.name}`, href: travianetRegionUrl(region.slug, { meal: 'AI' }) },
-    ]}
+  <!-- Live-Buchungsmaschine vorkonfiguriert für diesen Urlaubsort -->
+  <SpecialsIbe
+    params={{
+      regionId: regionLiveConfig?.regionId,
+      countryId: regionLiveConfig?.countryId,
+      cityId: cityLiveId,
+      duration: '7-7',
+      adults: 2,
+    }}
+    title={`Live-Angebote für ${city.name} (${region.name})`}
+    subtitle={`Alle verfügbaren Pauschalreisen und Hotels rund um ${city.name} live abfragen und direkt buchen.`}
+    badge={`⚡ Live-IBE · 📍 ${city.name}`}
   />
+
+  {cityLiveHotels.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <span class="inline-flex items-center gap-1 rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-700 uppercase">
+            ⚡ Live-Hotels in {region.name}
+          </span>
+          <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+            Aktuelle Hotels rund um {city.name}
+          </h2>
+        </div>
+        <a href="#live-buchungsmaschine" class="text-sm font-bold text-coral-600 hover:underline">
+          Alle Ergebnisse live filtern ↑
+        </a>
+      </div>
+      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {cityLiveHotels.map((lh) => (
+          <LiveHotelCard hotel={lh} />
+        ))}
+      </div>
+    </section>
+  )}
 
   <!-- Eignungs-Check & Lokale Insider-Tipps -->
   <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">

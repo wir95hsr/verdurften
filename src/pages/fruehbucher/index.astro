@@ -2,10 +2,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import DealCard from '../../components/DealCard.astro';
-import NativeBookingBar from '../../components/NativeBookingBar.astro';
+import SpecialsIbe from '../../components/SpecialsIbe.astro';
+import LiveHotelCard from '../../components/LiveHotelCard.astro';
+import { getFeaturedLiveHotels } from '../../lib/specials';
 import { countries, formatPrice, getEarlyBirdDeals } from '../../lib/travel';
 
 const earlyDeals = getEarlyBirdDeals();
+const earlyLiveHotels = getFeaturedLiveHotels(6);
 ---
 
 <BaseLayout
@@ -40,16 +43,26 @@ const earlyDeals = getEarlyBirdDeals();
     </div>
   </section>
 
-  <NativeBookingBar
-    defaultSparte="pauschal"
-    defaultDdate={90}
-    defaultRdate={180}
-    title="Frühbucher 2027 – Direkt online buchen"
-    subtitle="Prüfe tagesaktuelle Frühbucher-Kontingente ab deinem Wunschflughafen und buche direkt online."
-    badge="🛎️ Direkt online buchen · 📅 Frühbucher 2027"
+  <SpecialsIbe
+    params={{ duration: '7-10', minRecommrate: 85, adults: 2 }}
+    title="Frühbucher 2027 Live-Suche"
+    subtitle="Vergleiche tagesaktuelle Frühbucher-Kontingente mit mindestens 85 % HolidayCheck-Weiterempfehlung und buche direkt online."
+    badge="⚡ Live-IBE · 📅 Frühbucher 2027"
   />
 
   <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    {earlyLiveHotels.length > 0 && (
+      <div class="mb-12">
+        <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+          Beliebte Live-Hotels für Frühbucher
+        </h2>
+        <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {earlyLiveHotels.map((lh) => (
+            <LiveHotelCard hotel={lh} />
+          ))}
+        </div>
+      </div>
+    )}
     <div class="grid grid-cols-1 gap-4 rounded-3xl border border-ocean-900/10 bg-white p-6 sm:grid-cols-3">
       <div>
         <div class="font-display text-lg font-extrabold text-coral-600">Volle Zimmerauswahl</div>

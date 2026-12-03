@@ -20,8 +20,8 @@ const riverHighlights = TRAVIANET_CRUISE.fluss.regionen.filter((r) => highlightR
   headline="Kreuzfahrten direkt online buchen"
   intro="Leinen los zu den schönsten Häfen der Welt: Entdecke Hochsee- und Flusskreuzfahrten führender Reedereien – inklusive Kabinenwahl, Routenübersicht und direkter Online-Buchung."
   heroImage="/images/sparten/kreuzfahrten.jpg"
-  ctaLabel="Kreuzfahrten entdecken ↗"
-  ctaHref={travianetSiteUrl('kf')}
+  ctaLabel="Kreuzfahrten entdecken ↓"
+  ctaHref="#buchen"
   searchPlaceholder="Reiseziel oder Reederei suchen (z. B. Mittelmeer, AIDA, Donau)…"
   seoTitle="Hochseekreuzfahrt oder Flusskreuzfahrt – deine Traumroute wartet"
   seoParagraphs={[
@@ -53,6 +53,30 @@ const riverHighlights = TRAVIANET_CRUISE.fluss.regionen.filter((r) => highlightR
   ]}
 >
   <section id="buchen" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="mb-10 overflow-hidden rounded-3xl border border-ocean-900/10 bg-white p-4 shadow-sm sm:p-6">
+      <div class="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-coral-100 px-3 py-1 text-xs font-extrabold text-coral-600 uppercase">
+            🚢 Live-Kreuzfahrtensuche
+          </span>
+          <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900">
+            Hochsee- &amp; Flusskreuzfahrten direkt finden &amp; buchen
+          </h2>
+        </div>
+      </div>
+      <div class="overflow-hidden rounded-2xl border border-ocean-900/10 bg-sand-50">
+        <iframe
+          src="https://www.travialinks.de/link/A-30562-0/A/cruisecompass"
+          frameborder="0"
+          width="600"
+          height="400"
+          class="block min-h-[720px] w-full border-0 bg-white"
+          loading="lazy"
+          title="Kreuzfahrten Buchungsmaschine"
+        ></iframe>
+      </div>
+    </div>
+
     <!-- Top-Routen Hochsee & Fluss -->
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8 shadow-sm">
