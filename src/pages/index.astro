@@ -3,6 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SearchMask from '../components/SearchMask.astro';
 import DealCard from '../components/DealCard.astro';
 import HotelCard from '../components/HotelCard.astro';
+import SpecialsIbe from '../components/SpecialsIbe.astro';
+import LiveHotelCard from '../components/LiveHotelCard.astro';
+import {
+  getFeaturedLiveHotels,
+  specialsStats,
+  specialsSyncedAt,
+} from '../lib/specials';
 import {
   GERMAN_AIRPORTS,
   SEO_THEMES,
@@ -29,6 +36,12 @@ const sortedDeals = [...deals].sort((a, b) => b.hotScore - a.hotScore);
 const featuredHotels = [...hotels]
   .sort((a, b) => b.rating - a.rating || b.recommendationRate - a.recommendationRate)
   .slice(0, 6);
+const featuredLiveHotels = getFeaturedLiveHotels(9);
+const syncedDateLabel = new Date(specialsSyncedAt).toLocaleDateString('de-DE', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
 
 const themeCards = [
   {
@@ -324,6 +337,40 @@ const popularExcursionGuides = [
       <div class="mt-10">
         <SearchMask variant="hero" />
       </div>
+    </div>
+  </section>
+
+  <!-- EINGEBETTETE LIVE-BUCHUNGSMASCHINE (Specials.de / Ypsilon.Net IBE) -->
+  <SpecialsIbe
+    params={{ regionId: '133', duration: '7-7', adults: 2 }}
+    title="Live-Reisevergleich: Echte Tagespreise aller Veranstalter"
+    subtitle="Filtere oben in der Suchmaske oder direkt hier in der Live-Buchungsmaschine — inkl. Echtzeit-Verfügbarkeit für Pauschalreisen & Nur-Hotel."
+    badge="⚡ Specials.de Live-IBE · Sofort buchbar"
+  />
+
+  <!-- ECHTE LIVE-HOTELS AUS SPECIALS.DE (354 synchronisierte Hotels, 600px Bilder, HolidayCheck-%) -->
+  <section id="live-hotels" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <div>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold tracking-wide text-mint-700 uppercase">
+          ⚡ {specialsStats.liveHotelsCount} echte Live-Hotels · Stand {syncedDateLabel}
+        </span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
+          Aktuelle Live-Hotels zum Bestpreis
+        </h2>
+        <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
+          Echte Veranstalter-Angebote mit Original-Hotelbildern, HolidayCheck-Weiterempfehlung und direkter Hotel-IBE-Anbindung.
+        </p>
+      </div>
+      <a href="#live-buchungsmaschine" class="text-sm font-bold text-coral-600 hover:underline">
+        Alle {specialsStats.totalApiRegions} Regionen in der Live-Suche prüfen ↑
+      </a>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {featuredLiveHotels.map((lh, idx) => (
+        <LiveHotelCard hotel={lh} priority={idx < 3} />
+      ))}
     </div>
   </section>
 

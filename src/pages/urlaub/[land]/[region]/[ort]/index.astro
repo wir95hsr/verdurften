@@ -4,6 +4,13 @@ import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../../../components/HotelCard.astro';
 import ExcursionCard from '../../../../../components/ExcursionCard.astro';
 import FaqAccordion from '../../../../../components/FaqAccordion.astro';
+import SpecialsIbe from '../../../../../components/SpecialsIbe.astro';
+import LiveHotelCard from '../../../../../components/LiveHotelCard.astro';
+import {
+  getLiveCityId,
+  getLiveHotelsByCity,
+  getLiveRegionConfig,
+} from '../../../../../lib/specials';
 import {
   SITE_URL,
   cities,
@@ -37,9 +44,17 @@ interface Props {
 
 const { country, region, city } = Astro.props;
 const localHotels = getHotelsNearCity(city);
+const regionLiveConfig = getLiveRegionConfig(region.slug);
+const liveCityId = getLiveCityId(city.name, region.slug);
+const liveCityHotels = getLiveHotelsByCity(city.name, region.slug);
 const nearbyExcursions = getExcursionsByCity(region.slug, city.slug);
 const neighborCities = getCitiesByRegion(region.slug).filter((c) => c.slug !== city.slug);
-const minHotelPrice = localHotels.length > 0 ? Math.min(...localHotels.map((h) => h.priceFrom)) : country.startingPrice;
+const minHotelPrice =
+  liveCityHotels.length > 0
+    ? Math.min(...liveCityHotels.map((h) => h.price_adult))
+    : localHotels.length > 0
+      ? Math.min(...localHotels.map((h) => h.priceFrom))
+      : country.startingPrice;
 
 const suitabilityRows = [
   { label: 'Familien & Kinder', icon: '👨‍👩‍👧‍👦', score: city.suitability.familien },
@@ -157,6 +172,43 @@ const citySchema = {
       </div>
     </div>
   </section>
+
+  <!-- Live-Buchungsmaschine vorkonfiguriert für diesen Urlaubsort -->
+  <SpecialsIbe
+    params={{
+      regionId: regionLiveConfig?.regionId,
+      cityId: liveCityId,
+      duration: '7-7',
+      adults: 2,
+    }}
+    title={`Live-Angebote & Hotels in ${city.name} (${region.name})`}
+    subtitle={`Alle verfügbaren Pauschalreisen und Hotels rund um ${city.name} live ab deinem Wunschflughafen vergleichen.`}
+    badge={`⚡ Live-IBE · 📍 ${city.name}`}
+  />
+
+  <!-- Echte Live-Hotels rund um diesen Ort -->
+  {liveCityHotels.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <span class="inline-flex items-center gap-1 rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-700 uppercase">
+            ⚡ Echte Live-Preise · Specials.de
+          </span>
+          <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+            Live-Hotels rund um {city.name} ({liveCityHotels.length})
+          </h2>
+        </div>
+        <a href="#live-buchungsmaschine" class="text-sm font-bold text-coral-600 hover:underline">
+          In der Live-IBE weiter filtern ↑
+        </a>
+      </div>
+      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {liveCityHotels.slice(0, 6).map((lh) => (
+          <LiveHotelCard hotel={lh} />
+        ))}
+      </div>
+    </section>
+  )}
 
   <!-- Eignungs-Check & Lokale Insider-Tipps -->
   <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">

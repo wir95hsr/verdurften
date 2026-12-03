@@ -6,6 +6,9 @@ import DealCard from '../../../components/DealCard.astro';
 import HotelCard from '../../../components/HotelCard.astro';
 import FaqAccordion from '../../../components/FaqAccordion.astro';
 import DestinationInfoTabs from '../../../components/DestinationInfoTabs.astro';
+import SpecialsIbe from '../../../components/SpecialsIbe.astro';
+import LiveHotelCard from '../../../components/LiveHotelCard.astro';
+import { getLiveCountryConfig, getLiveHotelsByCountry } from '../../../lib/specials';
 import {
   SITE_URL,
   countries,
@@ -38,6 +41,8 @@ const countryCities = getCitiesByCountry(country.slug);
 const countryExcursions = getExcursionsByCountry(country.slug);
 const countryDeals = getDealsByCountry(country.slug).sort((a, b) => b.hotScore - a.hotScore);
 const countryHotels = getHotelsByCountry(country.slug).sort((a, b) => b.rating - a.rating);
+const countryLiveConfig = getLiveCountryConfig(country.slug);
+const countryLiveHotels = getLiveHotelsByCountry(country.slug);
 const otherCountries = countries.filter((c) => c.slug !== country.slug);
 
 const destinationSchema = {
@@ -128,6 +133,47 @@ const destinationSchema = {
       </div>
     </div>
   </section>
+
+  <!-- Live-Buchungsmaschine vorkonfiguriert für dieses Land -->
+  <SpecialsIbe
+    params={{
+      countryId: countryLiveConfig?.countryId,
+      regionId: countryLiveConfig?.primaryRegionId,
+      duration: '7-7',
+      adults: 2,
+    }}
+    title={`Live-Angebote & Tagespreise für ${country.name}`}
+    subtitle={`Alle aktuellen Pauschalreisen & Hotels in ${country.name} in Echtzeit vergleichen — direkt buchbar ab deinem Wunschflughafen.`}
+    badge={`⚡ Live-IBE · ${country.flag} ${country.name}`}
+  />
+
+  <!-- Echte Live-Hotels aus Specials.de für dieses Land -->
+  {countryLiveHotels.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <span class="inline-flex items-center gap-1 rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-700 uppercase">
+            ⚡ Echte Live-Preise · Specials.de
+          </span>
+          <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+            Live-Hotels in {country.name} ({countryLiveHotels.length})
+          </h2>
+          <p class="mt-1 text-sm text-ocean-900/65">
+            Mit Original-Hotelbildern, HolidayCheck-Weiterempfehlung und direkter Hotel-IBE-Anbindung.
+          </p>
+        </div>
+        <a href="#live-buchungsmaschine" class="text-sm font-bold text-coral-600 hover:underline">
+          Alle {country.name}-Angebote live filtern ↑
+        </a>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {countryLiveHotels.slice(0, 9).map((lh) => (
+          <LiveHotelCard hotel={lh} />
+        ))}
+      </div>
+    </section>
+  )}
 
   <!-- Climate Table -->
   {country.climateTable && country.climateTable.length > 0 && (

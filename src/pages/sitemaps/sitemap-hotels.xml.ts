@@ -1,8 +1,10 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL, deals, hotels } from '../../lib/travel';
+import { liveHotels } from '../../lib/specials';
 
 export const GET: APIRoute = () => {
   const urls = [
+    ...liveHotels.map((lh) => `${SITE_URL}/live-hotel/${lh.giata_id}/`),
     ...hotels.map((h) => `${SITE_URL}/hotel/${h.slug}/`),
     ...deals.map((d) => `${SITE_URL}/deal/${d.slug}/`),
   ];

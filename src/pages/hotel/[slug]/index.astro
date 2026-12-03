@@ -3,6 +3,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import DealCard from '../../../components/DealCard.astro';
 import HotelCard from '../../../components/HotelCard.astro';
+import SpecialsIbe from '../../../components/SpecialsIbe.astro';
+import { getLiveHotelsByRegion, getLiveRegionConfig } from '../../../lib/specials';
 import {
   formatPrice,
   getCitiesByRegion,
@@ -34,6 +36,11 @@ const country = getCountryBySlug(hotel.countrySlug)!;
 const region = getRegionOnlyBySlug(hotel.regionSlug)!;
 const regionCities = getCitiesByRegion(hotel.regionSlug);
 const nearbyExcursions = getExcursionsByRegion(hotel.regionSlug).slice(0, 3);
+const regionLiveConfig = getLiveRegionConfig(hotel.regionSlug);
+const regionLiveHotels = getLiveHotelsByRegion(hotel.regionSlug);
+const matchedLiveHotel = regionLiveHotels.find((lh) =>
+  lh.hotel_name.toLowerCase().includes(hotel.name.split(' ')[0].toLowerCase())
+);
 const hotelDeals = getDealsByHotel(hotel.slug).sort((a, b) => a.price - b.price);
 const bestDeal = hotelDeals[0];
 const similarHotels = getHotelsByCountry(hotel.countrySlug)
@@ -431,6 +438,23 @@ const hotelSchema = {
           </div>
         </div>
       </aside>
+    </div>
+
+    <!-- Live-Buchungsmaschine direkt auf der Hotel-Seite -->
+    <div class="mt-14">
+      <SpecialsIbe
+        compact
+        params={{
+          giataId: matchedLiveHotel?.giata_id,
+          regionId: regionLiveConfig?.regionId,
+          category: Math.floor(hotel.stars),
+          duration: '7-7',
+          adults: 2,
+        }}
+        title={`Live-Verfügbarkeit & Preisvergleich: ${hotel.name} & ${region.name}`}
+        subtitle={`Prüfe tagesaktuelle Flug- & Hotelkombinationen für ${hotel.stars}-Sterne-Hotels in ${region.name} live über Specials.de.`}
+        badge={matchedLiveHotel ? `🏨 Live-Hotel-IBE · GIATA #${matchedLiveHotel.giata_id}` : `⚡ Live-IBE · ${region.name}`}
+      />
     </div>
 
     <!-- Active Deals for this Hotel -->
