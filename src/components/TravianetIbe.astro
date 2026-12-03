@@ -1,0 +1,140 @@
+---
+interface Props {
+  /** Fertige travianet-Buchungs-URL (siehe src/utils/travianet.ts) */
+  src: string;
+  title?: string;
+  subtitle?: string;
+  badge?: string;
+  sectionId?: string;
+  height?: number;
+  compact?: boolean;
+  /** Aktive Filter als Badges oberhalb der Maske */
+  badges?: string[];
+}
+
+const {
+  src,
+  title = 'Reise online buchen',
+  subtitle = 'Termine, Zimmer und Verpflegung wählen und direkt hier online buchen.',
+  badge = '🛎️ Direkt online buchen',
+  sectionId = 'buchung',
+  height = 900,
+  compact = false,
+  badges = [],
+} = Astro.props;
+---
+
+<section
+  id={sectionId}
+  class:list={['scroll-mt-24', compact ? '' : 'mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8']}
+  data-ibe-section
+>
+  <div class="overflow-hidden rounded-3xl border border-ocean-900/12 bg-white shadow-xl shadow-ocean-950/8">
+    <div class="border-b border-ocean-900/10 bg-ocean-900 px-5 py-5 text-white sm:px-8">
+      <div class="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3 py-1 text-[11px] font-extrabold tracking-wide text-white uppercase">
+            {badge}
+          </span>
+          <h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{title}</h2>
+          <p class="mt-1 max-w-3xl text-xs leading-relaxed text-white/80 sm:text-sm">{subtitle}</p>
+        </div>
+        <a
+          data-ibe-external
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="shrink-0 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/20"
+        >
+          Buchungsmaske in neuem Fenster ↗
+        </a>
+      </div>
+      <div data-ibe-badges class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+        <span class="rounded-full bg-mint-500/20 px-2.5 py-1 text-mint-400">✓ Sichere Online-Buchung</span>
+        {badges.map((b) => <span class="rounded-full bg-white/12 px-2.5 py-1 text-white/95">{b}</span>)}
+      </div>
+    </div>
+
+    <div class="bg-sand-50/50 p-2 sm:p-3">
+      <div data-ibe-frame-wrap style={`min-height:${height}px`}>
+        <iframe
+          data-ibe-frame
+          src={src}
+          title={title}
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          class="w-full rounded-2xl border-0 bg-white"
+          style={`height:${height}px`}
+        ></iframe>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-ocean-900/10 bg-sand-50 px-5 py-3 text-[11px] font-medium text-ocean-900/65 sm:px-8">
+      <span>✓ Buchung direkt online · ✓ Reisesicherungsschein · ✓ Kostenloser Rückruf-Service</span>
+      <span>Buchungsabwicklung durch die travianet GmbH als Reisevermittler</span>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    if (window.__verduftenIbeInit) return;
+    window.__verduftenIbeInit = true;
+
+    var BASE = 'https://www.travelsystem.de/travelshops/8/';
+    var ID = 'A-30562-0';
+    var today = function (n) {
+      return n;
+    };
+
+    function build(p) {
+      p = p || {};
+      var view = p.view || (p.rgn || p.htln ? 'hotel' : 'region');
+      var q = ['ngn=' + (p.ngn || 'package')];
+      ['cntry', 'rgn', 'dep', 'dur', 'meal', 'room', 'htln', 'attr', 'cat', 'price', 'ddate', 'rdate', 'prtr'].forEach(function (k) {
+        if (p[k] !== undefined && String(p[k]).trim() !== '') {
+          q.push(k + '=' + encodeURIComponent(String(p[k]).trim()).replace(/%2C/g, ','));
+        }
+      });
+      if (p.adults) q.push('trvlr=' + p.adults);
+      return BASE + 'booking.php?id=' + ID + '&ibe=tbe&cur=#/' + view + '?' + q.join('&');
+    }
+
+    function apply(url, badges, scroll) {
+      var section = document.querySelector('[data-ibe-section]');
+      if (!section) return false;
+      var wrap = section.querySelector('[data-ibe-frame-wrap]');
+      var old = section.querySelector('[data-ibe-frame]');
+      if (wrap && old) {
+        var fresh = old.cloneNode(false);
+        fresh.setAttribute('src', url);
+        fresh.setAttribute('loading', 'eager');
+        wrap.replaceChild(fresh, old);
+      }
+      var ext = section.querySelector('[data-ibe-external]');
+      if (ext) ext.setAttribute('href', url);
+      var wrapBadges = section.querySelector('[data-ibe-badges]');
+      if (wrapBadges && badges && badges.length) {
+        wrapBadges.innerHTML =
+          '<span class="rounded-full bg-mint-500/20 px-2.5 py-1 text-mint-400">✓ Auswahl übernommen</span>' +
+          badges
+            .map(function (b) {
+              return (
+                '<span class="rounded-full bg-white/15 px-2.5 py-1 text-white">' +
+                String(b).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') +
+                '</span>'
+              );
+            })
+            .join('');
+      }
+      if (scroll !== false) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+
+    window.verduftenBuildIbeUrl = build;
+    window.verduftenUpdateIbe = function (params, badges, scroll) {
+      var url = typeof params === 'string' ? params : build(params);
+      return apply(url, badges || [], scroll);
+    };
+  })();
+</script>

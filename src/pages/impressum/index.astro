@@ -1,61 +1,135 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { LEGAL_CONFIG } from '../../data/legalConfig';
+
+const { company, broker, portalDomain } = LEGAL_CONFIG;
+const link = 'font-bold text-coral-600 hover:underline';
+
+const sections: { h: string; p: string[]; box?: boolean }[] = [
+  {
+    h: '3. Rolle als Online-Reiseportal (kein Reiseveranstalter)',
+    box: true,
+    p: [
+      `<strong>${portalDomain}</strong> ist das Online-Reiseportal der <strong>${company.name}</strong>, über das Reisen direkt online gebucht werden können. Die Vermittlung und Buchungsabwicklung erfolgt über die eingebundenen Buchungsmasken der <strong>${broker.name}</strong>, ${broker.street}, ${broker.postalCode} ${broker.city}, ${broker.country} – technischer und vertraglicher Reisevermittler für unsere Agentur-ID <strong>${broker.agencyId}</strong> – für die jeweiligen Reiseveranstalter (z. B. alltours, DERTOUR, ITS, Jahn Reisen, vtours, Schauinsland-Reisen sowie Reedereien, Flug- und Mietwagenanbieter).`,
+      `Die ${company.name} ist <strong>kein Reiseveranstalter im Sinne des § 651a BGB</strong> und erbringt die gebuchten Reiseleistungen nicht selbst. Der Vertrag über die Reiseleistung kommt ausschließlich mit dem in der Buchungsmaske und der Buchungsbestätigung genannten Reiseveranstalter bzw. Leistungsträger zustande. Weitere Informationen: <a href="/reisevermittlung/" class="${link}">Vermittlung &amp; Buchungsablauf</a>.`,
+    ],
+  },
+  {
+    h: '4. Vermittler und Transparenzhinweis zur Vergütung',
+    p: [
+      `Vermittler der Reisebuchungen: ${broker.name}, ${broker.street}, ${broker.postalCode} ${broker.city}, Internet: <a href="${broker.website}" target="_blank" rel="noopener" class="${link}">${broker.website}</a>. Das vollständige Impressum des Vermittlers ist im Reiseshop abrufbar: <a href="${broker.imprintUrl}" target="_blank" rel="noopener" class="${link}">Impressum der ${broker.name}</a>.`,
+      `Für die Vermittlung erhält die ${company.name} vom Vermittler eine Provision; für Kunden entstehen keine Mehrkosten. Die in der Buchungsmaske angezeigten Preise sind die Endpreise des jeweiligen Veranstalters.`,
+    ],
+  },
+  {
+    h: '5. Verbraucherstreitbeilegung (§ 36 VSBG)',
+    p: [
+      `Die Europäische Kommission hatte eine Plattform zur Online-Streitbeilegung (OS) bereitgestellt, die gemäß Verordnung (EU) 2024/3228 zum 20. Juli 2025 eingestellt wurde.`,
+      `Die ${company.name} ist weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. Bei Anfragen erreichst du uns direkt unter <a href="${company.emailHref}" class="${link}">${company.email}</a>. Für Streitigkeiten aus einem vermittelten Reisevertrag gelten die Angaben des jeweiligen Reiseveranstalters in den Reisebedingungen bzw. der Buchungsbestätigung.`,
+    ],
+  },
+  {
+    h: '6. Haftung für Inhalte, externe Links & Urheberrecht',
+    p: [
+      `Als Diensteanbieter sind wir nach den allgemeinen Gesetzen für eigene Inhalte auf diesen Seiten verantwortlich. Alle Preisangaben, Flugzeiten, Klimadaten und Reiseinformationen werden sorgfältig recherchiert bzw. automatisiert über Schnittstellen bezogen, erfolgen jedoch ohne Gewähr und freibleibend. Maßgeblich für eine Buchung sind ausschließlich Preis, Verfügbarkeit und Leistungsbeschreibung in der Buchungsmaske.`,
+      `Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Links umgehend entfernen.`,
+      `Die durch die ${company.name} erstellten Inhalte, Texte, Layouts, Marken und Strukturen auf ${portalDomain} unterliegen dem deutschen Urheber- und Leistungsschutzrecht. Jede Vervielfältigung, Bearbeitung, Verbreitung oder automatisierte Auslesung (Scraping) außerhalb der gesetzlichen Schranken bedarf der vorherigen schriftlichen Zustimmung der ${company.name}.`,
+    ],
+  },
+];
 ---
 
 <BaseLayout
-  title="Impressum | verduften.de"
-  description="Rechtliche Angaben und Anbieterkennzeichnung für das Reiseportal verduften.de gemäß § 5 DDG."
+  title="Impressum — ZAQQ GmbH | www.verduften.de"
+  description="Anbieterkennzeichnung gemäß § 5 DDG, Registerdaten, Verantwortlicher nach § 18 Abs. 2 MStV und Vermittlerhinweis für das Online-Reiseportal www.verduften.de (ZAQQ GmbH)."
+  noindex={true}
 >
-  <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-    <Breadcrumbs
-      items={[
-        { label: 'Startseite', href: '/' },
-        { label: 'Impressum' },
-      ]}
-    />
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumbs items={[{ label: 'Startseite', href: '/' }, { label: 'Impressum' }]} />
 
-    <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-10">
-      <h1 class="font-display text-3xl font-extrabold text-ocean-900">Impressum</h1>
-      <p class="mt-2 text-sm text-ocean-900/65">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</p>
-
-      <div class="mt-6 space-y-6 text-sm leading-relaxed text-ocean-900/80">
-        <section>
-          <h2 class="font-display text-lg font-bold text-ocean-900">Betreiber von verduften.de</h2>
-          <p class="mt-2">
-            verduften.de Reiseportal (Projekt- &amp; Redaktionsbetrieb)<br />
-            Musterstraße 42<br />
-            10115 Berlin<br />
-            Deutschland
+    <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 shadow-sm sm:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ocean-900/10 pb-6">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-sand-100 px-3 py-1 text-xs font-extrabold text-ocean-900 uppercase">
+            Anbieterkennzeichnung gemäß § 5 DDG
+          </span>
+          <h1 class="mt-2 font-display text-3xl font-extrabold text-ocean-900 sm:text-4xl">Impressum</h1>
+          <p class="mt-1 text-xs font-medium text-ocean-900/60">
+            Gültig für das Online-Reiseportal {portalDomain} · Stand: {LEGAL_CONFIG.lastUpdated}
           </p>
-        </section>
+        </div>
 
-        <section>
-          <h2 class="font-display text-lg font-bold text-ocean-900">Kontakt</h2>
-          <p class="mt-2">
-            E-Mail: kontakt@verduften.de<br />
-            Web: https://www.verduften.de
-          </p>
-        </section>
-
-        <section>
-          <h2 class="font-display text-lg font-bold text-ocean-900">Hinweis zu Reiseangeboten &amp; Affiliate-Links</h2>
-          <p class="mt-2">
-            verduften.de ist ein redaktionelles Reise- und Preisvergleichsportal und tritt selbst nicht als Reiseveranstalter auf. Bei Klick auf „Verfügbarkeit &amp; Preise prüfen“ oder Partner-Angebote erfolgt eine Weiterleitung zu ausgewählten Reisevermittlern und Veranstaltern (z. B. ab-in-den-urlaub.de, HolidayCheck, CHECK24, TUI). Die eigentliche Buchung sowie der Reisevertrag kommen ausschließlich mit dem jeweiligen Partner bzw. Reiseveranstalter zustande. Für vermittelte Buchungen erhält verduften.de ggf. eine Provision; für Nutzer entstehen dadurch keinerlei Mehrkosten.
-          </p>
-        </section>
-
-        <section>
-          <h2 class="font-display text-lg font-bold text-ocean-900">Haftung für Inhalte &amp; Preise</h2>
-          <p class="mt-2">
-            Alle Deal- und Hotelpreise werden sorgfältig redaktionell recherchiert, unterliegen im Reisemarkt jedoch laufenden tagesaktuellen Verfügbarkeits- und Preisänderungen. Maßgeblich ist stets der beim jeweiligen Partner angezeigte Endpreis vor Buchungsabschluss.
-          </p>
-        </section>
+        <nav class="flex flex-wrap gap-2 text-xs font-bold" aria-label="Rechtliche Seiten">
+          <a href="/impressum/" class="rounded-lg bg-ocean-900 px-3 py-1.5 text-white">Impressum</a>
+          <a href="/agb/" class="rounded-lg bg-sand-100 px-3 py-1.5 text-ocean-900 hover:bg-coral-50 hover:text-coral-600">AGB</a>
+          <a href="/datenschutz/" class="rounded-lg bg-sand-100 px-3 py-1.5 text-ocean-900 hover:bg-coral-50 hover:text-coral-600">Datenschutz</a>
+          <a href="/widerruf/" class="rounded-lg bg-sand-100 px-3 py-1.5 text-ocean-900 hover:bg-coral-50 hover:text-coral-600">Widerruf</a>
+        </nav>
       </div>
 
-      <div class="mt-8 flex flex-wrap gap-3 border-t border-ocean-900/10 pt-6 text-xs font-bold">
-        <a href="/datenschutz/" class="text-coral-600 hover:underline">Zur Datenschutzerklärung →</a>
-        <a href="/suche/" class="text-ocean-900 hover:underline">Zurück zur Reisesuche</a>
+      <div class="mt-8 space-y-8 text-sm leading-relaxed text-ocean-900/85">
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">1. Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</h2>
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
+              <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">Diensteanbieter &amp; Anschrift</h3>
+              <p class="mt-2 font-semibold text-ocean-900">
+                {company.name}<br />
+                {company.street}<br />
+                {company.postalCode} {company.city}<br />
+                {company.country}
+              </p>
+              <p class="mt-3 text-xs text-ocean-900/75">
+                <strong>Vertretungsberechtigter Geschäftsführer:</strong><br />
+                {company.managingDirector}
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
+              <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">Kontakt &amp; Registerdaten</h3>
+              <dl class="mt-2 space-y-1.5 text-xs">
+                <div>
+                  <dt class="inline font-bold text-ocean-900">Telefon: </dt>
+                  <dd class="inline"><a href={company.phoneHref} class="font-semibold text-coral-600 hover:underline">{company.phone}</a></dd>
+                </div>
+                <div class="text-[11px] text-ocean-900/60">({company.phoneHours})</div>
+                <div>
+                  <dt class="inline font-bold text-ocean-900">E-Mail: </dt>
+                  <dd class="inline"><a href={company.emailHref} class="font-semibold text-coral-600 hover:underline">{company.email}</a></dd>
+                </div>
+                <div>
+                  <dt class="inline font-bold text-ocean-900">Internet: </dt>
+                  <dd class="inline">{LEGAL_CONFIG.portalUrl}</dd>
+                </div>
+                <div class="pt-1">
+                  <dt class="inline font-bold text-ocean-900">Handelsregister: </dt>
+                  <dd class="inline">{company.registryCourt}, {company.registryNumber}</dd>
+                </div>
+                <div>
+                  <dt class="inline font-bold text-ocean-900">USt-IdNr. (§ 27a UStG): </dt>
+                  <dd class="inline font-semibold">{company.vatId}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">2. Verantwortlicher für redaktionelle Inhalte (§ 18 Abs. 2 MStV)</h2>
+          <p class="mt-2">
+            {company.mstvResponsible}<br />
+            {company.name}<br />
+            {company.street}, {company.postalCode} {company.city}
+          </p>
+        </section>
+
+        {sections.map((s) => (
+          <section class={s.box ? 'rounded-2xl border border-ocean-900/15 bg-ocean-900/5 p-5' : ''}>
+            <h2 class="font-display text-xl font-extrabold text-ocean-900">{s.h}</h2>
+            {s.p.map((t) => <p class="mt-2" set:html={t} />)}
+          </section>
+        ))}
       </div>
     </div>
   </article>

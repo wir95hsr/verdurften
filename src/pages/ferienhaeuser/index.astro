@@ -1,0 +1,95 @@
+---
+import SparteLanding from '../../components/SparteLanding.astro';
+import { travianetSiteUrl } from '../../utils/travianet';
+
+const countries = [
+  ['Spanien', 'spanien', 'Fincas, Strandhäuser & Ferienwohnungen auf Festland, Balearen und Kanaren'],
+  ['Italien', 'italien', 'Landhäuser, Seeblick und Meer'],
+  ['Kroatien', 'kroatien', 'Villen und Apartments an der Adria'],
+  ['Portugal', 'portugal', 'Algarve, Quintas und Madeira'],
+  ['Griechenland', 'griechenland', 'Inseln, Strände und Dörfer'],
+  ['Deutschland', 'deutschland', 'Nord- und Ostsee, Berge und Seen'],
+  ['Österreich', 'oesterreich', 'Alpen, Seen und Tirol'],
+];
+---
+
+<SparteLanding
+  slug="ferienhaeuser"
+  breadcrumbLabel="Ferienhäuser"
+  pageTitle="Ferienhäuser & Ferienwohnungen in Europa online buchen | www.verduften.de"
+  seoDescription="Ferienhaus, Finca oder Ferienwohnung in Spanien, Italien, Kroatien, Portugal, Griechenland, Deutschland & Österreich direkt online buchen. Termine prüfen & Unterkunft sichern."
+  badge="🏡 Fincas · Ferienwohnungen · Ferienhäuser"
+  headline="Ferienhäuser & Ferienwohnungen buchen"
+  intro="Mehr Platz, eigene Küche, Privatsphäre: Finde dein Ferienhaus in Europa, prüfe freie Termine und buche direkt online."
+  ibeSrc={travianetSiteUrl('fewo')}
+  ibeTitle="Ferienunterkunft finden & direkt online buchen"
+  ibeSubtitle="Reiseziel, Zeitraum und Personenzahl wählen, Verfügbarkeit prüfen und Unterkunft sichern."
+  ibeBadges={['🏡 Ferienhäuser & Ferienwohnungen']}
+  chipGroups={[
+    {
+      title: 'Ferienunterkünfte',
+      hint: 'Wähle in der Buchungsmaske dein Land und deinen Zeitraum.',
+      chips: [{ label: '🏡 Alle Ferienunterkünfte anzeigen', url: travianetSiteUrl('fewo'), badge: '🏡 Alle Länder', highlight: true }],
+    },
+  ]}
+  guideTitle="Ratgeber: Ferienhaus, Finca oder Ferienwohnung"
+  guide={[
+    {
+      h: 'Für wen lohnt sich ein Ferienhaus?',
+      p: [
+        'Ein Ferienhaus ist besonders für Familien, Gruppen und Reisende interessant, die Wert auf Platz, Selbstversorgung und Ruhe legen. Du bestimmst Tagesablauf und Mahlzeiten selbst, kannst mit Kindern flexibel essen und schlafen und hast oft Garten, Terrasse oder Pool. Für Paare und Alleinreisende ist eine Ferienwohnung meist die passende Größe.',
+        'Fincas sind ländliche Anwesen vor allem auf Mallorca und dem spanischen Festland, häufig mit Pool und Grundstück. In Italien gibt es Landhäuser (Agriturismo, Casale), in Kroatien Villen in Küstennähe und in Portugal Quintas.',
+      ],
+    },
+    {
+      h: 'Was du bei der Buchung prüfen solltest',
+      p: [
+        'Achte auf Wohnfläche, Zahl der Schlafzimmer und maximale Personenzahl, Lage (Strandnähe, Ortsnähe, Einkaufsmöglichkeiten), Pool-Regelungen (privat oder gemeinschaftlich) und Ausstattung wie Klimaanlage, WLAN oder Parkplatz. Prüfe zudem An- und Abreisetage: Viele Ferienhäuser werden samstags oder sonntags gewechselt.',
+        'Nebenkosten wie Endreinigung, Strom, Kaution, Bettwäsche oder Kurtaxe können separat anfallen und sind nicht immer im Mietpreis enthalten. Die Bedingungen findest du in der Objektbeschreibung während der Buchung.',
+      ],
+    },
+    {
+      h: 'Anreise und Mobilität',
+      p: [
+        'Wer mit dem Auto anreist, spart bei Gepäck und ist vor Ort flexibel. Bei Flugreise ist ein Mietwagen oft sinnvoll, da viele Ferienhäuser abseits größerer Orte liegen. Informiere dich außerdem über Maut, Vignetten und Umweltzonen auf der Route.',
+      ],
+    },
+    {
+      h: 'Beste Reisezeit',
+      p: [
+        'In Südeuropa sind Mai, Juni, September und Oktober angenehm warm und oft ruhiger als Hochsommer. Ferienzeiten verteuern Ferienhäuser oft stark und sind schneller ausgebucht, daher lohnt frühes Buchen.',
+      ],
+    },
+  ]}
+  faqs={[
+    { q: 'In welchen Ländern kann ich Ferienhäuser buchen?', a: 'Die Auswahl umfasst vor allem Europa, z. B. Spanien, Italien, Kroatien, Portugal, Griechenland, Deutschland und Österreich. Das aktuelle Angebot siehst du in der Buchungsmaske.' },
+    { q: 'Sind Endreinigung und Kaution im Preis enthalten?', a: 'Das ist je nach Unterkunft verschieden. Nebenkosten wie Endreinigung, Kaution oder Strom werden in der Objektbeschreibung genannt. Prüfe sie vor Buchungsabschluss.' },
+    { q: 'Was ist eine Finca?', a: 'Eine Finca ist ein ländliches Anwesen, besonders in Spanien und auf Mallorca, oft mit Garten und Pool. Viele werden als Ferienunterkunft vermietet.' },
+    { q: 'Wann sind An- und Abreisetage?', a: 'Häufig samstags oder sonntags, je nach Anbieter und Objekt abweichend. Der Wechseltag steht bei der Unterkunft.' },
+    { q: 'Brauche ich ein Auto?', a: 'Nicht zwingend, aber viele Ferienhäuser liegen abseits. Bei Flugreise bietet sich ein Mietwagen an – siehe Sparte Mietwagen.' },
+    { q: 'Wie buche ich?', a: 'Reiseziel, Zeitraum und Personenzahl wählen, Verfügbarkeit prüfen und direkt online buchen. Die Abwicklung erfolgt durch die travianet GmbH als Reisevermittler.' },
+  ]}
+  related={[
+    { label: 'Ferienhaus Spanien', href: '/urlaub/spanien/' },
+    { label: 'Ferienhaus Italien', href: '/urlaub/italien/' },
+    { label: 'Ferienhaus Kroatien', href: '/urlaub/kroatien/' },
+    { label: 'Ferienhaus Portugal', href: '/urlaub/portugal/' },
+    { label: 'Ferienhaus Griechenland', href: '/urlaub/griechenland/' },
+    { label: 'Urlaub in Österreich', href: '/urlaub/oesterreich/' },
+    { label: 'Urlaub in Deutschland', href: '/urlaub/deutschland/' },
+    { label: 'Mietwagen', href: '/mietwagen/' },
+    { label: 'Familienurlaub', href: '/familienurlaub/' },
+  ]}
+>
+  <section class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">
+    <h2 class="font-display text-xl font-extrabold text-ocean-900">Beliebte Länder für Ferienhäuser</h2>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {countries.map(([label, slug, text]) => (
+        <a href={`/urlaub/${slug}/`} class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-4 transition hover:border-coral-500">
+          <span class="block font-display font-bold text-ocean-900">{label}</span>
+          <span class="mt-1 block text-xs text-ocean-900/65">{text}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</SparteLanding>

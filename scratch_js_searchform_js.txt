@@ -1,0 +1,231 @@
+function kategorie() {
+  var kategorie = '';
+  kategorie += '<option value="" selected="selected">beliebig</option>';
+  kategorie += '<option value="1">ab 1 Stern</option>';
+  kategorie += '<option value="2">ab 2 Sterne</option>';
+  kategorie += '<option value="3">ab 3 Sterne</option>';
+  kategorie += '<option value="4">ab 4 Sterne</option>';
+  kategorie += '<option value="5">ab 5 Sterne</option>';
+  return kategorie;
+}
+
+function erwachsene() {
+  var erwachsene = '';
+  erwachsene += '<option value="1">1 Erwachsener</option>';
+  erwachsene += '<option value="2" selected="selected">2 Erwachsene</option>';
+  erwachsene += '<option value="3">3 Erwachsene</option>';
+  erwachsene += '<option value="4">4 Erwachsene</option>';
+  return erwachsene;
+}
+
+function sportangebot() {
+  var sportangebot = '';
+  sportangebot += '<option value="" selected="selected">beliebig</option>';
+  sportangebot += '<option value="TENNIS">Tennis</option>';
+  sportangebot += '<option value="GOLF">Golf</option>';
+  sportangebot += '<option value="SQUASH">Squash</option>';
+  sportangebot += '<option value="CYCLING">Radsport</option>';
+  sportangebot += '<option value="WATERSPORTS">Wassersport</option>';
+  sportangebot += '<option value="DIVING">Tauchen</option>';
+  sportangebot += '<option value="HORSERIDING">Reiten</option>';
+  sportangebot += '<option value="HIKING">Wandern</option>';
+  sportangebot += '<option value="SURFING">Surfen</option>';
+  return sportangebot;
+}
+
+function price() {
+  var price = '';
+  price += '<option value="" selected="selected">beliebig</option>';
+  price += '<option value="0,300">bis 300 &euro;</option>';
+  price += '<option value="0,500">bis 500 &euro;</option>';
+  price += '<option value="0,750">bis 750 &euro;</option>';
+  price += '<option value="0,1000">bis 1000 &euro;</option>';
+  return price;
+}
+
+// CruiseCompass expects the total price of the default 2 adults (maxp)
+function preis_cp() {
+  var preis_cp = '';
+  preis_cp += '<option value="" selected="selected"> --- beliebig --- </option>';
+  preis_cp += '<option value="1600">bis 800,- &euro;</option>';
+  preis_cp += '<option value="2000">bis 1000,- &euro;</option>';
+  preis_cp += '<option value="2400">bis 1200,- &euro;</option>';
+  preis_cp += '<option value="3000">bis 1500,- &euro;</option>';
+  preis_cp += '<option value="4000">bis 2000,- &euro;</option>';
+  preis_cp += '<option value="5000">bis 2500,- &euro;</option>';
+  preis_cp += '<option value="6000">bis 3000,- &euro;</option>';
+  preis_cp += '<option value="7000">bis 3500,- &euro;</option>';
+  preis_cp += '<option value="9000">bis 4500,- &euro;</option>';
+  preis_cp += '<option value="10000">bis 5000,- &euro;</option>';
+  return preis_cp;
+}
+
+function dauer_cp() {
+  var dauer_cp = '';
+  dauer_cp += '<option value="" selected="selected"> --- beliebig --- </option>';
+  dauer_cp += '<option value="1-3">1-3 Tage</option>';
+  dauer_cp += '<option value="4-6">4-6 Tage</option>';
+  dauer_cp += '<option value="7-9">7-9 Tage</option>';
+  dauer_cp += '<option value="10-15">10-15 Tage</option>';
+  dauer_cp += '<option value="16-999">16 Tage und länger</option>';
+  return dauer_cp;
+}
+
+function selectInit() {
+  //added category select boxes
+  $('<select class="ui" name="cat">' + kategorie() + '</select>').appendTo('#kategorie');
+
+  //added erwachsene select boxes
+  $('<select class="ui" name="adults">'+erwachsene()+'</select>').appendTo('#erwachsene');
+
+  //added price select box
+  $('<select class="ui" name="price">'+price()+'</select>').appendTo('#price');
+
+  //added sports select boxes
+  $('<select class="ui" name="sportangebot">'+sportangebot()+'</select>').appendTo('#sportangebot');
+
+  //added cruisecompass
+  $('<select class="ui" name="maxp">'+preis_cp()+'</select>').appendTo('#preis_cp, #preis_cp_fluss');
+  $('<select class="ui" name="dur">'+dauer_cp()+'</select>').appendTo('#dauer_cp, #dauer_cp_fluss');
+}
+
+function abDate() {
+  var time = new Date();
+  time.setTime(time.getTime()+86400000);
+  $('#datepicker_abflug').datepicker('setDate', time);
+}
+
+function rueckDate() {
+  var time = new Date();
+  time.setTime(time.getTime()+86400000*7);
+  $('#datepicker_rueckflug').datepicker('setDate', time);
+}
+
+function changeRegions(countries, selectedCountry) {
+  var $regionSelect = $('#region');
+  var regionOptions = '<option value="">beliebig</option>';
+
+  if ($regionSelect.length > 0) {
+    if (selectedCountry !== '' && typeof countries !== 'undefined' && countries.length > 0) {
+      for (var i = 0; i < countries.length; i++) {
+        var country = countries[i];
+        if (country.value === selectedCountry && country.regions.length > 0) {
+          for (var j = 0; j < country.regions.length; j++) {
+            regionOptions += '<option value="' + country.regions[j].value + '">' + country.regions[j].title + '</option>';
+          }
+          break;
+        }
+      }
+    }
+
+    $regionSelect.html(regionOptions);
+    $regionSelect.selectmenu('refresh');
+  }
+}
+
+$(function() {
+  selectInit();
+
+  $('select.ui').selectmenu({style:'dropdown', maxHeight: 150});
+  $('select.choice_small').selectmenu({style:'dropdown', maxHeight: 150});
+
+  $('#country').selectmenu({
+    change: function(event, ui) {
+      if (typeof tbeCountries !== 'undefined' && tbeCountries.length > 0) {
+        changeRegions(tbeCountries, ui.item.value);
+      }
+    }
+  });
+
+  $('#datepicker_abflug').datepicker({
+    dateFormat: 'dd.mm.yy',
+    altFormat: 'yy-mm-dd',
+    altField: '#datepicker_abflug_tbe',
+    defaultDate: +7,
+    dayNamesMin: ['So','Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+    monthNames: ['Januar','Februar','M&auml;rz','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+    firstDay: 1,
+    maxDate: '+1m +1y',
+    minDate: '0',
+    onClose: function(dateText, inst){
+      var abflugDate = $('#datepicker_abflug').datepicker('getDate');
+      abflugDate = Date.parse(abflugDate);
+      abflugDate = new Date(abflugDate+1209600000); // selected date plus 14 days
+      $('#datepicker_rueckflug').datepicker('setDate', abflugDate);
+    }
+  });
+  $('#datepicker_rueckflug').datepicker({
+    dateFormat: 'dd.mm.yy',
+    altFormat: 'yy-mm-dd',
+    altField: '#datepicker_rueckflug_tbe',
+    dayNamesMin: ['So','Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+    monthNames: ['Januar','Februar','M&auml;rz','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+    firstDay: 1,
+    maxDate: '+2m +1y',
+    minDate: '+8d'
+  });
+
+  abDate();
+  rueckDate();
+});
+
+function submitSearch(form) {
+  var redirectUrl = $(form).attr('action');
+  var tbePage = '#/region?';
+  var tbeParams = [];
+  var trvlr = [];
+  var attr = [];
+
+  $(form).find('select, input').each(function() {
+      var _this = $(this);
+      if (_this.val() !== '') {
+        switch (_this.attr('name')) {
+          case 'termin':
+          case 'ruecktermin':
+            break;
+          case 'adults':
+          case 'child1':
+          case 'child2':
+            trvlr.push(_this.val());
+            break;
+          case 'attr[]':
+          case 'sportangebot':
+            if (_this.attr('type') === 'checkbox') {
+              if (_this.prop('checked')) {
+                attr.push(_this.val());
+              }
+            } else {
+              attr.push(_this.val());
+            }
+            break;
+          case 'add':
+            if (_this.prop('checked')) {
+              tbeParams.push('add='+_this.val());
+            }
+            break;
+          case 'rgn':
+            if ($(form).find('input[name="ngn"]').val() === 'flight') {
+              tbePage = '#/offer?';
+            } else {
+              tbePage = '#/hotel?';
+            }
+            tbeParams.push('rgn='+_this.val());
+            break;
+          default:
+            tbeParams.push(_this.attr('name')+'='+_this.val());
+            break;
+        }
+      }
+  });
+
+  if (trvlr.length > 0) {
+    tbeParams.push('trvlr='+(trvlr.join(',')));
+  }
+
+  if (attr.length > 0) {
+    tbeParams.push('attr='+(attr.join(',')));
+  }
+
+  window.location.href = redirectUrl+tbePage+(tbeParams.join('&'));
+  return false;
+}

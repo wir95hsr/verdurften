@@ -1,0 +1,461 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "https://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+    <title>Reiseshop</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="language" content="de" />
+    <link href="./style/jquery-ui.css" rel="stylesheet" type="text/css" media="screen" />
+    <link href="./style/cookieconsent.min.css" rel="stylesheet" type="text/css" media="screen" />
+    <link href="./style/jquery_select.css" rel="stylesheet" type="text/css" media="screen" />
+        <link href="./style/global.css" rel="stylesheet" type="text/css" media="screen" />
+        <script src="https://cdn.travelsystem.de/assets/jquery/jquery-1.12.4.min.js"></script>
+                <script type="text/javascript" src="https://tool.tricer.de/result/getprice.min.js"></script>
+                <script type="text/javascript">affid="A-30562-0";cfg="50";token="b18EhaIy3bZbCxFFv77b";</script>    <script type="text/javascript" src="js/jquery.gradient.js"></script>
+    <script type="text/javascript" src="js/global.js"></script>
+    <script type="text/javascript" src="js/searchform.js"></script>
+    <script type="text/javascript" src="js/cookieconsent.min.js"></script>
+    
+    <script type="text/javascript" src="js/date/jquery.ui.datepicker.js"></script>
+    <script type="text/javascript" src="js/search/jquery-ui.min.js"></script>
+    <script type="text/javascript" charset="utf-8">
+      $(function() {
+          
+        var color1 = "3eb0e4";
+        var color2 = "296cb8";
+                $('.hotline').gradient({
+          from: color1,
+          to:   color2
+        });
+        $('.firstline').gradient({
+          from: color1,
+          to:   color2
+        });
+        $('.topmenu').gradient({
+          from: color1,
+          to:   color2
+        });
+        $('.head').gradient({
+          from: color1,
+          to:   color2
+        });
+        $('').gradient({
+          from: color1,
+          to:   color2
+        });
+
+          window.addEventListener("load", function(){
+              window.cookieconsent.initialise({
+                  "palette": {
+                      "popup": {
+                          "background": '#' + color2,
+                          "text": "#ffffff"
+                      },
+                      "button": {
+                          "background": '#' + color1
+                      }
+                  },
+                  "content": {
+                      "message": "Unsere Internetseite verwendet Cookies und weitere anonyme Webanalysetechniken. Mehr erfahren Sie in unserer Datenschutzerklärung.",
+                      "dismiss": "Ok",
+                      "link": "Mehr erfahren",
+                      "href": "index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=datenschutz"
+                  },
+                  "position" : "top"
+              })});
+      });
+    </script>
+</head>
+
+<body>
+<div id="bg">
+    <div id="header">
+        <div class="logo">
+            <a href="index.php?id=A-30562-0&amp;ibe=tbe" title="Startseite"><img src="./img/aff/logo_default.png"
+                                                                                          alt="Online Reiseshop Logo"/></a>
+        </div>
+        
+      <div class="hotline">
+        <p class="found">Nicht das richtige gefunden?</p>
+        <p class="callback"><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=callback">Kostenlosen R&uuml;ckruf hier anfordern!</a></p>
+        <p class="times">Mo-Fr. 08.00-22.00 Uhr, Sa. 09.00-22.00 Uhr, So. 11.00-22.00 Uhr</p>
+      </div>            <div class="bestprice"><a
+                        href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=bestpreisgarantie"
+                        title="Bestpricegarantie"><img src="img/bestprice.png" alt="Bestpricegarantie"/></a></div>
+                </div>
+    <div id="bg_img">
+        <!-- content -->
+        <div id="content">
+          <div class="firstline"></div>
+          <div class="holiday_img">
+              <img src="img/header_kf.png" alt="" />          </div>
+          <div class="topmenu mark">
+            <ul>
+                <li class=""><a href="index.php?id=A-30562-0&amp;ibe=tbe&cur=&amp;site="><span class="menupoint">Home</span></a></li>
+                          <li class="separator"></li><li class=""><a href="index.php?id=A-30562-0&amp;ibe=tbe&cur=&amp;site=pauschal"><span class="menupoint">Pauschalreisen</span></a></li>
+                          <li class="separator"></li><li class=""><a href="index.php?id=A-30562-0&amp;ibe=tbe&cur=&amp;site=lastminute"><span class="menupoint">Lastminute</span></a></li>
+                          <li class="separator"></li><li class=""><a href="index.php?id=A-30562-0&amp;ibe=tbe&cur=&amp;site=charter"><span class="menupoint">Charterfl&uuml;ge</span></a></li>
+                          <li class="separator"></li><li class=""><a href="index.php?id=A-30562-0&amp;ibe=tbe&cur=&amp;site=hotels"><span class="menupoint">Hotels</span></a></li>
+                          <li class="separator"></li><li class="highlight"><a href="index.php?id=A-30562-0&amp;ibe=tbe&cur=&amp;site=kf"><span class="menupoint">Kreuzfahrten</span></a></li>
+                          <li class="separator"></li>            </ul>
+          </div>    <div class="middle">
+              <div class="first_block">
+        <div class="fast_search">
+          <div class="head">Stechen Sie mit uns in See</div>
+          <div><!-- end select boxes -->
+<script type="text/javascript">
+  function show_fluss() {
+    document.getElementById('searching_hochsee').style.display = "none";
+    document.getElementById('searching_fluss').style.display = "block";
+  }
+
+  function show_hochsee() {
+    document.getElementById('searching_hochsee').style.display = "block";
+    document.getElementById('searching_fluss').style.display = "none";
+  }
+
+  function abDate() {
+    var time = new Date()
+    time.setTime(time.getTime());
+    tag     = time.getDate();
+    monat   = time.getMonth()+1;
+    jahr    = time.getYear() % 100;
+    if (tag   < 10)   tag   = "0"+tag;
+    if (monat < 10)   monat = "0"+monat;
+    if (jahr  < 100)  jahr  = "20"+jahr
+    $('.datepicker_abflug').val(tag+'.'+monat+'.'+jahr);
+  }
+    
+  function rueckDate() {
+    var time = new Date()
+    time.setTime(time.getTime()+86400000*60);
+    tag     = time.getDate();
+    monat   = time.getMonth()+1;
+    jahr    = time.getYear() % 100;
+    if (tag   < 10)   tag   = "0"+tag;
+    if (monat < 10)   monat = "0"+monat;
+    if (jahr  < 100)   jahr  = "20"+jahr;
+    $('.datepicker_rueckflug').val(tag+'.'+monat+'.'+jahr);
+  }
+
+  function init() {
+  	$('.datepicker_abflug').datepicker({
+        dateFormat: 'dd.mm.yy',
+        defaultDate: +7,
+        dayNamesMin: ['So','Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+        monthNames: ['Januar','Februar','M&auml;rz','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+        firstDay: 1,
+        maxDate: '+1m +1y',
+        minDate: '0',
+        onClose: function(dateText, inst){
+          var dpInput = $('#'+inst.id).attr('class');
+          dpInput = dpInput.split(' ');
+          var abflugDate = $('.'+dpInput[1]+'.datepicker_abflug').datepicker('getDate');
+          abflugDate = Date.parse(abflugDate);
+          abflugDate = new Date(abflugDate+5184000000); // selected date plus 60 days
+          $('.'+dpInput[1]+'.datepicker_rueckflug').datepicker('setDate', abflugDate)
+        }        
+    });
+  	$('.datepicker_rueckflug').datepicker({
+        dateFormat: 'dd.mm.yy',
+        dayNamesMin: ['So','Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+        monthNames: ['Januar','Februar','M&auml;rz','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+        firstDay: 1,
+        maxDate: '+2m +1y',
+        minDate: '+8d'
+    });
+  	$('select.ui').selectmenu({style:'dropdown', maxHeight: 150, width: 138});			
+		abDate();
+    rueckDate();
+  }
+
+  $(function() {
+    init();
+	});
+</script>
+  <div class="select_kf">
+    <input type="radio" name="typ" id="typ" value="1" onclick="show_hochsee(); init()" checked="checked" /> Hochseekreuzfahrten
+    <input type="radio" name="typ" id="typ2" value="2" onclick="show_fluss(); init()" /> Flusskreuzfahrten
+  </div>
+
+  <form method="post" action="index.php?id=A-30562-0&ibe=tbe">
+  <div id="searching_hochsee">
+    <div>
+      <input type="hidden" name="ibe" value="tbe" />
+      <input type="hidden" name="site" value="kf_cp" />
+      <input type="hidden" name="id" value="A-30562-0" />
+      <input type="hidden" name="type" value="K" />
+    </div>
+    <!-- Reiseziel -->
+    <div class="destination_block">
+      <div class="head_over">Reiseziel <img src="img/icon/sun.png" class="img_icons" width="16" height="20" alt="Icon Sonne" /></div>      
+      <div class="block_kf">
+        <div class="options">Reederei</div>
+        <div>
+            <select name="red" class="ui"><option value="" selected="selected"> --- beliebig ---</option><option value="1">AIDA Cruises</option><option value="23">Azamara</option><option value="28">Carnival Cruise Line</option><option value="18">Celebrity Cruises</option><option value="14">Costa Kreuzfahrten</option><option value="12">Cunard Line</option><option value="17">Hapag-Lloyd Cruises</option><option value="53">Havila Voyages</option><option value="19">Holland America Line</option><option value="31">Hurtigruten</option><option value="80">HX Expeditions</option><option value="15">MSC Cruises</option><option value="42">Nicko Cruises Hochsee</option><option value="10">Norwegian Cruise Line</option><option value="35">Oceania Cruises</option><option value="32">P&amp;O Cruises</option><option value="26">Phoenix Seereisen</option><option value="25">Plantours Hochseekreuzfahrten</option><option value="33">Ponant</option><option value="27">Princess Cruises</option><option value="36">Regent Seven Seas Cruises</option><option value="11">Royal Caribbean International</option><option value="29">Sea Cloud Cruises</option><option value="22">Seabourn</option><option value="40">Seadream YachtClub</option><option value="30">Silversea</option><option value="46">Star Clippers</option><option value="7">TUI Cruises (Mein Schiff)</option></select>        </div>
+        <div class="options">Zielgebiet</div>
+        <div>
+            <select name="region" class="ui"><option value="" selected="selected"> --- beliebig ---</option><option value="2">Afrika</option><option value="3">Alaska</option><option value="23">Antarktis</option><option value="57">Arktis</option><option value="22">Asien</option><option value="4">Australien / Neuseeland</option><option value="5">Bahamas</option><option value="6">Hawaii</option><option value="31">Indischer Ozean</option><option value="7">Kanaren</option><option value="8">Karibik</option><option value="9">Mexico</option><option value="26">Mittelamerika</option><option value="10">Mittelmeer</option><option value="11">Nordamerika</option><option value="24">Nordamerika Ostk&uuml;ste</option><option value="25">Nordamerika Westk&uuml;ste</option><option value="12">Nordeuropa</option><option value="13">Orient</option><option value="14">Ostsee</option><option value="15">S&uuml;d Pazifik</option><option value="16">S&uuml;damerika</option><option value="17">S&uuml;dostasien</option><option value="18">Transarabien</option><option value="19">Transasien</option><option value="20">Transatlantik</option><option value="58">Transreise</option><option value="27">Weltreise</option><option value="21">Westeuropa</option></select>        </div>
+      </div>
+    </div>
+    
+    <!-- Reisezeit -->
+    <div class="travel_time_block">
+      <div class="head_over">Reisezeit <img src="img/icon/glasses.png" class="img_icons" width="25" height="20" alt="Icon Sonnenbrille" /></div>
+      <div class="block_kf">
+        <div class="options">Hinreisetermin</div>
+        <div>
+          <input type="text" class="hotelname hoch_datepicker datepicker_abflug" value="" name="sdt" />
+        </div>          
+        <div class="options">R&uuml;ckreisetermin</div>
+        <div>
+          <input type="text" class="hotelname hoch_datepicker datepicker_rueckflug" value="" name="bdt" />
+        </div>
+      </div>
+    </div>
+    
+    <!-- Reisedetails -->
+    <div class="traveldetails">
+      <div class="head_over">Reisedetails<img src="img/icon/ball.png" class="img_icons_ball" width="17" height="20" alt="Icon Ball" /></div>
+      <div class="block_vkz">
+        <div class="options">max. Preis pro Person</div>
+        <div id="preis_cp">
+          <!-- VERPFLEGUNG PAUSCHAL -->
+        </div>
+      </div>
+    </div>
+    <div class="traveldetails_extend">
+      <div class="head_over"><span><a href="index.php?id=A-30562-0&ibe=tbe&site=kf_cp&type=K" class="extended_search">Erweiterte Suche</a></span></div>
+      <div class="block_ek">
+        <div class="options">Dauer</div>
+        <div id="dauer_cp">
+          <!-- DAUER PAUSCHAL -->
+        </div> 
+        <div><input type="submit" class="search_kfButton" name="Abschicken" value="" /></div>
+      </div>
+    </div>
+  </div>
+  </form>
+  
+  
+  <!-- search fluss -->
+  <form method="post" action="index.php?id=A-30562-0&ibe=tbe">
+  <div id="searching_fluss">
+    <div>
+      <input type="hidden" name="site" value="kf_cp" />
+      <input type="hidden" name="type" value="R" />
+    </div>
+    <!-- Reiseziel -->
+    <div class="destination_block">
+      <div class="head_over">Reiseziel <img src="img/icon/sun.png" class="img_icons" width="16" height="20" alt="Icon Sonne" /></div>      
+      <div class="block_kf">
+        <div class="options">Reederei</div>
+        <div>
+            <select name="red" class="ui"><option value="" selected="selected"> --- beliebig ---</option><option value="3">1AVista Reisen</option><option value="2">A-ROSA</option><option value="49">Amadeus Flusskreuzfahrten</option><option value="39">DCS Touristik</option><option value="37">Nicko Cruises</option><option value="38">Phoenix Flusskreuzfahrten</option><option value="8">Plantours Flusskreuzfahrten</option><option value="56">Scenic Luxury River Cruises</option><option value="73">Thurgau Travel</option><option value="44">VIVA Cruises</option></select>        </div>
+        <div class="options">Zielgebiet</div>
+        <div>
+            <select name="region" class="ui"><option value="" selected="selected"> --- beliebig ---</option><option value="35">Amazonas</option><option value="36">Benelux</option><option value="55">Dnepr</option><option value="28">Donau</option><option value="45">Douro</option><option value="34">Elbe</option><option value="40">Havel</option><option value="47">Irrawaddy</option><option value="50">Loire</option><option value="54">Main</option><option value="46">Mekong</option><option value="41">Moldau</option><option value="33">Mosel</option><option value="43">Neckar</option><option value="38">Nil</option><option value="56">Nordamerikanische Fl&uuml;sse</option><option value="42">Oder</option><option value="52">Peene</option><option value="29">Rhein</option><option value="32">Rh&ocirc;ne</option><option value="44">Saar</option><option value="39">Sa&ocirc;ne</option><option value="30">Seine</option><option value="53">Sensee</option><option value="37">S&uuml;dostasien</option><option value="51">Weser</option><option value="49">Wolga</option><option value="48">Yangtze</option></select>        </div>
+      </div>
+    </div>
+    
+    <!-- Reisezeit -->
+    <div class="travel_time_block">
+      <div class="head_over">Reisezeit <img src="img/icon/glasses.png" class="img_icons" width="25" height="20" alt="Icon Sonnenbrille" /></div>
+      <div class="block_kf">
+        <div class="options">Hinreisetermin</div>
+        <div>
+          <input type="text" class="hotelname fluss_datepicker datepicker_abflug" value="" name="sdt" />
+        </div>          
+        <div class="options">R&uuml;ckreisetermin</div>
+        <div>
+          <input type="text" class="hotelname fluss_datepicker datepicker_rueckflug" value="" name="bdt" />
+        </div>
+      </div>
+    </div>
+    
+    <!-- Reisedetails -->
+    <div class="traveldetails">
+      <div class="head_over">Reisedetails<img src="img/icon/ball.png" class="img_icons_ball" width="17" height="20" alt="Icon Ball" /></div>
+      <div class="block_vkz">
+        <div class="options">max. Preis pro Person</div>
+        <div id="preis_cp_fluss">
+          <!-- VERPFLEGUNG PAUSCHAL -->
+        </div>
+      </div>
+    </div>
+    <div class="traveldetails_extend">
+      <div class="head_over"><span><a href="index.php?id=A-30562-0&ibe=tbe&site=kf_cp&type=R" class="extended_search">Erweiterte Suche</a></span></div>
+      <div class="block_ek">
+        <div class="options">Dauer</div>
+        <div id="dauer_cp_fluss">
+          <!-- DAUER PAUSCHAL -->
+        </div> 
+        <div><input type="submit" class="search_kfButton" name="Abschicken" value="" /></div>
+      </div>
+    </div>
+  </div>
+</form></div>
+        </div>        
+      </div>
+
+      <div class="second_block">
+        <div class="touroperator_kf">
+          
+      <div class="head">Beliebte Hochseeschiffe</div>
+      <div class="tkfr1">
+        <p class="lj1"><a href="index.php?ibe=tbe&amp;id=A-30562-0&site=kf_cp&amp;red=17"><img src="img/operator/hapag_lloyd.png" alt="Hapag Lloyd" /></a></p>
+        <p class=""><a href="index.php?ibe=tbe&amp;id=A-30562-0&site=kf_cp&amp;red=18"><img src="img/operator/celebrity_cruises.png" alt="Celebrity Cruises" /></a></p>
+        <p class=""><a href="index.php?ibe=tbe&amp;id=A-30562-0&site=kf_cp&amp;red=26"><img src="img/operator/phoenix.png" alt="Phoenix Reisen" /></a></p>
+      </div>
+      <div class="tkfr2">
+        <p class=""><a href="index.php?ibe=tbe&amp;id=A-30562-0&site=kf_cp&amp;red=15"><img src="img/operator/msc.png" alt="MSC Reisen" /></a></p>
+        <p class="lj2"><a href="index.php?ibe=tbe&amp;id=A-30562-0&site=kf_cp&amp;red=1"><img src="img/operator/aida.png" alt="AIDA Cruises" /></a></p>
+        <p class="lj2"><a href="index.php?ibe=tbe&amp;id=A-30562-0&site=kf_cp&amp;red=11"><img src="img/operator/royalc.png" alt="Royal Caribbean" /></a></p>
+        <p class=""><a href="index.php?ibe=tbe&amp;id=A-30562-0&site=kf_cp&amp;red=10"><img src="img/operator/ncl.png" alt="Norwegian Cruise Line" /></a></p>
+        <p class="lj3"><a href="index.php?ibe=tbe&amp;id=A-30562-0&site=kf_cp&amp;red=12"><img src="img/operator/cunard.png" alt="Cunard" /></a></p>
+      </div>        </div>
+      </div>
+            
+      <div class="third_block">
+        <div class="thirdpart_one">
+          <div class="head_grey">Flusskreuzfahrten</div>
+                    <div>
+            
+              <div>
+                
+                 <p class="land_bo">
+                  <span class="land">Donau/D</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;type=R&amp;region=28" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bg">
+                  <span class="land">Rhein/D</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;type=R&amp;region=29" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bo">
+                  <span class="land">Nil/&Auml;gypten</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;type=R&amp;region=38" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bg">
+                  <span class="land">Jangtse/China</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;type=R&amp;region=48" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bo">
+                  <span class="land">Moldau/Russland</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;type=R&amp;region=41" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bg">
+                  <span class="land">Douro/Portugal</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;type=R&amp;region=45" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bo">
+                  <span class="land">Seine/F</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;type=R&amp;region=30" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p></div>          </div>        </div>
+
+        <div class="thirdpart_two">
+          <div class="head_grey">Top Reiseziele</div>
+          <div class="operators">
+    
+              <div>
+                
+                 <p class="land_bo">
+                  <span class="land">Nordsee</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;region=12" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bg">
+                  <span class="land">Mittelmeer</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;region=10" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bo">
+                  <span class="land">S&uuml;damerika</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;region=16" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bg">
+                  <span class="land">Bermudas</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;region=24" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bo">
+                  <span class="land">Indischer Ozean</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;region=31" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bg">
+                  <span class="land">Hawaii</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;region=6" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p>
+                 <p class="land_bo">
+                  <span class="land">Australien</span>
+                  <span class="landpreis"><a href="index.php?ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;region=4" title="Preis"> >> buchen</a></span>
+                </p>
+                <p class="clear"></p></div></div>
+        </div>
+        
+        <div class="thirdpart_three">
+          <div class="head_grey">Mitarbeiter-Tipp</div>
+          <div>
+  
+      <div>
+        <img src="./img/tipps/karibik_kf.png" alt="Karibik Kreuzfahrt" />
+        <div class="tipp_name">
+          <p class="name">Florian Ellinger</p>
+          <p class="job">(Kreuzfahrtexperte)</p>
+        </div>
+        <div class="tipp_target">
+          <p class="head_over">Karibik Kreuzfahrt</p>
+          <p>Eine Karibik-Kreuzfahrt bietet jedem Gast alles was man sich von einer Kreuzfahrt erhofft und noch vieles Mee(h)r!</p>
+          <p><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;id=A-30562-0&amp;cur=&amp;site=kf_cp&amp;region=8" title="Karibik Kreuzfahrt"> >> Karibik Kreuzfahrt buchen</a></p>
+        </div>
+      </div></div>        </div>        
+      </div>    </div>
+<div class="rightside">        <div class="extras" >
+          <div class="head">Sonstiges</div>
+          <ul class="extras_list">
+            <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=fewo" title="Ferienhaeuser">Ferienh&auml;user</a></li>
+            <li><a href="booking.php?id=A-30562-0&amp;ibe=tbe&amp;cur=#/region?price=0,299" title="Reisen bis 299,- &euro;">
+            Reisen bis 299,- &euro;</a></li>
+            <li><a href="booking.php?id=A-30562-0&amp;ibe=tbe&amp;cur=#/region?meal=AI" title="All-Inclusive">All-Inclusive</a></li>
+            <li><a href="booking.php?id=A-30562-0&amp;ibe=tbe&amp;cur=#/region?attr=FAMILYHOLIDAY" title="Familienurlaub">Familienurlaub</a></li>
+            <li><a href="booking.php?id=A-30562-0&amp;ibe=tbe&amp;cur=#/region?attr=WELLNESS" title="Wellness">Wellness / Fitness</a></li>
+            <li><a href="booking.php?id=A-30562-0&amp;ibe=tbe&amp;cur=#/region?cat=5" title="Luxushotels">Luxushotels</a></li>
+            <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=linienflug" title="Linienflüge">Linienflüge</a></li>
+            <li><a href="booking.php?id=A-30562-0&amp;ibe=tbe&amp;cur=#/region?trvlr=1" title="Singlereisen">Singlereisen</a></li>
+            <li><a href="booking.php?id=A-30562-0&amp;ibe=tbe&amp;cur=#/region?ddate=6&amp;rdate=30" title="Abreise in 6 Tagen">Abreise in 6 Tagen</a></li>
+          </ul>
+        </div>
+        
+        <div class="specials">
+          <div class="head">Specials</div>
+          <ul class="specials_list">
+            <li><a href="booking.php?id=A-30562-0&amp;ibe=tbe&amp;cur=#/region?attr=CLUB" title="Clubreisen">Clubreisen</a></li>
+            <li><a href="booking.php?id=A-30562-0&amp;ibe=tbe&amp;cur=#/region?attr=DIVING" title="Tauchreisen">Tauchreisen</a></li>
+            <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=versicherung" title="Reiseversicherung">Reiseversicherung</a></li><li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=mw" title="Mietwagen">Mietwagen</a></li><li><a href="https://www.travialinks.de/link/A-30562-0/A/abc_holiday_plus" target="_blank">Parken am Flughafen</a></li></ul>
+        </div>
+             <div class="rights">
+              <div class="head">Rechtliches</div>
+              <ul class="rights_list">
+                <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=agb" title="AGB">AGB</a></li>
+                <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=datenschutz" title="Datenschutz">Datenschutz</a></li>
+                <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=infos" title="Buchungsinfos">Buchungsinfos</a></li>
+                <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=kontakt" title="Kontakt">Kontakt</a></li>
+                <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=bestpreisgarantie" title="Bestpreisgarantie">Bestpreisgarantie</a></li>
+                <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=callback" title="Rückruf anfordern">R&uuml;ckruf anfordern</a></li>
+                <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=insurance_cancellation" title="Widerruf Versicherung">Widerruf Versicherung</a></li>
+                <li><a href="index.php?id=A-30562-0&amp;ibe=tbe&amp;cur=&amp;site=impressum" title="Impressum">Impressum</a></li>
+              </ul>
+            </div></div>        </div><!-- end content -->
+    </div><!-- end bg_img -->
+</div>
+
+</body>
+</html>

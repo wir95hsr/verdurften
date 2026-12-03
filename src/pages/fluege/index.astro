@@ -1,0 +1,98 @@
+---
+import SparteLanding from '../../components/SparteLanding.astro';
+import { travianetSiteUrl, travianetBookingUrl } from '../../utils/travianet';
+import { GERMAN_AIRPORTS } from '../../lib/travel';
+---
+
+<SparteLanding
+  slug="fluege"
+  breadcrumbLabel="Flüge"
+  pageTitle="Flüge buchen: Charter- & Linienflüge weltweit online | www.verduften.de"
+  seoDescription="Charterflüge und Linienflüge ab Deutschland direkt online buchen. Termine prüfen, Abflughafen wählen und Flug sichern – mit Ratgeber zu Gepäck und Fluggastrechten."
+  badge="🛫 Charter- & Linienflüge"
+  headline="Flüge weltweit online buchen"
+  intro="Ob Sonnenziel per Charterflug oder Fernreise per Linienflug: Prüfe Verfügbarkeit & Termine ab deinem Wunschflughafen und buche deinen Flug direkt online."
+  ibeSrc={travianetSiteUrl('charter')}
+  ibeTitle="Flug suchen & direkt online buchen"
+  ibeSubtitle="Wähle zwischen Charterflügen und Linienflügen – die Maske lädt jeweils die passende Flugsuche."
+  ibeBadges={['🛫 Charterflüge']}
+  chipGroups={[
+    {
+      title: 'Flugart wählen',
+      chips: [
+        { label: '☀️ Charterflüge', url: travianetSiteUrl('charter'), badge: '🛫 Charterflüge', highlight: true },
+        { label: '🌍 Linienflüge', url: travianetSiteUrl('linienflug'), badge: '🌍 Linienflüge', highlight: true },
+      ],
+    },
+    {
+      title: 'Abflughafen wählen',
+      hint: 'Lädt die Flugsuche mit vorbelegtem Abflughafen.',
+      chips: GERMAN_AIRPORTS.map((a) => ({
+        label: `${a.name} (${a.code})`,
+        url: travianetBookingUrl({ ngn: 'flight', dep: a.code }),
+        badge: `🛫 ab ${a.name}`,
+      })),
+    },
+  ]}
+  guideTitle="Ratgeber: Charterflug oder Linienflug?"
+  guide={[
+    {
+      h: 'Charterflug vs. Linienflug',
+      p: [
+        'Charterflüge werden vor allem für Urlaubsziele eingesetzt – etwa Mallorca, Kanaren, Ägypten, Türkei oder Griechenland – und fliegen meist saisonal, oft nur an bestimmten Wochentagen. Linienflüge verkehren nach festem Flugplan ganzjährig und bedienen auch Städte- und Fernreiseziele, häufig mit Umstieg über ein Drehkreuz.',
+        'Charter eignet sich, wenn dein Ziel ein klassisches Ferienziel ist und du feste Reisetage hast. Linie ist die bessere Wahl bei flexiblen Terminen, Weiterreisen, Rundreisen oder wenn dein Ziel nicht von Charter angeflogen wird.',
+      ],
+    },
+    {
+      h: 'Gepäck und Handgepäck',
+      p: [
+        'Die Freigepäckmenge unterscheidet sich je nach Fluggesellschaft und Tarif deutlich. Manche Tarife enthalten ein aufgegebenes Gepäckstück, andere nur Handgepäck. Prüfe vor der Buchung die Gepäckbestimmungen im Buchungsprozess und buche Zusatzgepäck, wenn nötig, möglichst vorab – am Flughafen ist es in der Regel teurer. Für Handgepäck gelten Maximalmaße und Gewichtsgrenzen, für Flüssigkeiten im Handgepäck gelten Beschränkungen der Luftsicherheit.',
+      ],
+    },
+    {
+      h: 'Fluggastrechte (EU 261/2004)',
+      p: [
+        'Die EU-Fluggastrechteverordnung 261/2004 regelt unter bestimmten Voraussetzungen Ansprüche bei Annullierung, großer Verspätung oder Nichtbeförderung wegen Überbuchung. Dazu können Betreuungsleistungen, Erstattung oder anderweitige Beförderung sowie in bestimmten Fällen eine pauschale Ausgleichszahlung gehören. Ob ein Anspruch besteht, hängt vom Einzelfall ab, etwa von Abflugort, Fluggesellschaft, Ursache und Dauer der Verspätung. Außergewöhnliche Umstände können Ausgleichsansprüche ausschließen. Bewahre Buchungsbestätigung und Bordkarten auf und wende dich bei Problemen zunächst an die Fluggesellschaft.',
+      ],
+    },
+    {
+      h: 'Tipps für die Flugbuchung',
+      p: [
+        'Gib Namen exakt wie im Reisepass an, prüfe Einreisebestimmungen und Passgültigkeit für dein Ziel und plane bei Umstiegen ausreichend Pufferzeit ein. Reist du mit Kindern oder Sportgepäck, klär Sonderregeln vorab. Wer Flug und Hotel kombiniert, sollte auch die Pauschalreise prüfen: Sie bietet zusätzlich Transfer und den gesetzlichen Reisesicherungsschein.',
+      ],
+    },
+  ]}
+  faqs={[
+    { q: 'Was ist der Unterschied zwischen Charterflug und Linienflug?', a: 'Charterflüge fliegen überwiegend saisonal zu Urlaubszielen, Linienflüge verkehren nach festem Flugplan ganzjährig und verbinden auch Städte und Fernziele, oft mit Umstieg.' },
+    { q: 'Von welchen Flughäfen kann ich abfliegen?', a: 'Je nach Ziel und Saison stehen viele deutsche Flughäfen zur Auswahl, darunter Frankfurt, München, Düsseldorf, Berlin, Hamburg, Köln/Bonn und Stuttgart. Die Verfügbarkeit zeigt die Buchungsmaske.' },
+    { q: 'Ist Gepäck im Flugpreis enthalten?', a: 'Das hängt von Fluggesellschaft und Tarif ab. Die enthaltene Gepäckmenge wird dir im Buchungsprozess angezeigt; Zusatzgepäck lässt sich häufig vorab zubuchen.' },
+    { q: 'Welche Rechte habe ich bei Flugverspätung oder -ausfall?', a: 'Die EU-Verordnung 261/2004 kann bei Annullierung, großer Verspätung oder Nichtbeförderung Ansprüche auf Betreuung, Erstattung oder Ausgleichszahlung begründen. Ob und in welcher Höhe, hängt vom Einzelfall ab.' },
+    { q: 'Kann ich Flug und Hotel zusammen buchen?', a: 'Ja, als Pauschalreise mit Flug, Hotel und Transfer. Diese findest du in der Sparte Pauschalreisen. Dort gilt der gesetzliche Reisesicherungsschein.' },
+    { q: 'Wie sichere ich meinen Flug?', a: 'Wähle in der Buchungsmaske Flugart, Abflughafen und Termin, prüfe die Verfügbarkeit und schließe die Buchung direkt online ab. Die Abwicklung erfolgt durch die travianet GmbH als Reisevermittler.' },
+  ]}
+  related={[
+    { label: 'Pauschalreisen', href: '/pauschalreisen/' },
+    { label: 'Last Minute', href: '/last-minute/' },
+    { label: 'Urlaub auf Mallorca ab Frankfurt', href: '/ab-frankfurt/mallorca/' },
+    { label: 'Urlaub in Spanien', href: '/urlaub/spanien/' },
+    { label: 'Urlaub in Ägypten', href: '/urlaub/aegypten/' },
+    { label: 'Urlaub in der Türkei', href: '/urlaub/tuerkei/' },
+    { label: 'Mietwagen', href: '/mietwagen/' },
+  ]}
+>
+  <section class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">
+    <h2 class="font-display text-xl font-extrabold text-ocean-900">Abflughäfen in Deutschland</h2>
+    <p class="mt-1 text-sm text-ocean-900/70">Pauschalreisen und Urlaubsziele ab deinem Flughafen:</p>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {GERMAN_AIRPORTS.map((a) => (
+        <a href={`/ab-${a.slug}/mallorca/`} class="flex items-center justify-between rounded-2xl border border-ocean-900/10 bg-sand-50 p-4 transition hover:border-coral-500">
+          <span>
+            <span class="block font-display font-bold text-ocean-900">{a.name}</span>
+            <span class="block text-xs text-ocean-900/60">{a.state}</span>
+          </span>
+          <span class="rounded-full bg-ocean-900 px-3 py-1 text-xs font-extrabold text-white">{a.code}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</SparteLanding>

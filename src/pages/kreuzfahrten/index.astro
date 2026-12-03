@@ -1,0 +1,100 @@
+---
+import SparteLanding from '../../components/SparteLanding.astro';
+import { travianetSiteUrl, travianetCruiseUrl, TRAVIANET_CRUISE } from '../../utils/travianet';
+
+const hsRegHi = ['10', '12', '8', '13', '14', '7'];
+const flRegHi = ['28', '29', '38', '45', '33', '34'];
+const order = (list: { value: string; label: string }[], hi: string[]) => [
+  ...hi.map((v) => list.find((o) => o.value === v)).filter((o): o is { value: string; label: string } => !!o),
+  ...list.filter((o) => !hi.includes(o.value)),
+];
+
+const reedereien = TRAVIANET_CRUISE.hochsee.reedereien.map((r) => ({
+  label: r.label,
+  url: travianetCruiseUrl({ type: 'K', red: r.value }),
+  badge: `🚢 ${r.label}`,
+}));
+const routen = order(TRAVIANET_CRUISE.hochsee.regionen, hsRegHi).map((r) => ({
+  label: r.label,
+  url: travianetCruiseUrl({ type: 'K', region: r.value }),
+  badge: `🧭 ${r.label}`,
+  highlight: hsRegHi.includes(r.value),
+}));
+const fluesse = order(TRAVIANET_CRUISE.fluss.regionen, flRegHi).map((r) => ({
+  label: r.label,
+  url: travianetCruiseUrl({ type: 'R', region: r.value }),
+  badge: `🛶 ${r.label}`,
+  highlight: flRegHi.includes(r.value),
+}));
+const flussRed = TRAVIANET_CRUISE.fluss.reedereien.map((r) => ({
+  label: r.label,
+  url: travianetCruiseUrl({ type: 'R', red: r.value }),
+  badge: `🛶 ${r.label}`,
+}));
+---
+
+<SparteLanding
+  slug="kreuzfahrten"
+  breadcrumbLabel="Kreuzfahrten"
+  pageTitle="Kreuzfahrten online buchen: Mittelmeer, Nordland, Karibik & Flusskreuzfahrten | www.verduften.de"
+  seoDescription="Hochsee- und Flusskreuzfahrten direkt online buchen: Mittelmeer, Nordeuropa, Karibik, Orient, Donau, Rhein & mehr. Reederei und Route wählen, Termine prüfen."
+  badge="🚢 Hochsee- & Flusskreuzfahrten"
+  headline="Kreuzfahrten online buchen"
+  intro="Vom Mittelmeer bis in die Karibik, von der Donau bis zum Nil: Wähle Reederei und Fahrtgebiet, prüfe Termine und sichere dir deine Kreuzfahrt direkt online."
+  ibeSrc={travianetSiteUrl('kf')}
+  ibeTitle="Kreuzfahrt finden & direkt online buchen"
+  ibeSubtitle="Reederei, Route und Termin wählen – die Maske passt sich deiner Schnellwahl an."
+  ibeBadges={['🚢 Kreuzfahrten']}
+  ibeHeight={950}
+  chipGroups={[
+    { title: 'Reedereien', hint: 'Hochseekreuzfahrten nach Reederei.', chips: reedereien },
+    { title: 'Routen & Fahrtgebiete', hint: 'Hervorgehoben: beliebteste Fahrtgebiete ab Deutschland.', chips: routen },
+    { title: 'Flusskreuzfahrten', hint: 'Flüsse und Reedereien für Reisen auf dem Wasser.', chips: fluesse },
+    { title: 'Reedereien für Flusskreuzfahrten', chips: flussRed },
+  ]}
+  guideTitle="Ratgeber: Die richtige Kreuzfahrt finden"
+  guide={[
+    {
+      h: 'Hochsee oder Fluss?',
+      p: [
+        'Hochseekreuzfahrten führen mit großen Schiffen über Meer und Ozeane: Mittelmeer, Ostsee, Nordland mit den Fjorden, Kanaren, Karibik oder Orient. An Bord erwartet dich meist ein breites Angebot an Restaurants, Unterhaltung und Wellness. Flusskreuzfahrten sind ruhiger: Die kleineren Schiffe legen mitten in den Städten an, etwa auf Donau, Rhein, Mosel, Elbe, Douro oder dem Nil, und der Landschaftsgenuss steht im Vordergrund.',
+      ],
+    },
+    {
+      h: 'Fahrtgebiete und beste Reisezeit',
+      p: [
+        'Das Mittelmeer wird von Frühjahr bis Herbst befahren, die Hochsaison liegt im Sommer. Nordland- und Ostseereisen finden überwiegend im Sommerhalbjahr statt. Die Karibik ist besonders im europäischen Winter gefragt. Kanaren und Orient werden häufig in der kühleren Jahreszeit angeboten. Flusskreuzfahrten in Europa laufen meist von Frühjahr bis Herbst, die Nilkreuzfahrt ist ganzjährig beliebt, wobei die Sommerhitze in Oberägypten beachtet werden sollte.',
+      ],
+    },
+    {
+      h: 'Was ist inklusive?',
+      p: [
+        'Standardmäßig enthalten sind meist die Kabine und die Verpflegung an Bord. Getränke, Landausflüge, Trinkgelder oder Spezialitätenrestaurants können je nach Reederei und Tarif extra kosten. Prüfe bei der Buchung die Leistungsbeschreibung. Auch An- und Abreise zum Hafen sind nicht immer enthalten – häufig lassen sich Flüge oder Zugtickets zubuchen. Viele Reisen starten in Häfen wie Hamburg, Kiel, Bremerhaven, Genua, Barcelona, Palma oder Civitavecchia.',
+      ],
+    },
+    {
+      h: 'Kabinenwahl und Einreise',
+      p: [
+        'Innenkabinen sind die günstigste Variante, Außenkabinen bieten Tageslicht, Balkonkabinen zusätzlich private Außenfläche. Auf Fluss- wie Hochseeschiffen lohnt es sich, die Lage auf dem Deck zu bedenken, wenn du empfindlich auf Bewegung oder Lärm bist. Für Reisen außerhalb der EU gelten Einreisebestimmungen; ein gültiger Reisepass oder Personalausweis, bei einigen Zielen zusätzlich ein Visum, kann nötig sein.',
+      ],
+    },
+  ]}
+  faqs={[
+    { q: 'Welche Kreuzfahrt-Fahrtgebiete kann ich buchen?', a: 'Du kannst u. a. Mittelmeer, Nordeuropa, Ostsee, Kanaren, Karibik und Orient wählen, außerdem weitere Gebiete wie Alaska oder Südamerika sowie Flüsse wie Donau, Rhein, Mosel, Elbe, Douro und Nil.' },
+    { q: 'Wie prüfe ich Termine einer Kreuzfahrt?', a: 'Wähle Reederei oder Fahrtgebiet per Schnellwahl und prüfe in der Buchungsmaske die verfügbaren Abfahrtstermine, Kabinen und Routen.' },
+    { q: 'Was kostet Verpflegung und sind Getränke im Preis enthalten?', a: 'Die Verpflegung an Bord ist meist im Reisepreis enthalten, Getränke je nach Reederei und Tarif nicht immer. Details stehen in der Leistungsbeschreibung.' },
+    { q: 'Wie komme ich zum Hafen?', a: 'Je nach Reise ist die Anreise enthalten oder separat buchbar. Prüfe die Leistungen. Viele Reisen starten auch in deutschen Häfen, sodass eine Anreise mit Bahn oder Auto möglich ist.' },
+    { q: 'Was unterscheidet Fluss- von Hochseekreuzfahrten?', a: 'Flussschiffe sind kleiner, fahren durch Landschaften und legen in den Zentren der Städte an. Hochseeschiffe sind größer, bieten mehr Bordangebote und befahren Meere.' },
+    { q: 'Welche Dokumente brauche ich?', a: 'Je nach Route Reisepass oder Personalausweis, teils Visum. Informiere dich vor Buchung über die Einreisebestimmungen deiner Fahrtziele.' },
+  ]}
+  related={[
+    { label: 'Pauschalreisen', href: '/pauschalreisen/' },
+    { label: 'Urlaub in Spanien', href: '/urlaub/spanien/' },
+    { label: 'Urlaub in Italien', href: '/urlaub/italien/' },
+    { label: 'Urlaub in Griechenland', href: '/urlaub/griechenland/' },
+    { label: 'Urlaub in Ägypten (Nil)', href: '/urlaub/aegypten/' },
+    { label: 'Urlaub in Portugal (Douro)', href: '/urlaub/portugal/' },
+    { label: 'Urlaub in Dubai & Emirate', href: '/urlaub/vereinigte-arabische-emirate/' },
+    { label: 'Flüge', href: '/fluege/' },
+  ]}
+/>

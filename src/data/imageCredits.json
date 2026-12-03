@@ -1,0 +1,66 @@
+{
+  "hotels": {
+    "file": "/images/sparten/hotels.jpg",
+    "title": "Main swimming pool at Paradisus by Meliá Bali.jpg",
+    "author": "Paradisus Bali",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Main_swimming_pool_at_Paradisus_by_Meli%C3%A1_Bali.jpg"
+  },
+  "fluege": {
+    "file": "/images/sparten/fluege.jpg",
+    "title": "AirAsia Airbus A320 9M-RAG Kota Kinabalu 2024 (01).jpg",
+    "author": "Bahnfrend",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:AirAsia_Airbus_A320_9M-RAG_Kota_Kinabalu_2024_(01).jpg"
+  },
+  "kreuzfahrten": {
+    "file": "/images/sparten/kreuzfahrten.jpg",
+    "title": "AIDAprima in Nordfjordeid, Norway - May 2022.jpg",
+    "author": "Martin Falbisoner",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:AIDAprima_in_Nordfjordeid,_Norway_-_May_2022.jpg"
+  },
+  "parken": {
+    "file": "/images/sparten/parken.jpg",
+    "title": "Helsinki–Vantaa Airport Terminal 2 fast parking.JPG",
+    "author": "Antti Leppänen",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Helsinki%E2%80%93Vantaa_Airport_Terminal_2_fast_parking.JPG"
+  },
+  "pauschalreisen": {
+    "file": "/images/sparten/pauschalreisen.jpg",
+    "title": "USVI IMG 5420 - Serene tropical beach with palm trees swaying gently on a sandy shore turquoise waters lapping at the coast under an overcast sky.jpg",
+    "author": "Category:Government of the United States Virgin Islands",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:USVI_IMG_5420_-_Serene_tropical_beach_with_palm_trees_swaying_gently_on_a_sandy_shore_turquoise_waters_lapping_at_the_coast_under_an_overcast_sky.jpg"
+  },
+  "last-minute": {
+    "file": "/images/sparten/last-minute.jpg",
+    "title": "Three palm trees during the sunset, Ayia Marina Chrysochous, Paphos District, Cyprus 02.jpg",
+    "author": "Michal Klajban",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Three_palm_trees_during_the_sunset,_Ayia_Marina_Chrysochous,_Paphos_District,_Cyprus_02.jpg"
+  },
+  "ferienhaeuser": {
+    "file": "/images/sparten/ferienhaeuser.jpg",
+    "title": "Finca Solleric - Alaró - Mallorca.JPG",
+    "author": "H. Zell",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Finca_Solleric_-_Alar%C3%B3_-_Mallorca.JPG"
+  },
+  "mietwagen": {
+    "file": "/images/sparten/mietwagen.jpg",
+    "title": "Car rental kiosks at Sarajevo airport.jpg",
+    "author": "Modular science",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Car_rental_kiosks_at_Sarajevo_airport.jpg"
+  }
+}

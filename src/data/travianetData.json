@@ -1,0 +1,927 @@
+{
+  "syncedAt": "2026-12-03T17:45:31.717Z",
+  "affiliateId": "A-30562-0",
+  "shopBase": "https://www.travelsystem.de/travelshops/8/",
+  "startUrl": "https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tt",
+  "sites": [
+    "datenschutz",
+    "callback",
+    "bestpreisgarantie",
+    "pauschal",
+    "lastminute",
+    "charter",
+    "hotels",
+    "kf",
+    "mw",
+    "fewo",
+    "linienflug",
+    "versicherung",
+    "agb",
+    "infos",
+    "kontakt",
+    "insurance_cancellation",
+    "impressum"
+  ],
+  "airports": [
+    {
+      "code": "BER",
+      "name": "Berlin-Brandenburg"
+    },
+    {
+      "code": "BRE",
+      "name": "Bremen"
+    },
+    {
+      "code": "DTM",
+      "name": "Dortmund"
+    },
+    {
+      "code": "DUS",
+      "name": "Düsseldorf"
+    },
+    {
+      "code": "DRS",
+      "name": "Dresden"
+    },
+    {
+      "code": "ERF",
+      "name": "Erfurt"
+    },
+    {
+      "code": "FRA",
+      "name": "Frankfurt am Main"
+    },
+    {
+      "code": "HHN",
+      "name": "Frankfurt-Hahn"
+    },
+    {
+      "code": "FDH",
+      "name": "Friedrichshafen"
+    },
+    {
+      "code": "HAM",
+      "name": "Hamburg"
+    },
+    {
+      "code": "HAJ",
+      "name": "Hannover"
+    },
+    {
+      "code": "HOQ",
+      "name": "Hof-Plauen"
+    },
+    {
+      "code": "FKB",
+      "name": "Karlsruhe Baden-Baden"
+    },
+    {
+      "code": "KSF",
+      "name": "Kassel-Calden"
+    },
+    {
+      "code": "CGN",
+      "name": "Köln-Bonn"
+    },
+    {
+      "code": "LEJ",
+      "name": "Leipzig Halle"
+    },
+    {
+      "code": "LBC",
+      "name": "Lübeck Blankensee"
+    },
+    {
+      "code": "MHG",
+      "name": "Mannheim"
+    },
+    {
+      "code": "FMM",
+      "name": "Memmingen Allgäu"
+    },
+    {
+      "code": "MUC",
+      "name": "München"
+    },
+    {
+      "code": "FMO",
+      "name": "Münster Osnabrück"
+    },
+    {
+      "code": "NUE",
+      "name": "Nürnberg"
+    },
+    {
+      "code": "RLG",
+      "name": "Rostock-Laage"
+    },
+    {
+      "code": "PAD",
+      "name": "Paderborn Lippstadt"
+    },
+    {
+      "code": "SCN",
+      "name": "Saarbrücken"
+    },
+    {
+      "code": "SZW",
+      "name": "Schwerin Parchim"
+    },
+    {
+      "code": "STR",
+      "name": "Stuttgart"
+    },
+    {
+      "code": "HDF",
+      "name": "Usedom"
+    },
+    {
+      "code": "NRN",
+      "name": "Weeze Niederrhein"
+    },
+    {
+      "code": "ZQW",
+      "name": "Zweibrücken"
+    },
+    {
+      "code": "VIE",
+      "name": "Wien"
+    },
+    {
+      "code": "SZG",
+      "name": "Salzburg"
+    },
+    {
+      "code": "GRZ",
+      "name": "Graz"
+    },
+    {
+      "code": "INN",
+      "name": "Innsbruck"
+    },
+    {
+      "code": "KLU",
+      "name": "Klagenfurt"
+    },
+    {
+      "code": "LNZ",
+      "name": "Linz Hörsching"
+    },
+    {
+      "code": "GVA",
+      "name": "Genf"
+    },
+    {
+      "code": "ZRH",
+      "name": "Zürich"
+    },
+    {
+      "code": "BSL",
+      "name": "Basel-Mulhouse"
+    },
+    {
+      "code": "BRN",
+      "name": "Bern"
+    },
+    {
+      "code": "LUG",
+      "name": "Lugano"
+    },
+    {
+      "code": "AMS",
+      "name": "Amsterdam Schiphol"
+    },
+    {
+      "code": "MST",
+      "name": "Maastricht"
+    },
+    {
+      "code": "EIN",
+      "name": "Eindhoven"
+    },
+    {
+      "code": "GRQ",
+      "name": "Eelde Airport Groningen"
+    },
+    {
+      "code": "ENS",
+      "name": "Enschede Airport"
+    },
+    {
+      "code": "BRU",
+      "name": "Brüssel"
+    },
+    {
+      "code": "LGG",
+      "name": "Luettich Airport"
+    },
+    {
+      "code": "CRL",
+      "name": "Charleroi Brüssel-Süd"
+    },
+    {
+      "code": "KTW",
+      "name": "Katowice"
+    },
+    {
+      "code": "KRK",
+      "name": "Krakow Airport"
+    },
+    {
+      "code": "POZ",
+      "name": "Poznań-Lawica Airport"
+    },
+    {
+      "code": "SXB",
+      "name": "Strasbourg"
+    },
+    {
+      "code": "BLL",
+      "name": "Billund"
+    },
+    {
+      "code": "PRG",
+      "name": "Václav Havel Airport Prague"
+    },
+    {
+      "code": "LUX",
+      "name": "Luxembourg-Findel"
+    },
+    {
+      "code": "BTS",
+      "name": "Bratislava"
+    },
+    {
+      "code": "BUD",
+      "name": "Budapest"
+    },
+    {
+      "code": "LJU",
+      "name": "Ljubljana"
+    }
+  ],
+  "operators": [
+    {
+      "code": "ALL",
+      "name": "alltours"
+    },
+    {
+      "code": "DER",
+      "name": "DERTOUR"
+    },
+    {
+      "code": "ITS",
+      "name": "ITS"
+    },
+    {
+      "code": "JAHN",
+      "name": "Jahn"
+    },
+    {
+      "code": "VTO",
+      "name": "vtours"
+    },
+    {
+      "code": "SLR",
+      "name": "Schauinsland-Reisen"
+    }
+  ],
+  "cruise": {
+    "hochsee": {
+      "reedereien": [
+        {
+          "value": "1",
+          "label": "AIDA Cruises"
+        },
+        {
+          "value": "23",
+          "label": "Azamara"
+        },
+        {
+          "value": "28",
+          "label": "Carnival Cruise Line"
+        },
+        {
+          "value": "18",
+          "label": "Celebrity Cruises"
+        },
+        {
+          "value": "14",
+          "label": "Costa Kreuzfahrten"
+        },
+        {
+          "value": "12",
+          "label": "Cunard Line"
+        },
+        {
+          "value": "17",
+          "label": "Hapag-Lloyd Cruises"
+        },
+        {
+          "value": "53",
+          "label": "Havila Voyages"
+        },
+        {
+          "value": "19",
+          "label": "Holland America Line"
+        },
+        {
+          "value": "31",
+          "label": "Hurtigruten"
+        },
+        {
+          "value": "80",
+          "label": "HX Expeditions"
+        },
+        {
+          "value": "15",
+          "label": "MSC Cruises"
+        },
+        {
+          "value": "42",
+          "label": "Nicko Cruises Hochsee"
+        },
+        {
+          "value": "10",
+          "label": "Norwegian Cruise Line"
+        },
+        {
+          "value": "35",
+          "label": "Oceania Cruises"
+        },
+        {
+          "value": "32",
+          "label": "P&O Cruises"
+        },
+        {
+          "value": "26",
+          "label": "Phoenix Seereisen"
+        },
+        {
+          "value": "25",
+          "label": "Plantours Hochseekreuzfahrten"
+        },
+        {
+          "value": "33",
+          "label": "Ponant"
+        },
+        {
+          "value": "27",
+          "label": "Princess Cruises"
+        },
+        {
+          "value": "36",
+          "label": "Regent Seven Seas Cruises"
+        },
+        {
+          "value": "11",
+          "label": "Royal Caribbean International"
+        },
+        {
+          "value": "29",
+          "label": "Sea Cloud Cruises"
+        },
+        {
+          "value": "22",
+          "label": "Seabourn"
+        },
+        {
+          "value": "40",
+          "label": "Seadream YachtClub"
+        },
+        {
+          "value": "30",
+          "label": "Silversea"
+        },
+        {
+          "value": "46",
+          "label": "Star Clippers"
+        },
+        {
+          "value": "7",
+          "label": "TUI Cruises (Mein Schiff)"
+        }
+      ],
+      "regionen": [
+        {
+          "value": "2",
+          "label": "Afrika"
+        },
+        {
+          "value": "3",
+          "label": "Alaska"
+        },
+        {
+          "value": "23",
+          "label": "Antarktis"
+        },
+        {
+          "value": "57",
+          "label": "Arktis"
+        },
+        {
+          "value": "22",
+          "label": "Asien"
+        },
+        {
+          "value": "4",
+          "label": "Australien / Neuseeland"
+        },
+        {
+          "value": "5",
+          "label": "Bahamas"
+        },
+        {
+          "value": "6",
+          "label": "Hawaii"
+        },
+        {
+          "value": "31",
+          "label": "Indischer Ozean"
+        },
+        {
+          "value": "7",
+          "label": "Kanaren"
+        },
+        {
+          "value": "8",
+          "label": "Karibik"
+        },
+        {
+          "value": "9",
+          "label": "Mexico"
+        },
+        {
+          "value": "26",
+          "label": "Mittelamerika"
+        },
+        {
+          "value": "10",
+          "label": "Mittelmeer"
+        },
+        {
+          "value": "11",
+          "label": "Nordamerika"
+        },
+        {
+          "value": "24",
+          "label": "Nordamerika Ostküste"
+        },
+        {
+          "value": "25",
+          "label": "Nordamerika Westküste"
+        },
+        {
+          "value": "12",
+          "label": "Nordeuropa"
+        },
+        {
+          "value": "13",
+          "label": "Orient"
+        },
+        {
+          "value": "14",
+          "label": "Ostsee"
+        },
+        {
+          "value": "15",
+          "label": "Süd Pazifik"
+        },
+        {
+          "value": "16",
+          "label": "Südamerika"
+        },
+        {
+          "value": "17",
+          "label": "Südostasien"
+        },
+        {
+          "value": "18",
+          "label": "Transarabien"
+        },
+        {
+          "value": "19",
+          "label": "Transasien"
+        },
+        {
+          "value": "20",
+          "label": "Transatlantik"
+        },
+        {
+          "value": "58",
+          "label": "Transreise"
+        },
+        {
+          "value": "27",
+          "label": "Weltreise"
+        },
+        {
+          "value": "21",
+          "label": "Westeuropa"
+        }
+      ]
+    },
+    "fluss": {
+      "reedereien": [
+        {
+          "value": "3",
+          "label": "1AVista Reisen"
+        },
+        {
+          "value": "2",
+          "label": "A-ROSA"
+        },
+        {
+          "value": "49",
+          "label": "Amadeus Flusskreuzfahrten"
+        },
+        {
+          "value": "39",
+          "label": "DCS Touristik"
+        },
+        {
+          "value": "37",
+          "label": "Nicko Cruises"
+        },
+        {
+          "value": "38",
+          "label": "Phoenix Flusskreuzfahrten"
+        },
+        {
+          "value": "8",
+          "label": "Plantours Flusskreuzfahrten"
+        },
+        {
+          "value": "56",
+          "label": "Scenic Luxury River Cruises"
+        },
+        {
+          "value": "73",
+          "label": "Thurgau Travel"
+        },
+        {
+          "value": "44",
+          "label": "VIVA Cruises"
+        }
+      ],
+      "regionen": [
+        {
+          "value": "35",
+          "label": "Amazonas"
+        },
+        {
+          "value": "36",
+          "label": "Benelux"
+        },
+        {
+          "value": "55",
+          "label": "Dnepr"
+        },
+        {
+          "value": "28",
+          "label": "Donau"
+        },
+        {
+          "value": "45",
+          "label": "Douro"
+        },
+        {
+          "value": "34",
+          "label": "Elbe"
+        },
+        {
+          "value": "40",
+          "label": "Havel"
+        },
+        {
+          "value": "47",
+          "label": "Irrawaddy"
+        },
+        {
+          "value": "50",
+          "label": "Loire"
+        },
+        {
+          "value": "54",
+          "label": "Main"
+        },
+        {
+          "value": "46",
+          "label": "Mekong"
+        },
+        {
+          "value": "41",
+          "label": "Moldau"
+        },
+        {
+          "value": "33",
+          "label": "Mosel"
+        },
+        {
+          "value": "43",
+          "label": "Neckar"
+        },
+        {
+          "value": "38",
+          "label": "Nil"
+        },
+        {
+          "value": "56",
+          "label": "Nordamerikanische Flüsse"
+        },
+        {
+          "value": "42",
+          "label": "Oder"
+        },
+        {
+          "value": "52",
+          "label": "Peene"
+        },
+        {
+          "value": "29",
+          "label": "Rhein"
+        },
+        {
+          "value": "32",
+          "label": "Rhône"
+        },
+        {
+          "value": "44",
+          "label": "Saar"
+        },
+        {
+          "value": "39",
+          "label": "Saône"
+        },
+        {
+          "value": "30",
+          "label": "Seine"
+        },
+        {
+          "value": "53",
+          "label": "Sensee"
+        },
+        {
+          "value": "37",
+          "label": "Südostasien"
+        },
+        {
+          "value": "51",
+          "label": "Weser"
+        },
+        {
+          "value": "49",
+          "label": "Wolga"
+        },
+        {
+          "value": "48",
+          "label": "Yangtze"
+        }
+      ]
+    }
+  },
+  "countryMap": {
+    "spanien": "9003",
+    "griechenland": "9004",
+    "tuerkei": "1005",
+    "aegypten": "1012",
+    "italien": "1009",
+    "portugal": "1003",
+    "thailand": "1028",
+    "malediven": "1034",
+    "dominikanische-republik": "1015",
+    "kroatien": "1031",
+    "oesterreich": "3005",
+    "deutschland": "3001",
+    "vereinigte-arabische-emirate": "1022",
+    "tunesien": "9000",
+    "bulgarien": "1032"
+  },
+  "regionMap": {
+    "mallorca": {
+      "cntry": "1001",
+      "rgn": "1002",
+      "verified": true
+    },
+    "kanaren": {
+      "cntry": "1002",
+      "rgn": "",
+      "verified": true
+    },
+    "andalusien": {
+      "cntry": "9003",
+      "rgn": "4629",
+      "verified": true
+    },
+    "kreta": {
+      "cntry": "1006",
+      "rgn": "1085",
+      "verified": true
+    },
+    "rhodos": {
+      "cntry": "1006",
+      "rgn": "1086",
+      "verified": true
+    },
+    "kos": {
+      "cntry": "1006",
+      "rgn": "1059",
+      "verified": true
+    },
+    "tuerkische-riviera": {
+      "cntry": "1005",
+      "rgn": "4415",
+      "verified": true
+    },
+    "aegaeis": {
+      "cntry": "1005",
+      "rgn": "4410",
+      "verified": true
+    },
+    "side-alanya": {
+      "cntry": "1005",
+      "rgn": "4415",
+      "verified": true
+    },
+    "hurghada": {
+      "cntry": "1012",
+      "rgn": "1137",
+      "verified": true
+    },
+    "marsa-alam": {
+      "cntry": "1012",
+      "rgn": "1134",
+      "verified": true
+    },
+    "sharm-el-sheikh": {
+      "cntry": "1012",
+      "rgn": "1138",
+      "verified": true
+    },
+    "sardinien": {
+      "cntry": "1009",
+      "rgn": "4754",
+      "verified": true
+    },
+    "sizilien": {
+      "cntry": "1009",
+      "rgn": "4760",
+      "verified": true
+    },
+    "gardasee-adria": {
+      "cntry": "1009",
+      "rgn": "4734",
+      "verified": true
+    },
+    "algarve": {
+      "cntry": "1003",
+      "rgn": "4326",
+      "verified": true
+    },
+    "madeira": {
+      "cntry": "1003",
+      "rgn": "1019",
+      "verified": true
+    },
+    "lissabon-kueste": {
+      "cntry": "1003",
+      "rgn": "4672",
+      "verified": true
+    },
+    "phuket": {
+      "cntry": "1028",
+      "rgn": "1286",
+      "verified": true
+    },
+    "khao-lak": {
+      "cntry": "1028",
+      "rgn": "4820",
+      "verified": true
+    },
+    "koh-samui": {
+      "cntry": "1028",
+      "rgn": "4341",
+      "verified": true
+    },
+    "nord-male-atoll": {
+      "cntry": "1034",
+      "rgn": "3785",
+      "verified": true
+    },
+    "sued-ari-atoll": {
+      "cntry": "1034",
+      "rgn": "3785",
+      "verified": true
+    },
+    "baa-atoll": {
+      "cntry": "1034",
+      "rgn": "3785",
+      "verified": true
+    },
+    "punta-cana": {
+      "cntry": "1015",
+      "rgn": "1163",
+      "verified": true
+    },
+    "bayahibe": {
+      "cntry": "1015",
+      "rgn": "4435",
+      "verified": true
+    },
+    "puerto-plata": {
+      "cntry": "1015",
+      "rgn": "4431",
+      "verified": true
+    },
+    "istrien": {
+      "cntry": "1031",
+      "rgn": "4335",
+      "verified": true
+    },
+    "dalmatien": {
+      "cntry": "1031",
+      "rgn": "4183",
+      "verified": true
+    },
+    "kvarner-bucht": {
+      "cntry": "1031",
+      "rgn": "4149",
+      "verified": true
+    },
+    "tirol": {
+      "cntry": "3005",
+      "rgn": "4579",
+      "verified": true
+    },
+    "salzburger-land": {
+      "cntry": "3005",
+      "rgn": "4581",
+      "verified": true
+    },
+    "kaernten": {
+      "cntry": "3005",
+      "rgn": "4584",
+      "verified": true
+    },
+    "ostsee-ruegen": {
+      "cntry": "3001",
+      "rgn": "3849",
+      "verified": true
+    },
+    "nordsee-sylt": {
+      "cntry": "3001",
+      "rgn": "4161",
+      "verified": true
+    },
+    "bayerischer-wald-alpen": {
+      "cntry": "3003",
+      "rgn": "3837",
+      "verified": true
+    },
+    "dubai": {
+      "cntry": "1022",
+      "rgn": "1236",
+      "verified": true
+    },
+    "abu-dhabi": {
+      "cntry": "1022",
+      "rgn": "4636",
+      "verified": true
+    },
+    "ras-al-khaimah": {
+      "cntry": "1022",
+      "rgn": "4638",
+      "verified": true
+    },
+    "djerba": {
+      "cntry": "9000",
+      "rgn": "4416",
+      "verified": true
+    },
+    "hammamet": {
+      "cntry": "9000",
+      "rgn": "4750",
+      "verified": true
+    },
+    "mahdia-sousse": {
+      "cntry": "9000",
+      "rgn": "4417",
+      "verified": true
+    },
+    "sonnenstrand": {
+      "cntry": "1032",
+      "rgn": "3893",
+      "verified": true
+    },
+    "goldstrand": {
+      "cntry": "1032",
+      "rgn": "3894",
+      "verified": true
+    },
+    "obzor-nessebar": {
+      "cntry": "1032",
+      "rgn": "3893",
+      "verified": true
+    }
+  }
+}

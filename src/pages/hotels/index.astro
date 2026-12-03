@@ -1,0 +1,100 @@
+---
+import SparteLanding from '../../components/SparteLanding.astro';
+import { travianetSiteUrl, travianetRegionUrl, travianetBookingUrl } from '../../utils/travianet';
+
+const dest = [
+  ['Mallorca', 'mallorca'],
+  ['Kreta', 'kreta'],
+  ['Teneriffa & Kanaren', 'kanaren'],
+  ['Antalya / Türkische Riviera', 'tuerkische-riviera'],
+  ['Hurghada', 'hurghada'],
+  ['Dubai', 'dubai'],
+  ['Rhodos', 'rhodos'],
+  ['Algarve', 'algarve'],
+  ['Sardinien', 'sardinien'],
+  ['Madeira', 'madeira'],
+];
+const hotelOnly = { ngn: 'hotel' as const };
+---
+
+<SparteLanding
+  slug="hotels"
+  breadcrumbLabel="Hotels"
+  pageTitle="Hotels weltweit online buchen – Nur Hotel & Eigenanreise | www.verduften.de"
+  seoDescription="Hotels in Spanien, Griechenland, der Türkei, Ägypten & Dubai direkt online buchen: Termine & Zimmer wählen, Verpflegung festlegen, Anreise selbst organisieren."
+  badge="🏨 Nur Hotel · Eigenanreise"
+  headline="Hotels online buchen"
+  intro="Du reist lieber mit eigener Anreise? Wähle dein Hotel, Zimmer und die Verpflegung und sichere dir deine Unterkunft direkt online – von Mallorca bis Dubai."
+  ibeSrc={travianetSiteUrl('hotels')}
+  ibeTitle="Hotel finden & direkt online buchen"
+  ibeSubtitle="Verfügbarkeit & Termine prüfen, Zimmer wählen und Unterkunft sichern – Anreise organisierst du selbst."
+  ibeBadges={['🏨 Nur Hotel']}
+  chipGroups={[
+    {
+      title: 'Beliebte Reiseziele',
+      hint: 'Ein Klick lädt die Buchungsmaske mit dem passenden Reiseziel.',
+      chips: dest.map(([label, slug]) => ({
+        label,
+        url: travianetRegionUrl(slug, hotelOnly),
+        badge: `📍 ${label}`,
+      })),
+    },
+    {
+      title: 'Nach Ausstattung filtern',
+      chips: [
+        { label: '⭐ 5-Sterne-Hotels', url: travianetBookingUrl({ ngn: 'hotel', cat: 5 }), badge: '⭐ 5 Sterne', highlight: true },
+        { label: '🍹 All Inclusive', url: travianetBookingUrl({ ngn: 'hotel', meal: 'AI' }), badge: '🍹 All Inclusive', highlight: true },
+        { label: '👨‍👩‍👧 Familienhotels', url: travianetBookingUrl({ ngn: 'hotel', attr: 'FAMILYHOLIDAY' }), badge: 'Familienhotels' },
+        { label: '💆 Wellness', url: travianetBookingUrl({ ngn: 'hotel', attr: 'WELLNESS' }), badge: 'Wellness' },
+      ],
+    },
+  ]}
+  guideTitle="Ratgeber: Hotel buchen und Anreise selbst organisieren"
+  guide={[
+    {
+      h: 'Wann lohnt sich „Nur Hotel“?',
+      p: [
+        'Eine reine Hotelbuchung ist ideal, wenn du flexibel bleiben möchtest: Du reist mit dem eigenen Auto, der Bahn oder einem selbst gebuchten Flug an, verlängerst spontan oder kombinierst mehrere Stationen. Besonders bei Zielen in Europa – etwa Italien, Kroatien oder Österreich – ist das praktisch, weil die Anreise ohne Flug möglich ist.',
+        'Im Unterschied zur Pauschalreise sind Flug und Transfer nicht enthalten. Du kümmerst dich selbst um Anreise, Gepäckregeln und den Weg zum Hotel. Dafür bestimmst du Abreisetag und Aufenthaltsdauer freier. Wer Flug und Hotel aus einer Hand möchte, findet bei den Pauschalreisen ein Komplettpaket mit gesetzlichem Reisesicherungsschein.',
+      ],
+    },
+    {
+      h: 'Verpflegung richtig wählen',
+      p: [
+        'Die gängigen Verpflegungsarten sind Übernachtung ohne Verpflegung, Frühstück, Halbpension (Frühstück und Abendessen), Vollpension und All Inclusive. Was bei All Inclusive genau enthalten ist – etwa Zeiten, Getränkeauswahl oder Snacks – legt jedes Hotel selbst fest. Lies deshalb die Leistungsbeschreibung in der Buchungsmaske aufmerksam.',
+        'In Städten und bei Eigenanreise ist Frühstück oft die flexibelste Wahl, in Badeorten mit wenig Restaurants in der Nähe kann Halbpension oder All Inclusive bequemer sein.',
+      ],
+    },
+    {
+      h: 'Sterne, Lage und Zimmer',
+      p: [
+        'Die Sterne-Kategorie gibt Hinweise auf Ausstattung und Service, ist aber je nach Land unterschiedlich geprägt. Ein 4-Sterne-Hotel in der Türkei ist nicht zwingend mit einem in Deutschland identisch. Achte zusätzlich auf Strandnähe, Entfernung zum Flughafen, Bewertungen und Zimmerart – Doppelzimmer, Familienzimmer oder Suite.',
+        'Prüfe vor der Buchung außerdem Stornobedingungen, eventuelle Kurtaxen oder örtliche Abgaben, die manchmal erst vor Ort fällig werden, sowie die Check-in-Zeiten, falls du früh oder spät ankommst.',
+      ],
+    },
+    {
+      h: 'So buchst du direkt online',
+      p: [
+        'Wähle oben ein Reiseziel per Schnellwahl oder nutze die Buchungsmaske direkt: Reisezeitraum, Personen und Zimmer eingeben, Verfügbarkeit prüfen, Hotel und Zimmer wählen und Reise sichern. Die Buchungsabwicklung erfolgt durch die travianet GmbH als Reisevermittler.',
+      ],
+    },
+  ]}
+  faqs={[
+    { q: 'Kann ich hier nur ein Hotel ohne Flug buchen?', a: 'Ja. In der Sparte Hotels buchst du ausschließlich die Unterkunft. Anreise, Flug und Transfer organisierst du selbst. Wer Flug und Hotel gemeinsam möchte, nutzt die Pauschalreisen.' },
+    { q: 'Wie prüfe ich die Verfügbarkeit meines Wunschhotels?', a: 'Wähle in der Buchungsmaske Reiseziel, Reisezeitraum und Personenzahl. Die Maske zeigt dir passende Hotels mit verfügbaren Terminen und Zimmerarten an.' },
+    { q: 'Welche Verpflegungsarten kann ich wählen?', a: 'Je nach Hotel stehen Übernachtung, Frühstück, Halbpension, Vollpension oder All Inclusive zur Wahl. Mit dem Chip „All Inclusive“ lädst du die Maske bereits mit diesem Filter.' },
+    { q: 'Sind Kurtaxe oder Hotelgebühren im Preis enthalten?', a: 'Das hängt vom Reiseziel und Hotel ab. Örtliche Abgaben wie Kurtaxe oder Resort-Gebühren können vor Ort anfallen. Hinweise dazu findest du in der Hotelbeschreibung während der Buchung.' },
+    { q: 'Kann ich meine Hotelbuchung stornieren?', a: 'Die Stornobedingungen unterscheiden sich je nach Hotel und Tarif und werden dir vor Abschluss der Buchung angezeigt. Prüfe sie vor der Buchung sorgfältig.' },
+    { q: 'Wer wickelt die Buchung ab?', a: 'Die Buchung erfolgt direkt online über die eingebundene Buchungsmaske. Vermittler und Ansprechpartner für die Buchungsabwicklung ist die travianet GmbH.' },
+  ]}
+  related={[
+    { label: 'Pauschalreisen', href: '/pauschalreisen/' },
+    { label: 'Urlaub in Spanien', href: '/urlaub/spanien/' },
+    { label: 'Urlaub in Griechenland', href: '/urlaub/griechenland/' },
+    { label: 'Urlaub in der Türkei', href: '/urlaub/tuerkei/' },
+    { label: 'Urlaub in Ägypten', href: '/urlaub/aegypten/' },
+    { label: 'Urlaub in Portugal', href: '/urlaub/portugal/' },
+    { label: 'All Inclusive', href: '/all-inclusive/' },
+    { label: 'Familienurlaub', href: '/familienurlaub/' },
+  ]}
+/>

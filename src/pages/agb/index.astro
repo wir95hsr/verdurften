@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { LEGAL_CONFIG } from '../../data/legalConfig';
+
+const { company, broker, portalDomain } = LEGAL_CONFIG;
+const link = 'font-bold text-coral-600 hover:underline';
+
+const sections: { h: string; p: string[]; box?: boolean }[] = [
+  {
+    h: '1. Geltungsbereich',
+    p: [
+      `Diese Allgemeinen Geschäfts- und Nutzungsbedingungen gelten für die Nutzung des Online-Reiseportals ${portalDomain}, betrieben von der ${company.name}, ${company.street}, ${company.postalCode} ${company.city} (nachfolgend „ZAQQ“). Abweichende Bedingungen des Nutzers werden nicht Vertragsbestandteil.`,
+      `Für Buchungen über die eingebundenen Buchungsmasken gelten ergänzend die Reisebedingungen des jeweiligen Reiseveranstalters bzw. Leistungsträgers sowie die Bedingungen des Vermittlers, die vor Buchungsabschluss in der Buchungsmaske bereitgestellt werden.`,
+    ],
+  },
+  {
+    h: '2. Leistungsgegenstand: Informations- und Buchungsportal',
+    p: [
+      `${portalDomain} ist ein Informations- und Buchungsportal. ZAQQ stellt redaktionelle Informationen zu Reisezielen, Hotels und Reisearten bereit und bindet Buchungsmasken ein, über die Pauschalreisen, Last-Minute-Reisen, Hotels, Flüge, Kreuzfahrten, Ferienhäuser und Mietwagen direkt online gebucht werden können. Die Nutzung des Portals ist für Nutzer kostenlos.`,
+      `ZAQQ ist <strong>kein Reiseveranstalter</strong> (§ 651a BGB) und erbringt die Reiseleistungen nicht selbst.`,
+    ],
+  },
+  {
+    h: '3. Vertragsschluss ausschließlich mit dem Reiseveranstalter bzw. Leistungsträger',
+    box: true,
+    p: [
+      `Die Vermittlung und Buchungsabwicklung erfolgt durch die <strong>${broker.name}</strong>, ${broker.street}, ${broker.postalCode} ${broker.city} (Agentur-ID ${broker.agencyId}), als Reisevermittler für den jeweiligen Reiseveranstalter (z. B. alltours, DERTOUR, ITS, Jahn Reisen, vtours, Schauinsland-Reisen) oder Leistungsträger (z. B. Reederei, Fluggesellschaft, Mietwagenanbieter).`,
+      `Der Reise- bzw. Leistungsvertrag kommt ausschließlich zwischen dir und dem in der Buchungsmaske und der Buchungsbestätigung genannten Reiseveranstalter bzw. Leistungsträger zustande. <strong>Ein Vertrag mit der ${company.name} über die Reiseleistung kommt nicht zustande.</strong> Zahlungen, Reiseunterlagen, Sicherungsscheine, Änderungen und Stornierungen werden nach den Bedingungen des Veranstalters über den Vermittler abgewickelt. Die Bedingungen des Vermittlers findest du hier: <a href="${broker.termsUrl}" target="_blank" rel="noopener" class="${link}">AGB der ${broker.name}</a>.`,
+      `Für die Vermittlung erhält die ${company.name} vom Vermittler eine Provision; für Kunden entstehen keine Mehrkosten.`,
+    ],
+  },
+  {
+    h: '4. Preise, Verfügbarkeit und Maßgeblichkeit der Buchungsmaske',
+    p: [
+      `Alle Preis-, Verfügbarkeits- und Leistungsangaben auf ${portalDomain} sind freibleibend und ohne Gewähr. Angebote können sich jederzeit ändern oder ausgebucht sein. Verbindlich sind ausschließlich Preis, Verfügbarkeit und Leistungsbeschreibung, die dir nach der Verfügbarkeitsprüfung in der Buchungsmaske vor Abgabe deiner Buchung angezeigt werden.`,
+      `Angaben zu Hotelkategorien, Bewertungen, Klima- und Reiseinformationen dienen der allgemeinen Orientierung und stellen keine zugesicherten Eigenschaften dar.`,
+    ],
+  },
+  {
+    h: '5. Pflichten der Nutzer',
+    p: [
+      `Du bist verpflichtet, bei Buchungen wahrheitsgemäße und vollständige Angaben zu machen. Das Portal darf nur im Rahmen der gesetzlichen Vorschriften und dieser Bedingungen genutzt werden. Eine Nutzung, die den Betrieb des Portals beeinträchtigt, ist untersagt.`,
+    ],
+  },
+  {
+    h: '6. Schutz der Inhalte, Scraping-Verbot',
+    p: [
+      `Texte, Bilder, Layouts, Datenbanken und sonstige Inhalte von ${portalDomain} sind urheber- und leistungsschutzrechtlich geschützt. Das automatisierte Auslesen, Kopieren oder Abrufen von Inhalten (Scraping, Crawling, Data-Mining) sowie die Nutzung für eigene gewerbliche Angebote oder zum Training von KI-Systemen ist ohne vorherige schriftliche Zustimmung der ZAQQ nicht gestattet. Gesetzlich zulässige Nutzungen bleiben unberührt.`,
+    ],
+  },
+  {
+    h: '7. Haftung',
+    p: [
+      `ZAQQ haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit sowie nach dem Produkthaftungsgesetz. Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten ist die Haftung auf den vorhersehbaren, vertragstypischen Schaden begrenzt; im Übrigen ist sie bei leichter Fahrlässigkeit ausgeschlossen.`,
+      `Für die Durchführung der Reise, die Richtigkeit der Veranstalterangaben sowie für Inhalte externer Websites haften der jeweilige Reiseveranstalter, Leistungsträger bzw. Seitenbetreiber. Die Haftung von ZAQQ für die Verfügbarkeit des Portals ist auf den im Rahmen des technisch Zumutbaren gebotenen Umfang beschränkt.`,
+    ],
+  },
+  {
+    h: '8. Datenschutz',
+    p: [
+      `Informationen zur Verarbeitung personenbezogener Daten findest du in unserer <a href="/datenschutz/" class="${link}">Datenschutzerklärung</a>.`,
+    ],
+  },
+  {
+    h: '9. Schlussbestimmungen',
+    p: [
+      `Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts; gegenüber Verbrauchern gilt diese Rechtswahl nur, soweit dadurch nicht zwingende Verbraucherschutzvorschriften des Staates des gewöhnlichen Aufenthalts entzogen werden. Ist der Nutzer Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist Gerichtsstand ${company.city}.`,
+      `Sollten einzelne Bestimmungen unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt. ZAQQ ist zur Anpassung dieser Bedingungen mit Wirkung für die künftige Portalnutzung berechtigt; es gilt die jeweils abrufbare Fassung. Stand: ${LEGAL_CONFIG.lastUpdated}.`,
+      `Kontakt: ${company.name}, <a href="${company.emailHref}" class="${link}">${company.email}</a>, Tel. <a href="${company.phoneHref}" class="${link}">${company.phone}</a> (${company.phoneHours}).`,
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="AGB & Nutzungsbedingungen | www.verduften.de"
+  description="Allgemeine Geschäfts- und Nutzungsbedingungen des Online-Reiseportals www.verduften.de der ZAQQ GmbH: Leistungsgegenstand, Vertragsschluss mit dem Reiseveranstalter, Preise, Haftung."
+  noindex={true}
+>
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumbs items={[{ label: 'Startseite', href: '/' }, { label: 'AGB & Nutzungsbedingungen' }]} />
+
+    <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 shadow-sm sm:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ocean-900/10 pb-6">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-sand-100 px-3 py-1 text-xs font-extrabold text-ocean-900 uppercase">
+            Allgemeine Geschäfts- &amp; Nutzungsbedingungen
+          </span>
+          <h1 class="mt-2 font-display text-3xl font-extrabold text-ocean-900 sm:text-4xl">AGB &amp; Nutzungsbedingungen</h1>
+          <p class="mt-1 text-xs font-medium text-ocean-900/60">Online-Reiseportal {portalDomain} · Stand: {LEGAL_CONFIG.lastUpdated}</p>
+        </div>
+
+        <nav class="flex flex-wrap gap-2 text-xs font-bold" aria-label="Rechtliche Seiten">
+          <a href="/impressum/" class="rounded-lg bg-sand-100 px-3 py-1.5 text-ocean-900 hover:bg-coral-50 hover:text-coral-600">Impressum</a>
+          <a href="/agb/" class="rounded-lg bg-ocean-900 px-3 py-1.5 text-white">AGB</a>
+          <a href="/datenschutz/" class="rounded-lg bg-sand-100 px-3 py-1.5 text-ocean-900 hover:bg-coral-50 hover:text-coral-600">Datenschutz</a>
+          <a href="/widerruf/" class="rounded-lg bg-sand-100 px-3 py-1.5 text-ocean-900 hover:bg-coral-50 hover:text-coral-600">Widerruf</a>
+        </nav>
+      </div>
+
+      <div class="mt-8 space-y-8 text-sm leading-relaxed text-ocean-900/85">
+        {sections.map((s) => (
+          <section class={s.box ? 'rounded-2xl border border-coral-500/25 bg-coral-50/50 p-5' : ''}>
+            <h2 class="font-display text-xl font-extrabold text-ocean-900">{s.h}</h2>
+            {s.p.map((t) => <p class="mt-2" set:html={t} />)}
+          </section>
+        ))}
+      </div>
+    </div>
+  </article>
+</BaseLayout>
