@@ -1,0 +1,85 @@
+---
+import { formatPrice, type Excursion } from '../lib/travel';
+
+interface Props {
+  excursion: Excursion;
+}
+
+const { excursion } = Astro.props;
+
+const catIcons: Record<string, string> = {
+  Bootstour: '⛵',
+  Natur: '🌿',
+  Kultur: '🏛️',
+  Familie: '👨‍👩‍👧‍👦',
+  Kulinarik: '🍽️',
+  Abenteuer: '🧭',
+};
+const icon = catIcons[excursion.category] ?? '✨';
+---
+
+<article
+  class="group flex flex-col overflow-hidden rounded-2xl border border-ocean-900/12 bg-white transition duration-300 hover:-translate-y-0.5 deal-card-shadow"
+  data-excursion-card
+  data-excursion-category={excursion.category}
+  data-excursion-price={excursion.priceFrom}
+  data-excursion-rating={excursion.rating}
+>
+  <div class="relative aspect-[16/9] overflow-hidden bg-ocean-950">
+    <img
+      src={excursion.image}
+      alt={excursion.title}
+      loading="lazy"
+      class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+    />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/35 to-ocean-950/15" />
+
+    <div class="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
+      <span class="rounded-full bg-ocean-950/90 px-3 py-1 text-xs font-extrabold text-white ring-1 ring-white/15 backdrop-blur-sm">
+        {icon} {excursion.category}
+      </span>
+      <span class="rounded-lg bg-mint-500 px-2 py-0.5 font-display text-xs font-extrabold text-white shadow">
+        ★ {excursion.rating.toFixed(1).replace('.', ',')}
+      </span>
+    </div>
+
+    <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center gap-2 text-[11px] font-bold text-white">
+      <span class="rounded-md bg-ocean-950/85 px-2 py-0.5 ring-1 ring-white/15">⏱️ {excursion.duration}</span>
+      <span class="rounded-md bg-ocean-950/85 px-2 py-0.5 ring-1 ring-white/15">☀️ {excursion.bestTimeOfDay}</span>
+    </div>
+  </div>
+
+  <div class="flex flex-1 flex-col p-4 sm:p-5">
+    <h3 class="font-display text-base font-extrabold leading-snug text-ocean-900 group-hover:text-coral-500">
+      {excursion.title}
+    </h3>
+    <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-ocean-900/70">
+      {excursion.description}
+    </p>
+
+    <div class="mt-auto border-t-2 border-dashed border-ocean-900/12 pt-4">
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <span class="block text-[11px] font-semibold text-ocean-900/55">Ticket ab</span>
+          <span class="font-display text-2xl font-extrabold text-ocean-900 tabular-price">
+            {formatPrice(excursion.priceFrom)}
+          </span>
+          <span class="text-xs font-medium text-ocean-900/55"> p. P.</span>
+        </div>
+
+        <a
+          href={excursion.bookingUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-coral-500 px-3.5 py-2.5 font-display text-xs font-extrabold text-white shadow-md shadow-coral-500/20 transition hover:bg-coral-600"
+        >
+          <span>Tickets bei {excursion.provider}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="mt-1.5 text-[10px] font-medium text-ocean-900/50">
+        Kostenlose Stornierung bis 24 Std. vorher bei vielen Touren · Partner-Link
+      </p>
+    </div>
+  </div>
+</article>

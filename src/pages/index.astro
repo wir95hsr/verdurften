@@ -181,6 +181,30 @@ const popularThemeCombos = [
   { label: 'All Inclusive Punta Cana', href: '/all-inclusive/punta-cana/' },
   { label: 'Pauschalreisen Dubai', href: '/pauschalreisen/dubai/' },
 ];
+
+const popularCityLinks = [
+  { label: 'Alcúdia (Mallorca)', href: '/urlaub/spanien/mallorca/alcudia/' },
+  { label: 'Cala Millor (Mallorca)', href: '/urlaub/spanien/mallorca/cala-millor/' },
+  { label: 'Playa de Palma (Mallorca)', href: '/urlaub/spanien/mallorca/playa-de-palma/' },
+  { label: 'Sóller (Mallorca)', href: '/urlaub/spanien/mallorca/soller/' },
+  { label: 'Chania (Kreta)', href: '/urlaub/griechenland/kreta/chania/' },
+  { label: 'Lindos (Rhodos)', href: '/urlaub/griechenland/rhodos/lindos/' },
+  { label: 'Belek (Türkische Riviera)', href: '/urlaub/tuerkei/tuerkische-riviera/belek/' },
+  { label: 'El Gouna (Hurghada)', href: '/urlaub/aegypten/hurghada/el-gouna/' },
+  { label: 'Costa Adeje (Kanaren)', href: '/urlaub/spanien/kanaren/costa-adeje/' },
+  { label: 'Albufeira & Falésia (Algarve)', href: '/urlaub/portugal/algarve/albufeira-falesia/' },
+];
+
+const popularExcursionGuides = [
+  { label: 'Ausflüge Mallorca', href: '/ausfluege/mallorca/' },
+  { label: 'Ausflüge Kreta', href: '/ausfluege/kreta/' },
+  { label: 'Ausflüge Hurghada', href: '/ausfluege/hurghada/' },
+  { label: 'Ausflüge Türkische Riviera', href: '/ausfluege/tuerkische-riviera/' },
+  { label: 'Ausflüge Dubai', href: '/ausfluege/dubai/' },
+  { label: 'Ausflüge Rhodos', href: '/ausfluege/rhodos/' },
+  { label: 'Ausflüge Sardinien', href: '/ausfluege/sardinien/' },
+  { label: 'Ausflüge Phuket', href: '/ausfluege/phuket/' },
+];
 ---
 
 <BaseLayout
@@ -646,6 +670,40 @@ const popularThemeCombos = [
               {item.label}
             </a>
           ))}
+        </div>
+      </div>
+
+      <!-- Popular Cities & Excursion Guides -->
+      <div class="mt-6 grid grid-cols-1 gap-6 border-t border-ocean-900/10 pt-5 lg:grid-cols-2">
+        <div>
+          <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+            Beliebte Urlaubsorte &amp; Städte-Guides
+          </h3>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {popularCityLinks.map((item) => (
+              <a
+                href={item.href}
+                class="rounded-full border border-ocean-900/10 bg-sand-50 px-3 py-1.5 text-xs font-bold text-ocean-900 transition hover:border-coral-500 hover:text-coral-600"
+              >
+                📍 {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+            Ausflugs-Guides &amp; Sehenswürdigkeiten
+          </h3>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {popularExcursionGuides.map((item) => (
+              <a
+                href={item.href}
+                class="rounded-full border border-mint-500/20 bg-mint-50 px-3 py-1.5 text-xs font-bold text-mint-700 transition hover:bg-mint-500 hover:text-white"
+              >
+                ⛵ {item.label}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </div>

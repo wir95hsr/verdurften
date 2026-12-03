@@ -6,6 +6,8 @@ export const GET: APIRoute = () => {
   const sitemaps = [
     `${SITE_URL}/sitemaps/sitemap-laender.xml`,
     `${SITE_URL}/sitemaps/sitemap-regionen.xml`,
+    `${SITE_URL}/sitemaps/sitemap-orte.xml`,
+    `${SITE_URL}/sitemaps/sitemap-ausfluege.xml`,
     `${SITE_URL}/sitemaps/sitemap-hotels.xml`,
     `${SITE_URL}/sitemaps/sitemap-abflughaefen.xml`,
   ];

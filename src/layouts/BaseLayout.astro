@@ -414,6 +414,7 @@ const escapeDeals = deals
               <li><a href="/all-inclusive/" class="transition hover:text-coral-400">All Inclusive Deals</a></li>
               <li><a href="/familienurlaub/" class="transition hover:text-coral-400">Familienurlaub</a></li>
               <li><a href="/adults-only/" class="transition hover:text-coral-400">Adults Only Hotels</a></li>
+              <li><a href="/ausfluege/mallorca/" class="transition hover:text-coral-400">Ausflugs-Guides</a></li>
               <li><a href="/fruehbucher/" class="transition hover:text-coral-400">Frühbucher 2027</a></li>
               <li><a href="/deal-alarm/" class="transition hover:text-coral-400">Deal-Alarm</a></li>
             </ul>
@@ -562,6 +563,9 @@ const escapeDeals = deals
           const matchedRegions = (index.regions || []).filter((r) =>
             `${r.name} ${r.countryName} ${r.tagline}`.toLowerCase().includes(q)
           );
+          const matchedCities = (index.cities || []).filter((ci) =>
+            `${ci.name} ${ci.regionName} ${ci.countryName} ${ci.beachType}`.toLowerCase().includes(q)
+          );
           const matchedHotels = (index.hotels || []).filter((h) =>
             `${h.name} ${h.location} ${h.regionName} ${h.countryName} ${h.tags.join(' ')}`.toLowerCase().includes(q)
           );
@@ -572,7 +576,11 @@ const escapeDeals = deals
           );
 
           const total =
-            matchedCountries.length + matchedRegions.length + matchedHotels.length + matchedDeals.length;
+            matchedCountries.length +
+            matchedRegions.length +
+            matchedCities.length +
+            matchedHotels.length +
+            matchedDeals.length;
 
           if (total === 0) {
             return `
@@ -599,6 +607,23 @@ const escapeDeals = deals
                     <a href="${item.url}" class="shrink-0 rounded-lg bg-white px-2 py-1 text-[11px] font-bold text-mint-600 shadow-xs hover:bg-mint-50">Seite →</a>
                   </div>`;
               })
+              .join('');
+          }
+
+          if (matchedCities.length) {
+            html += `<div class="px-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-ocean-900/45">Urlaubsorte & Städte (${matchedCities.length})</div>`;
+            html += matchedCities
+              .slice(0, 4)
+              .map(
+                (ci) => `
+                  <div class="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 transition hover:bg-sand-100">
+                    <button type="button" data-pick-dest="${escapeHtml(ci.regionName)}" class="min-w-0 flex-1 cursor-pointer text-left">
+                      <div class="truncate text-xs font-bold text-ocean-900">🏖️ ${escapeHtml(ci.name)}</div>
+                      <div class="truncate text-[11px] text-ocean-900/60">${escapeHtml(ci.regionName)}, ${escapeHtml(ci.countryName)} · ${escapeHtml(ci.priceLevel)}</div>
+                    </button>
+                    <a href="${ci.url}" class="shrink-0 rounded-lg bg-white px-2 py-1 text-[11px] font-bold text-coral-600 shadow-xs hover:bg-coral-50">Orts-Guide →</a>
+                  </div>`
+              )
               .join('');
           }
 

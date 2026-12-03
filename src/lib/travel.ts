@@ -17,6 +17,56 @@ export interface ClimateMonth {
   recommended: boolean;
 }
 
+export interface TravelFacts {
+  entryVisa: string;
+  currencyTipping: string;
+  powerSockets: string;
+  healthWater: string;
+  rentalCarTip: string;
+}
+
+export interface CitySuitability {
+  familien: number;
+  paare: number;
+  aktiv: number;
+  nachtleben: number;
+}
+
+export interface City {
+  slug: string;
+  name: string;
+  countrySlug: string;
+  regionSlug: string;
+  tagline: string;
+  description: string;
+  heroImage: string;
+  airportTransfer: string;
+  beachType: string;
+  priceLevel: string;
+  suitability: CitySuitability;
+  bestFor: string[];
+  insiderTips: string[];
+  seoTitle: string;
+  seoDescription: string;
+}
+
+export interface Excursion {
+  id: string;
+  title: string;
+  countrySlug: string;
+  regionSlug: string;
+  citySlugs: string[];
+  category: string;
+  duration: string;
+  bestTimeOfDay: string;
+  priceFrom: number;
+  rating: number;
+  description: string;
+  provider: string;
+  bookingUrl: string;
+  image: string;
+}
+
 export interface Country {
   slug: string;
   name: string;
@@ -33,6 +83,7 @@ export interface Country {
   intro: string;
   seoGuide?: string;
   climateTable?: ClimateMonth[];
+  travelFacts?: TravelFacts;
   highlights: string[];
   faqs: FAQItem[];
 }
@@ -153,10 +204,48 @@ export const affiliatePartners: AffiliatePartner[] = rawAffiliates.partners;
 
 export const countries: Country[] = rawData.countries;
 export const regions: Region[] = rawData.regions;
+export const cities: City[] = (rawData as { cities?: City[] }).cities ?? [];
+export const excursions: Excursion[] = (rawData as { excursions?: Excursion[] }).excursions ?? [];
 export const hotels: Hotel[] = rawData.hotels;
 export const deals: Deal[] = rawData.deals;
 export const categories: Category[] = rawData.categories;
 export const siteInfo = rawData.site;
+
+export function getCitiesByCountry(countrySlug: string): City[] {
+  return cities.filter((c) => c.countrySlug === countrySlug);
+}
+
+export function getCitiesByRegion(regionSlug: string): City[] {
+  return cities.filter((c) => c.regionSlug === regionSlug);
+}
+
+export function getCityBySlug(regionSlug: string, citySlug: string): City | undefined {
+  return cities.find((c) => c.regionSlug === regionSlug && c.slug === citySlug);
+}
+
+export function getExcursionsByCountry(countrySlug: string): Excursion[] {
+  return excursions.filter((e) => e.countrySlug === countrySlug);
+}
+
+export function getExcursionsByRegion(regionSlug: string): Excursion[] {
+  return excursions.filter((e) => e.regionSlug === regionSlug);
+}
+
+export function getExcursionsByCity(regionSlug: string, citySlug: string): Excursion[] {
+  const direct = excursions.filter((e) => e.regionSlug === regionSlug && e.citySlugs.includes(citySlug));
+  return direct.length > 0 ? direct : getExcursionsByRegion(regionSlug);
+}
+
+export function getHotelsNearCity(city: City): Hotel[] {
+  const regHotels = getHotelsByRegion(city.regionSlug);
+  const cityToken = city.name.toLowerCase().split(/[ (&]/)[0];
+  return [...regHotels].sort((a, b) => {
+    const matchA = a.location.toLowerCase().includes(cityToken) || a.name.toLowerCase().includes(cityToken) ? 1 : 0;
+    const matchB = b.location.toLowerCase().includes(cityToken) || b.name.toLowerCase().includes(cityToken) ? 1 : 0;
+    if (matchB !== matchA) return matchB - matchA;
+    return b.rating - a.rating;
+  });
+}
 
 export interface AirportInfo {
   slug: string;
@@ -603,6 +692,20 @@ export function getSearchIndexPayload() {
         flightTime: r.flightTime,
         image: r.heroImage,
         url: `/urlaub/${r.countrySlug}/${r.slug}/`,
+      };
+    }),
+    cities: cities.map((ci) => {
+      const country = getCountryBySlug(ci.countrySlug);
+      const region = getRegionOnlyBySlug(ci.regionSlug);
+      return {
+        type: 'ort' as const,
+        slug: ci.slug,
+        name: ci.name,
+        regionName: region?.name ?? ci.regionSlug,
+        countryName: country?.name ?? ci.countrySlug,
+        beachType: ci.beachType,
+        priceLevel: ci.priceLevel,
+        url: `/urlaub/${ci.countrySlug}/${ci.regionSlug}/${ci.slug}/`,
       };
     }),
     hotels: hotels.map((h) => {
