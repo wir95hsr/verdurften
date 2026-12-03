@@ -678,6 +678,19 @@ const escapeDeals = deals
           });
         });
       })();
+
+      (function () {
+        document.addEventListener('click', (e) => {
+          const link = e.target instanceof Element
+            ? e.target.closest('a[href^="https://partner-app.tbe2.io/"]')
+            : null;
+          if (!link) return;
+          const href = link.getAttribute('href');
+          if (!href) return;
+          e.preventDefault();
+          window.location.href = '/buchen/?url=' + encodeURIComponent(href);
+        });
+      })();
     </script>
   </body>
 </html>
