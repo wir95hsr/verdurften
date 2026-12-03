@@ -37,10 +37,10 @@ export const LEGAL_CONFIG = {
     country: 'Deutschland',
     agencyId: 'A-30562-0',
     website: 'https://www.travianet.de',
-    shopUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tt',
-    shopPrivacyUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tbe&cur=&site=datenschutz',
-    shopTermsUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tbe&cur=&site=agb',
-    shopImprintUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tbe&cur=&site=impressum',
+    shopUrl: 'https://partner-app.tbe2.io/index.html#/region?ngn=package&pid=A-30562-0',
+    shopPrivacyUrl: 'https://partner-app.tbe2.io/index.html#/region?ngn=package&pid=A-30562-0',
+    shopTermsUrl: 'https://partner-app.tbe2.io/index.html#/region?ngn=package&pid=A-30562-0',
+    shopImprintUrl: 'https://partner-app.tbe2.io/index.html#/region?ngn=package&pid=A-30562-0',
   },
 
   supervisoryAuthority: {

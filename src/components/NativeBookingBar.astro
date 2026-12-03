@@ -229,11 +229,19 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
     if (window.__verduftenNativeBarInit) return;
     window.__verduftenNativeBarInit = true;
 
-    let cfg = { baseUrl: 'https://www.travelsystem.de/travelshops/8/', id: 'A-30562-0', countryMap: {}, regionMap: {} };
+    let cfg = { baseUrl: 'https://partner-app.tbe2.io/index.html', id: 'A-30562-0', countryMap: {}, regionMap: {} };
     try {
       const cfgEl = document.getElementById('travianet-client-map');
       if (cfgEl) cfg = JSON.parse(cfgEl.textContent || '{}');
     } catch {}
+
+    const fmtDateOffset = (v) => {
+      if (!v) return '';
+      if (/^\d{1,3}$/.test(String(v).trim())) {
+        return new Date(Date.now() + Number(v) * 86400000).toISOString().split('T')[0];
+      }
+      return String(v).trim();
+    };
 
     document.querySelectorAll('[data-native-booking-bar]').forEach((bar) => {
       const form = bar.querySelector('.native-booking-form');
@@ -243,12 +251,12 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
         e.preventDefault();
         const fd = new FormData(form);
         const sparte = bar.getAttribute('data-sparte') || 'pauschal';
-        const ngn = bar.getAttribute('data-ngn') || 'package';
+        const ngn = bar.getAttribute('data-ngn') || (sparte === 'hotels' ? 'hotel' : sparte === 'charter' || sparte === 'linienflug' ? 'flight' : 'package');
         const countrySlug = bar.getAttribute('data-country-slug') || '';
         const regionSlug = bar.getAttribute('data-region-slug') || '';
         const hotelName = bar.getAttribute('data-hotel-name') || '';
         const attr = bar.getAttribute('data-attr') || '';
-        const cat = bar.getAttribute('data-cat') || '';
+        const cat = bar.getAttribute('data-cat') || '0';
         const ddateAttr = bar.getAttribute('data-ddate') || '';
         const rdateAttr = bar.getAttribute('data-rdate') || '';
 
@@ -258,37 +266,49 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
         const adults = String(fd.get('adults') || '2').trim();
         const fromDate = String(fd.get('fromDate') || '').trim();
 
-        if (sparte === 'kf' || sparte === 'fewo' || sparte === 'mw' || sparte === 'linienflug') {
-          const siteUrl = `${cfg.baseUrl}index.php?id=${cfg.id}&ibe=tbe&cur=&site=${sparte}`;
-          window.open(siteUrl, '_blank', 'noopener,noreferrer');
-          return;
-        }
-
         const regRef = regionSlug && cfg.regionMap ? cfg.regionMap[regionSlug] : null;
-        const cntry = (regRef && regRef.cntry) || (countrySlug && cfg.countryMap ? cfg.countryMap[countrySlug] : '');
+        const cntry = (regRef && regRef.cntry) || (countrySlug && cfg.countryMap ? cfg.countryMap[countrySlug] : '') || '';
         const rgn = (regRef && regRef.rgn) || '';
         const view = hotelName || rgn ? 'hotel' : 'region';
 
-        const q = [`ngn=${encodeURIComponent(ngn)}`];
-        if (cntry) q.push(`cntry=${encodeURIComponent(cntry)}`);
-        if (rgn) q.push(`rgn=${encodeURIComponent(rgn)}`);
-        if (dep) q.push(`dep=${encodeURIComponent(dep)}`);
-        if (dur) q.push(`dur=${encodeURIComponent(dur)}`);
-        if (meal) q.push(`meal=${encodeURIComponent(meal)}`);
-        if (hotelName) q.push(`htln=${encodeURIComponent(hotelName)}`);
-        if (attr) q.push(`attr=${encodeURIComponent(attr)}`);
-        if (cat) q.push(`cat=${encodeURIComponent(cat)}`);
-        if (ddateAttr) {
-          q.push(`ddate=${encodeURIComponent(ddateAttr)}`);
-        } else if (fromDate) {
-          const diffDays = Math.max(1, Math.round((new Date(fromDate).getTime() - Date.now()) / 86400000));
-          q.push(`ddate=${diffDays}`);
-          q.push(`rdate=${diffDays + 28}`);
+        let ddate = fmtDateOffset(ddateAttr);
+        let rdate = fmtDateOffset(rdateAttr);
+        if (!ddate && fromDate) {
+          ddate = fromDate;
+          const endMs = new Date(fromDate).getTime() + 14 * 86400000;
+          if (!Number.isNaN(endMs)) {
+            rdate = new Date(endMs).toISOString().split('T')[0];
+          }
         }
-        if (rdateAttr && !ddateAttr) q.push(`rdate=${encodeURIComponent(rdateAttr)}`);
-        if (adults) q.push(`trvlr=${encodeURIComponent(adults)}`);
 
-        const url = `${cfg.baseUrl}booking.php?id=${cfg.id}&ibe=tbe&cur=#/${view}?${q.join('&')}`;
+        const enc = (v) => encodeURIComponent(String(v ?? '').trim()).replace(/%2C/g, ',');
+        const params = [
+          `ngn=${enc(ngn)}`,
+          `pid=${enc(cfg.id || 'A-30562-0')}`,
+          `cntry=${enc(cntry)}`,
+          `rgn=${enc(rgn)}`,
+          `cty=`,
+          `giata=`,
+          `iff=`,
+          `ddate=${enc(ddate)}`,
+          `rdate=${enc(rdate)}`,
+          `dur=${enc(dur)}`,
+          `attr=${enc(attr)}`,
+          `trvlr=${enc(adults || '2')}`,
+          `room=`,
+          `meal=${enc(meal)}`,
+          `prtr=`,
+          `dep=${enc(dep)}`,
+          `cat=${enc(cat || '0')}`,
+          `rtng=0`,
+          `rtnga=0`,
+          `rcmnd=0`,
+          `htl=`,
+          `htln=${enc(hotelName)}`,
+        ];
+
+        const base = cfg.baseUrl || 'https://partner-app.tbe2.io/index.html';
+        const url = `${base}#/${view}?${params.join('&')}`;
         window.open(url, '_blank', 'noopener,noreferrer');
       });
     });

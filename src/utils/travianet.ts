@@ -5,9 +5,9 @@ import data from '../data/travianetData.json';
  * Um später auf eine eigene Buchungs-Subdomain (z. B. 'https://buchen.verduften.de/') umzustellen,
  * genügt die Anpassung der zentralen Konstante TRAVIANET_BASE_URL.
  */
-export const TRAVIANET_BASE_URL = 'https://www.travelsystem.de/travelshops/8/';
+export const TRAVIANET_BASE_URL = 'https://partner-app.tbe2.io/index.html';
 export const TRAVIANET_AFFILIATE_ID = 'A-30562-0';
-export const TRAVIANET_START_URL = `${TRAVIANET_BASE_URL}index.php?id=${TRAVIANET_AFFILIATE_ID}&ibe=tt`;
+export const TRAVIANET_START_URL = `${TRAVIANET_BASE_URL}#/region?ngn=package&pid=${TRAVIANET_AFFILIATE_ID}`;
 
 export interface TravianetAirport {
   code: string;
@@ -30,9 +30,11 @@ export type TravianetSite =
   | 'kontakt'
   | 'infos';
 
-/** Einstiegsseite einer Sparte (index.php?id=A-30562-0&ibe=tbe&cur=&site=...). */
+/** Einstiegsseite einer Sparte über die zentrale Partner-Buchungs-URL. */
 export function travianetSiteUrl(site: TravianetSite | '' = ''): string {
-  return `${TRAVIANET_BASE_URL}index.php?id=${TRAVIANET_AFFILIATE_ID}&ibe=tbe&cur=&site=${site}`;
+  const ngn: 'package' | 'flight' | 'hotel' =
+    site === 'hotels' ? 'hotel' : site === 'charter' || site === 'linienflug' ? 'flight' : 'package';
+  return travianetBookingUrl({ view: 'region', ngn });
 }
 
 export interface TravianetBookingParams {
@@ -69,32 +71,46 @@ export interface TravianetBookingParams {
   adults?: number;
 }
 
-/** Baut die parametrisierte Deep-Link-URL der Buchungsstrecke. */
+function formatDateParam(v: number | string | undefined): string {
+  if (v === undefined || String(v).trim() === '') return '';
+  const raw = String(v).trim();
+  if (/^\d{1,3}$/.test(raw)) {
+    return new Date(Date.now() + Number(raw) * 86400000).toISOString().split('T')[0];
+  }
+  return raw;
+}
+
+/** Baut die parametrisierte Deep-Link-URL der Buchungsstrecke (partner-app.tbe2.io). */
 export function travianetBookingUrl(p: TravianetBookingParams = {}): string {
   const view = p.view ?? (p.rgn || p.htln ? 'hotel' : 'region');
-  const q: string[] = [];
-  const add = (k: string, v: string | number | undefined) => {
-    if (v !== undefined && String(v).trim() !== '') {
-      q.push(`${k}=${encodeURIComponent(String(v).trim()).replace(/%2C/g, ',')}`);
-    }
-  };
-  add('ngn', p.ngn ?? 'package');
-  add('cntry', p.cntry);
-  add('rgn', p.rgn);
-  add('dep', p.dep);
-  add('dur', p.dur);
-  add('meal', p.meal);
-  add('room', p.room);
-  add('htln', p.htln);
-  add('attr', p.attr);
-  add('cat', p.cat);
-  add('price', p.price);
-  add('ddate', p.ddate);
-  add('rdate', p.rdate);
-  add('prtr', p.prtr);
-  if (p.trvlr) add('trvlr', p.trvlr);
-  else if (p.adults && p.adults > 0) add('trvlr', p.adults);
-  return `${TRAVIANET_BASE_URL}booking.php?id=${TRAVIANET_AFFILIATE_ID}&ibe=tbe&cur=#/${view}?${q.join('&')}`;
+  const enc = (v: string | number | undefined) =>
+    v === undefined ? '' : encodeURIComponent(String(v).trim()).replace(/%2C/g, ',');
+  const trvlr = p.trvlr ?? (p.adults && p.adults > 0 ? p.adults : 2);
+  const params = [
+    `ngn=${enc(p.ngn ?? 'package')}`,
+    `pid=${enc(TRAVIANET_AFFILIATE_ID)}`,
+    `cntry=${enc(p.cntry ?? '')}`,
+    `rgn=${enc(p.rgn ?? '')}`,
+    `cty=`,
+    `giata=`,
+    `iff=`,
+    `ddate=${enc(formatDateParam(p.ddate))}`,
+    `rdate=${enc(formatDateParam(p.rdate))}`,
+    `dur=${enc(p.dur ?? '')}`,
+    `attr=${enc(p.attr ?? '')}`,
+    `trvlr=${enc(trvlr)}`,
+    `room=${enc(p.room ?? '')}`,
+    `meal=${enc(p.meal ?? '')}`,
+    `prtr=${enc(p.prtr ?? '')}`,
+    `dep=${enc(p.dep ?? '')}`,
+    `cat=${enc(p.cat ?? 0)}`,
+    `rtng=0`,
+    `rtnga=0`,
+    `rcmnd=0`,
+    `htl=`,
+    `htln=${enc(p.htln ?? '')}`,
+  ];
+  return `${TRAVIANET_BASE_URL}#/${view}?${params.join('&')}`;
 }
 
 export interface TravianetCruiseParams {
@@ -106,12 +122,8 @@ export interface TravianetCruiseParams {
   region?: string | number;
 }
 
-export function travianetCruiseUrl(p: TravianetCruiseParams = {}): string {
-  const q = [`ibe=tbe`, `id=${TRAVIANET_AFFILIATE_ID}`, `site=kf_cp`];
-  if (p.type) q.push(`type=${p.type}`);
-  if (p.red) q.push(`red=${p.red}`);
-  if (p.region) q.push(`region=${p.region}`);
-  return `${TRAVIANET_BASE_URL}index.php?${q.join('&')}`;
+export function travianetCruiseUrl(_p: TravianetCruiseParams = {}): string {
+  return travianetBookingUrl({ view: 'region', ngn: 'package' });
 }
 
 export interface TravianetOption {

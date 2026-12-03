@@ -490,17 +490,33 @@ const offerSchema = {
           const dur = days <= 4 ? '2,3' : days === 5 ? '4,5' : days <= 8 ? '7' : days <= 12 ? '9,12' : '14';
           const bLow = String(cfg.board || '').toLowerCase();
           const meal = bLow.includes('all inclusive') ? 'AI' : bLow.includes('vollpension') ? 'FB' : bLow.includes('halbpension') ? 'HB' : bLow.includes('frühstück') ? 'BF' : bLow.includes('ohne') ? 'OS' : '';
-          const params = ['ngn=package'];
-          if (cfg.cntry) params.push(`cntry=${encodeURIComponent(cfg.cntry)}`);
-          if (cfg.rgn) params.push(`rgn=${encodeURIComponent(cfg.rgn)}`);
-          if (dep) params.push(`dep=${encodeURIComponent(dep)}`);
-          params.push(`dur=${encodeURIComponent(dur)}`);
-          if (meal) params.push(`meal=${encodeURIComponent(meal)}`);
-          if (cfg.hotelName) params.push(`htln=${encodeURIComponent(cfg.hotelName)}`);
-          params.push(`trvlr=${encodeURIComponent(String(travelers))}`);
-          const base = cfg.baseUrl || 'https://www.travelsystem.de/travelshops/8/';
-          const id = cfg.affiliateId || 'A-30562-0';
-          ctaEl.setAttribute('href', `${base}booking.php?id=${id}&ibe=tbe&cur=#/hotel?${params.join('&')}`);
+          const enc = (v) => encodeURIComponent(String(v ?? '').trim()).replace(/%2C/g, ',');
+          const params = [
+            'ngn=package',
+            `pid=${enc(cfg.affiliateId || 'A-30562-0')}`,
+            `cntry=${enc(cfg.cntry || '')}`,
+            `rgn=${enc(cfg.rgn || '')}`,
+            'cty=',
+            'giata=',
+            'iff=',
+            'ddate=',
+            'rdate=',
+            `dur=${enc(dur)}`,
+            'attr=',
+            `trvlr=${enc(travelers)}`,
+            'room=',
+            `meal=${enc(meal)}`,
+            'prtr=',
+            `dep=${enc(dep)}`,
+            'cat=0',
+            'rtng=0',
+            'rtnga=0',
+            'rcmnd=0',
+            'htl=',
+            `htln=${enc(cfg.hotelName || '')}`,
+          ];
+          const base = cfg.baseUrl || 'https://partner-app.tbe2.io/index.html';
+          ctaEl.setAttribute('href', `${base}#/hotel?${params.join('&')}`);
         }
       }
 
