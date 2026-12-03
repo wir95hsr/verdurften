@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <rect width="64" height="64" rx="16" fill="#0B2545"/>
-  <circle cx="46" cy="18" r="7" fill="#FF5A36"/>
-  <path d="M12 37.5L50 20L35.5 52L29.5 38.5L12 37.5Z" fill="#14B8A6"/>
-  <path d="M29.5 38.5L50 20L35.5 52L29.5 38.5Z" fill="#FAF9F6" fill-opacity="0.92"/>
+  <!-- Sweeping contrail arc -->
+  <path d="M10 47C20 43 34 31 46 17" stroke="#FF5A1F" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <!-- Dynamic airplane silhouette -->
+  <path d="M49.5 11.5L53.5 13.5L47.5 23.5L44 19.5L39 18L49.5 11.5Z" fill="#FF5A1F"/>
+  <!-- Bold V initial -->
+  <path d="M16.5 20L27.2 46.5H33.4L44.2 20H37.4L30.3 38.6L23.3 20H16.5Z" fill="#FAF9F6"/>
+  <!-- Sun accent dot -->
+  <circle cx="49" cy="44" r="4" fill="#14B8A6"/>
 </svg>

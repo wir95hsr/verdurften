@@ -208,11 +208,11 @@ const popularThemeCombos = [
           </div>
 
           <h1 class="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Einfach mal <span class="bg-gradient-to-r from-coral-400 via-amber-300 to-lagoon-400 bg-clip-text text-transparent">verduften</span> — Traumurlaub zum Bestpreis.
+            Zu viel Alltag? Zeit zu <span class="bg-gradient-to-r from-coral-400 via-amber-300 to-lagoon-400 bg-clip-text text-transparent">verduften.</span>
           </h1>
 
-          <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
-            Vergleiche handverlesene Pauschalreisen, 5*-All-Inclusive-Resorts und spontane Last-Minute-Angebote führender Reiseveranstalter in {countries.length} Ländern &amp; {regions.length} Regionen — schnell, transparent und 100 % kostenlos.
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg">
+            Vergleiche Pauschalreisen, Last-Minute-Fluchten &amp; Top-Hotels aller großen Veranstalter – schnell, transparent und zum echten Bestpreis.
           </p>
 
           <!-- Theme Quick Links -->
@@ -247,33 +247,33 @@ const popularThemeCombos = [
                 alt={topDeal.shortTitle}
                 class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
-              <!-- Strengthened multi-stop bottom gradient for crisp WCAG AAA contrast -->
-              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/75 via-45% to-ocean-950/15" />
+              <!-- Strengthened multi-stop bottom gradient for razor-sharp WCAG AAA contrast -->
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/85 via-50% to-ocean-950/20" />
 
               <div class="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
                 <span class="rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold text-white shadow-md">
                   🏆 {topDeal.badge}
                 </span>
-                <span class="rounded-full bg-ocean-950/90 px-2.5 py-1 text-xs font-extrabold text-amber-300 ring-1 ring-white/15">
+                <span class="inline-flex -rotate-3 items-center rounded-lg border-2 border-dashed border-amber-300/90 bg-ocean-950/95 px-2.5 py-1 font-display text-xs font-extrabold text-amber-300 shadow-lg">
                   -{topDeal.discountPercent} %
                 </span>
               </div>
 
               <div class="absolute inset-x-0 bottom-0 p-4">
-                <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-ocean-950/85 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/15">
+                <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-ocean-950/90 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/20 backdrop-blur-sm">
                   <span class="text-emerald-400">★ {topDealHotel?.recommendationRate ?? 97} % Weiterempfehlung</span>
                   <span class="text-white/40">·</span>
                   <span class="text-amber-300">{topDeal.nights} Nächte</span>
                   <span class="text-white/40">·</span>
                   <span class="text-lagoon-400">{topDeal.board}</span>
                 </div>
-                <h2 class="mt-2 font-display text-lg font-extrabold leading-snug text-white drop-shadow-sm">
+                <h2 class="mt-2 font-display text-lg font-extrabold leading-snug text-white drop-shadow">
                   {topDeal.shortTitle}
                 </h2>
               </div>
             </div>
 
-            <div class="mt-3 flex items-end justify-between gap-3 px-2 pb-1">
+            <div class="mt-3 flex items-end justify-between gap-3 border-t-2 border-dashed border-white/20 px-2 pb-1 pt-3">
               <div>
                 <div class="flex items-center gap-2 text-xs">
                   <span class="text-white/60 line-through tabular-price">{formatPrice(topDeal.originalPrice)}</span>

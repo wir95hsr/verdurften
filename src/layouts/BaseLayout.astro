@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import BrandLogo from '../components/BrandLogo.astro';
 import SearchMask from '../components/SearchMask.astro';
 import {
   SITE_URL,
@@ -89,11 +90,11 @@ const canonicalURL = new URL(Astro.url.pathname, baseSite);
     <div class="bg-ocean-950 text-xs text-white/90">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden">
-          <span class="font-semibold text-lagoon-400">✓ Direktvergleich führender Reiseveranstalter</span>
+          <span class="font-semibold text-lagoon-400">✓ Direktvergleich großer Reiseveranstalter</span>
           <span class="hidden text-white/35 sm:inline">·</span>
           <span class="hidden text-white/85 sm:inline">✓ Viele Angebote kostenlos stornierbar</span>
           <span class="hidden text-white/35 md:inline">·</span>
-          <span class="hidden text-white/85 md:inline">✓ 100 % kostenlos &amp; unverbindlich</span>
+          <span class="hidden text-white/85 md:inline">✓ 100 % unverbindlich</span>
         </div>
         <div class="hidden shrink-0 items-center gap-4 text-white/75 lg:flex">
           <a href="/suche/" class="font-semibold text-coral-400 hover:underline">Zur Reisesuche →</a>
@@ -104,23 +105,9 @@ const canonicalURL = new URL(Astro.url.pathname, baseSite);
     <!-- Main Sticky Navigation -->
     <header class="sticky top-0 z-40 border-b border-ocean-900/10 bg-white/95 backdrop-blur-md">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-        <!-- Brand Logo -->
-        <a href="/" class="flex shrink-0 items-center gap-2.5 group" aria-label="www.verduften.de Startseite">
-          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-ocean-900 shadow-sm transition group-hover:scale-105">
-            <svg class="h-6 w-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <circle cx="46" cy="18" r="8" fill="#FF5A36" />
-              <path d="M10 38L51 19L35 53L29 39L10 38Z" fill="#14B8A6" />
-              <path d="M29 39L51 19L35 53L29 39Z" fill="#FAF9F6" fill-opacity="0.92" />
-            </svg>
-          </span>
-          <div class="leading-none">
-            <span class="font-display text-xl font-extrabold tracking-tight text-ocean-900">
-              verduften<span class="text-coral-500">.de</span>
-            </span>
-            <span class="block text-[10px] font-semibold tracking-wider text-ocean-900/55 uppercase">
-              Reisedeals &amp; Urlaubsfinder
-            </span>
-          </div>
+        <!-- Custom SVG Brand Wordmark Logo -->
+        <a href="/" class="flex shrink-0 items-center transition hover:opacity-90" aria-label="www.verduften.de Startseite">
+          <BrandLogo />
         </a>
 
         <!-- Desktop Navigation (Zero # placeholder links!) -->
@@ -292,17 +279,8 @@ const canonicalURL = new URL(Astro.url.pathname, baseSite);
         <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           <!-- Brand Info -->
           <div class="lg:col-span-3">
-            <a href="/" class="inline-flex items-center gap-2.5">
-              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
-                <svg class="h-6 w-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                  <circle cx="46" cy="18" r="8" fill="#FF5A36" />
-                  <path d="M10 38L51 19L35 53L29 39L10 38Z" fill="#14B8A6" />
-                  <path d="M29 39L51 19L35 53L29 39Z" fill="#FAF9F6" fill-opacity="0.92" />
-                </svg>
-              </span>
-              <span class="font-display text-2xl font-extrabold tracking-tight text-white">
-                verduften<span class="text-coral-500">.de</span>
-              </span>
+            <a href="/" class="inline-flex items-center transition hover:opacity-90" aria-label="www.verduften.de Startseite">
+              <BrandLogo dark />
             </a>
             <p class="mt-4 text-sm leading-relaxed text-white/70">
               Dein Reiseportal für {deals.length} täglich geprüfte Reisedeals und {hotels.length} Top-Hotels in {countries.length} Ländern &amp; {regions.length} Regionen.

@@ -1,0 +1,61 @@
+---
+interface Props {
+  dark?: boolean;
+  compact?: boolean;
+}
+
+const { dark = false, compact = false } = Astro.props;
+const primaryFill = dark ? '#FFFFFF' : '#0B2545';
+const trailStroke = dark ? '#2DD4BF' : '#0EA5A4';
+---
+
+<span class="inline-flex items-center select-none">
+  <svg
+    class:list={[compact ? 'h-9 w-auto' : 'h-11 w-auto']}
+    viewBox="0 0 218 52"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-label="verduften.de Logo"
+  >
+    <!-- Curved contrail sweeping gracefully above the wordmark -->
+    <path
+      d="M8 16.5C44 4.5 118 2.5 174 11.5"
+      stroke={trailStroke}
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-dasharray="4.5 4.5"
+      opacity="0.9"
+    />
+    <path
+      d="M152 9.2C164 10.2 174 11.5 182 12.6"
+      stroke="#FF5A1F"
+      stroke-width="2.4"
+      stroke-linecap="round"
+    />
+    <!-- Dynamic sleek airplane at the tip of the contrail -->
+    <g transform="translate(181, 4.5) rotate(8)">
+      <path
+        d="M2 7.2L22.5 2.5L13.5 12.8L10.8 8.8L2 7.2Z"
+        fill="#FF5A1F"
+      />
+      <path
+        d="M10.8 8.8L22.5 2.5L14.2 15.2L10.8 8.8Z"
+        fill={dark ? '#FFE9E3' : '#0B2545'}
+        opacity="0.92"
+      />
+    </g>
+
+    <!-- Bold modern geometric wordmark: verduften.de -->
+    <text
+      x="4"
+      y="41"
+      font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif"
+      font-size="30"
+      font-weight="800"
+      letter-spacing="-0.04em"
+    >
+      <tspan fill={primaryFill}>verduften</tspan><tspan fill="#FF5A1F">.de</tspan>
+    </text>
+  </svg>
+</span>
