@@ -116,7 +116,7 @@ const offerSchema = {
       <div class="space-y-8 lg:col-span-8">
         <!-- Hero Photo -->
         <div class="relative aspect-[16/9] overflow-hidden rounded-3xl border border-ocean-900/10 bg-ocean-900 shadow-lg">
-          <img src={deal.image} alt={deal.title} class="h-full w-full object-cover" />
+          <img src={deal.image} alt={deal.title} class="h-full w-full object-cover" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
           <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ocean-950/85 via-ocean-950/25 to-transparent p-5">
             <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-white">
               <a
@@ -262,7 +262,7 @@ const offerSchema = {
           <div class="overflow-hidden rounded-3xl border border-ocean-900/10 bg-white">
             <div class="grid grid-cols-1 sm:grid-cols-12">
               <div class="sm:col-span-5">
-                <img src={hotel.image} alt={hotel.name} class="h-full min-h-52 w-full object-cover" />
+                <img src={hotel.image} alt={hotel.name} class="h-full min-h-52 w-full object-cover" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
               </div>
               <div class="p-6 sm:col-span-7">
                 <span class="text-xs font-extrabold tracking-wider text-lagoon-600 uppercase">
@@ -403,7 +403,7 @@ const offerSchema = {
 
             <ul class="mt-5 space-y-2 border-t border-ocean-900/10 pt-4 text-xs text-ocean-900/70">
               <li>✓ Geprüfter Veranstalter inkl. Reisesicherungsschein</li>
-              <li>✓ Partner-Preisvergleich aus <code>affiliates.json</code></li>
+              <li>✓ Direkt online buchen über unsere Reisepartner</li>
               {deal.railAndFly && <li>✓ Zug-zum-Flug Ticket bereits inklusive</li>}
             </ul>
           </div>

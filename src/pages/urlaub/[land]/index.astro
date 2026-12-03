@@ -70,7 +70,7 @@ const destinationSchema = {
     <img
       src={country.heroImage}
       alt={`Urlaub in ${country.name}`}
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/60 to-ocean-950/50" />
 
@@ -143,7 +143,7 @@ const destinationSchema = {
       adults: 2,
     }}
     title={`Live-Angebote & Tagespreise für ${country.name}`}
-    subtitle={`Alle aktuellen Pauschalreisen & Hotels in ${country.name} in Echtzeit vergleichen — direkt buchbar ab deinem Wunschflughafen.`}
+    subtitle={`Alle aktuellen Pauschalreisen & Hotels in ${country.name} in Echtzeit prüfen — direkt online buchbar ab deinem Wunschflughafen.`}
     badge={`⚡ Live-IBE · ${country.flag} ${country.name}`}
   />
 
@@ -213,7 +213,7 @@ const destinationSchema = {
                 src={region.heroImage}
                 alt={`Urlaub in ${region.name}`}
                 loading="lazy"
-                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
               />
             </div>
             <div class="flex flex-1 flex-col justify-between p-5">
@@ -260,7 +260,7 @@ const destinationSchema = {
             Beliebte Urlaubsorte &amp; Städte in {country.name}
           </h2>
           <p class="mt-1 text-sm text-ocean-900/65">
-            Direktvergleich nach Strandtyp, Flughafentransfer, Preisniveau und lokalen Insider-Tipps.
+            Überblick nach Strandtyp, Flughafentransfer, Preisniveau und lokalen Insider-Tipps.
           </p>
         </div>
         <a

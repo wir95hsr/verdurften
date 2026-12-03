@@ -21,7 +21,7 @@ const maxDiscount = Math.max(...earlyDeals.map((d) => d.discountPercent));
     <img
       src="/images/sardinia.jpg"
       alt="Frühbucher Traumstrand auf Sardinien"
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/65 to-ocean-950/50" />
     <div class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
@@ -46,8 +46,8 @@ const maxDiscount = Math.max(...earlyDeals.map((d) => d.discountPercent));
 
   <SpecialsIbe
     params={{ duration: '7-10', minRecommrate: 85, adults: 2 }}
-    title="Frühbucher 2027 Live-Preisvergleich"
-    subtitle="Vergleiche tagesaktuelle Frühbucher-Kontingente mit mindestens 85 % HolidayCheck-Weiterempfehlung."
+    title="Frühbucher 2027 – Direkt online buchen"
+    subtitle="Prüfe tagesaktuelle Frühbucher-Kontingente mit mindestens 85 % HolidayCheck-Weiterempfehlung und buche direkt online."
     badge="⚡ Live-IBE · 📅 Frühbucher 2027"
   />
 
@@ -84,7 +84,7 @@ const maxDiscount = Math.max(...earlyDeals.map((d) => d.discountPercent));
         Starke Frühbucher-Schnäppchen ({earlyDeals.length})
       </h2>
       <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
-        Alle Angebote vergleichen →
+        Alle Angebote entdecken →
       </a>
     </div>
 

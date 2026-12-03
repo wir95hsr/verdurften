@@ -69,7 +69,7 @@ const guideSchema = {
 
 <BaseLayout
   title={`Die ${destExcursions.length} besten Ausflüge & Sehenswürdigkeiten in ${dest.name} | www.verduften.de`}
-  description={`Ausflugs-Guide ${dest.name} (${dest.countryName}): Bootstouren, Natur, Kultur & Familien-Highlights ab ${formatPrice(cheapestTicket)} mit direktem Ticket-Vergleich auf www.verduften.de.`}
+  description={`Ausflugs-Guide ${dest.name} (${dest.countryName}): Bootstouren, Natur, Kultur & Familien-Highlights ab ${formatPrice(cheapestTicket)} direkt online buchen auf www.verduften.de.`}
   ogImage={dest.heroImage}
   searchInitialQuery={dest.name}
   searchPlaceholder={`Hotels & Angebote in ${dest.name} suchen…`}
@@ -83,7 +83,7 @@ const guideSchema = {
     <img
       src={dest.heroImage}
       alt={`Ausflüge in ${dest.name}`}
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/75 to-ocean-950/50" />
 

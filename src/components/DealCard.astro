@@ -36,6 +36,7 @@ const perNight = Math.round(deal.price / Math.max(1, deal.nights));
       src={deal.image}
       alt={deal.shortTitle}
       loading={priority ? 'eager' : 'lazy'}
+      onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
       class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950/95 via-ocean-950/45 via-50% to-ocean-950/20" />

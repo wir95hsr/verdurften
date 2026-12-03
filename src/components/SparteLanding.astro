@@ -39,6 +39,7 @@ interface Props {
   headline: string;
   intro: string;
   breadcrumbLabel: string;
+  heroImage?: string;
   /** travianet-Buchungs-URL; ohne Angabe wird keine Maske eingebunden */
   ibeSrc?: string;
   ibeTitle?: string;
@@ -77,9 +78,10 @@ const {
   relatedTitle = 'Passende Reiseziele & Themen',
   related = [],
   heroCta,
+  heroImage: customHeroImage,
 } = Astro.props;
 
-const heroImage = `/images/sparten/${slug}.jpg`;
+const heroImage = customHeroImage ?? `/images/sparten/${slug}.jpg`;
 const fallback = "this.onerror=null;this.src='/images/mallorca.jpg';";
 const cta = heroCta ?? { label: 'Jetzt Verfügbarkeit & Termine prüfen', href: '#buchung' };
 const others = SPARTEN.filter((s) => s.slug !== slug);

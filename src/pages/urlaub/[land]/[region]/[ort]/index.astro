@@ -103,7 +103,7 @@ const citySchema = {
     <img
       src={city.heroImage}
       alt={`Urlaub in ${city.name}, ${region.name}`}
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/75 to-ocean-950/50" />
 
@@ -182,7 +182,7 @@ const citySchema = {
       adults: 2,
     }}
     title={`Live-Angebote & Hotels in ${city.name} (${region.name})`}
-    subtitle={`Alle verfügbaren Pauschalreisen und Hotels rund um ${city.name} live ab deinem Wunschflughafen vergleichen.`}
+    subtitle={`Alle verfügbaren Pauschalreisen und Hotels rund um ${city.name} ab deinem Wunschflughafen direkt online buchen.`}
     badge={`⚡ Live-IBE · 📍 ${city.name}`}
   />
 
@@ -336,7 +336,7 @@ const citySchema = {
               Nachbarorte in {region.name} entdecken
             </h2>
             <p class="mt-1 text-xs text-ocean-900/65">
-              Vergleiche Strandtypen, Transferzeiten &amp; Preise der umliegenden Urlaubsorte.
+              Entdecke Strandtypen, Transferzeiten &amp; Preise der umliegenden Urlaubsorte.
             </p>
             <div class="mt-4 space-y-2.5">
               {neighborCities.map((nc) => (

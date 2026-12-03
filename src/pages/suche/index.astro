@@ -545,7 +545,7 @@ import { AIRPORTS } from '../../lib/travel';
                 const isCountry = item.type === 'land';
                 return `
                   <a href="${item.url}" class="group relative block aspect-[16/9] overflow-hidden rounded-2xl border border-ocean-900/10 bg-ocean-900 deal-card-shadow">
-                    <img src="${item.image}" alt="${esc(item.name)}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <img src="${item.image}" alt="${esc(item.name)}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
                     <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/85 via-ocean-950/20 to-transparent"></div>
                     <div class="absolute bottom-2.5 left-3 right-3 text-white">
                       <span class="block text-[11px] font-semibold text-lagoon-400">${isCountry ? 'Urlaubsland' : esc(item.countryName)}</span>
@@ -568,7 +568,7 @@ import { AIRPORTS } from '../../lib/travel';
                 return `
                   <article class="group flex flex-col overflow-hidden rounded-2xl border border-ocean-900/10 bg-white transition hover:-translate-y-0.5 deal-card-shadow">
                     <a href="${d.url}" class="relative block aspect-[16/10] overflow-hidden bg-ocean-900">
-                      <img src="${d.image}" alt="${esc(d.shortTitle)}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                      <img src="${d.image}" alt="${esc(d.shortTitle)}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
                       <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/75 via-transparent to-transparent"></div>
                       <div class="absolute left-3 right-3 top-3 flex justify-between">
                         <span class="rounded-full bg-coral-500 px-3 py-1 text-xs font-bold text-white">${esc(d.badge)}</span>
@@ -622,7 +622,7 @@ import { AIRPORTS } from '../../lib/travel';
                   <article class="group overflow-hidden rounded-2xl border border-ocean-900/10 bg-white transition hover:border-ocean-900/20 deal-card-shadow">
                     <div class="grid grid-cols-1 md:grid-cols-12">
                       <a href="${h.url}" class="relative block aspect-[16/10] overflow-hidden bg-ocean-900 md:col-span-4 md:aspect-auto">
-                        <img src="${h.image}" alt="${esc(h.name)}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                        <img src="${h.image}" alt="${esc(h.name)}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
                         <span class="absolute left-3 top-3 rounded-full bg-ocean-950/85 px-2.5 py-1 text-xs font-bold text-amber-300">★ ${h.stars} Sterne</span>
                       </a>
                       <div class="flex flex-col justify-between p-4 sm:p-5 md:col-span-5">

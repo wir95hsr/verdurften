@@ -74,7 +74,7 @@ const faqs = [
     a:
       matchingHotels.length > 0
         ? `Aktuelle Pauschalreisen ab ${airport.name} nach ${dest.name} starten auf www.verduften.de ab ${formatPrice(minPrice)} pro Person (Durchschnittspreis ca. ${formatPrice(avgPrice)} p. P. inkl. Flug & Hotel).`
-        : `Aktuell sind ab ${airport.name} keine Direktkontingente für ${dest.name} gelistet. Vergleiche einfach alternative deutsche Abflughäfen wie Frankfurt, München oder Düsseldorf.`,
+        : `Aktuell sind ab ${airport.name} keine Direktkontingente für ${dest.name} gelistet. Wähle einfach alternative deutsche Abflughäfen wie Frankfurt, München oder Düsseldorf.`,
   },
   {
     q: `Wie lange dauert der Flug ab ${airport.name} nach ${dest.name}?`,
@@ -91,7 +91,7 @@ const destSchema = {
   '@type': 'WebPage',
   name: `Urlaub ab ${airport.name} nach ${dest.name}`,
   url: `${SITE_URL}/ab-${airport.slug}/${dest.slug}/`,
-  description: `Vergleiche ${matchingHotels.length} geprüfte Hotels & Pauschalreisen ab ${airport.name} (${airport.code}) nach ${dest.name}.`,
+  description: `Entdecke ${matchingHotels.length} geprüfte Hotels & Pauschalreisen ab ${airport.name} (${airport.code}) nach ${dest.name} – direkt online buchen.`,
 };
 ---
 
@@ -117,7 +117,7 @@ const destSchema = {
     <img
       src={dest.heroImage}
       alt={`Urlaub ab ${airport.name} nach ${dest.name}`}
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/70 to-ocean-950/55" />
 
@@ -142,7 +142,7 @@ const destSchema = {
           </h1>
           <p class="mt-3 text-base leading-relaxed text-white/85">
             {matchingHotels.length > 0
-              ? `Starte entspannt vom Flughafen ${airport.name} (${airport.code}, ${airport.state}) in deinen Traumurlaub nach ${dest.name}: Wir vergleichen ${matchingHotels.length} handverlesene Hotels mit bis zu ${topRecRate} % Weiterempfehlung.`
+              ? `Starte entspannt vom Flughafen ${airport.name} (${airport.code}, ${airport.state}) in deinen Traumurlaub nach ${dest.name}: Entdecke ${matchingHotels.length} handverlesene Hotels mit bis zu ${topRecRate} % Weiterempfehlung.`
               : `Für die direkte Kombination ab ${airport.name} (${airport.code}) nach ${dest.name} liegen aktuell keine Flugkontingente vor. Entdecke unten passende Alternativen ab großen Nachbarflughäfen oder direkt auf der ${dest.name}-Übersichtsseite.`}
           </p>
         </div>
@@ -192,7 +192,7 @@ const destSchema = {
       adults: 2,
     }}
     title={`Live-Flugpauschalreisen ab ${airport.name} (${airport.code}) nach ${dest.name}`}
-    subtitle={`Echtzeit-Preisvergleich aller Direkt- & Umsteigeverbindungen ab ${airport.name} (${airport.code}) nach ${dest.name}.`}
+    subtitle={`Alle Direkt- & Umsteigeverbindungen ab ${airport.name} (${airport.code}) nach ${dest.name} mit tagesaktuellen Preisen direkt online buchen.`}
     badge={`⚡ Live-IBE · ✈️ Abflug ${airport.code} → ${dest.name}`}
   />
 
@@ -292,7 +292,7 @@ const destSchema = {
           Tipps für deinen Flugurlaub ab {airport.name} nach {dest.name}
         </h2>
         <p class="mt-4 text-sm leading-relaxed text-ocean-900/80 sm:text-base">
-          Wer ab <strong>{airport.name} ({airport.code})</strong> Richtung <strong>{dest.name}</strong> ({dest.countryName}) startet, profitiert besonders außerhalb der regionalen Schulferien in {airport.state} von spürbar günstigeren Flug- und Pauschalreisepreisen. Auf www.verduften.de vergleichst du geprüfte Strand-, Familien- und Adults-Only-Hotels direkt mit tagesaktuellen Veranstalter-Angeboten.
+          Wer ab <strong>{airport.name} ({airport.code})</strong> Richtung <strong>{dest.name}</strong> ({dest.countryName}) startet, profitiert besonders außerhalb der regionalen Schulferien in {airport.state} von spürbar günstigeren Flug- und Pauschalreisepreisen. Auf www.verduften.de buchst du geprüfte Strand-, Familien- und Adults-Only-Hotels direkt online.
         </p>
         <div class="mt-6">
           <h3 class="font-display text-sm font-extrabold tracking-wide text-ocean-900/60 uppercase">

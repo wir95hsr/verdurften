@@ -116,7 +116,7 @@ const offerBootstrap = {
 
 <BaseLayout
   title={`Verfügbarkeit & Partner-Preise: ${title} | verduften.de`}
-  description={`Vergleiche aktuelle Partner-Preise für ${hotel.name} in ${region.name} (${country.name}) und prüfe die Live-Verfügbarkeit direkt beim Reiseanbieter.`}
+  description={`Aktuelle Angebote für ${hotel.name} in ${region.name} (${country.name}) – Live-Verfügbarkeit prüfen und direkt online buchen.`}
   ogImage={hotel.image}
 >
   <section class="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
@@ -139,7 +139,7 @@ const offerBootstrap = {
           </span>
           <div>
             <span class="text-xs font-extrabold tracking-wider text-emerald-800 uppercase">
-              Partner-Preisvergleich bereit
+              Direktbuchung bereit
             </span>
             <h1 class="mt-0.5 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
               {title} — Verfügbarkeit prüfen
@@ -164,7 +164,7 @@ const offerBootstrap = {
       <aside class="lg:col-span-4">
         <div class="overflow-hidden rounded-3xl border border-ocean-900/10 bg-white shadow-sm">
           <div class="relative aspect-[16/10] bg-ocean-900">
-            <img src={hotel.image} alt={hotel.name} class="h-full w-full object-cover" />
+            <img src={hotel.image} alt={hotel.name} class="h-full w-full object-cover" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
             <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/80 via-transparent to-transparent" />
             <div class="absolute bottom-3 left-3 right-3 text-white">
               <span class="text-xs font-bold text-amber-300">{renderStarsText(hotel.stars)} {hotel.stars} Sterne</span>
@@ -234,7 +234,7 @@ const offerBootstrap = {
                 </a>
               )}
               <a href="/suche/" class="text-ocean-900/70 hover:underline">
-                🔍 Weitere Hotels in {region.name} vergleichen
+                🔍 Weitere Hotels in {region.name} entdecken
               </a>
             </div>
           </div>

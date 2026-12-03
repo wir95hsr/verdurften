@@ -3,7 +3,7 @@
   "trackingParams": {
     "utm_source": "verduften.de",
     "utm_medium": "affiliate",
-    "utm_campaign": "pauschalreise_vergleich"
+    "utm_campaign": "pauschalreise_direktbuchung"
   },
   "partners": [
     {
@@ -38,11 +38,11 @@
       "id": "check24",
       "name": "CHECK24 Reisen",
       "badge": "Cashback-Tipp",
-      "tagline": "Transparente Veranstalter-Übersicht inkl. Preisvergleich",
+      "tagline": "Transparente Veranstalter-Übersicht inkl. Direktbuchung",
       "rating": "4,8 / 5",
       "priceFactor": 1.02,
       "perks": [
-        "Direkter Vergleich von über 60 Veranstaltern",
+        "Über 60 Veranstalter direkt online buchen",
         "Sofortige Buchungsbestätigung",
         "Oft inkl. Zug-zum-Flug Ticket"
       ],

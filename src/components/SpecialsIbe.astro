@@ -18,7 +18,7 @@ interface Props {
 
 const {
   params = {},
-  title = 'Live-Reisevergleich & Sofort-Verfügbarkeit',
+  title = 'Direkt online buchen & Sofort-Verfügbarkeit',
   subtitle = 'Echtzeit-Preise von TUI, DERTOUR, Alltours, Schauinsland, FTI & über 80 weiteren Reiseveranstaltern direkt prüfen und buchen.',
   badge = '⚡ Live-Buchungsmaschine · Echtzeit-Preise',
   sectionId = 'live-buchungsmaschine',
@@ -128,7 +128,7 @@ if (params.giataId) activeBadges.push(`🏨 Hotel-ID #${params.giataId}`);
       <!-- Active Filter Pills + Direct External Fallback -->
       <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
         <div id="specials-ibe-active-badges" class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-          <span class="rounded-full bg-mint-500/20 px-2.5 py-1 text-mint-400">✓ Direktvergleich 80+ Veranstalter</span>
+          <span class="rounded-full bg-mint-500/20 px-2.5 py-1 text-mint-400">✓ 80+ Veranstalter direkt online buchen</span>
           {activeBadges.map((b) => (
             <span class="rounded-full bg-white/12 px-2.5 py-1 text-white/95">{b}</span>
           ))}

@@ -139,7 +139,7 @@ const hotelSchema = {
               id="hotel-main-image"
               src={hotel.image}
               alt={hotel.name}
-              class="h-full w-full object-cover transition duration-300"
+              class="h-full w-full object-cover transition duration-300" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
             />
             <div class="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
               {hotel.tags.map((tag) => (
@@ -160,7 +160,7 @@ const hotelSchema = {
                     idx === 0 ? 'border-coral-500' : 'border-transparent opacity-75 hover:opacity-100',
                   ]}
                 >
-                  <img src={imgUrl} alt={`${hotel.name} Ansicht ${idx + 1}`} class="h-full w-full object-cover" />
+                  <img src={imgUrl} alt={`${hotel.name} Ansicht ${idx + 1}`} class="h-full w-full object-cover" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
                 </button>
               ))}
             </div>
@@ -451,7 +451,7 @@ const hotelSchema = {
           duration: '7-7',
           adults: 2,
         }}
-        title={`Live-Verfügbarkeit & Preisvergleich: ${hotel.name} & ${region.name}`}
+        title={`Live-Verfügbarkeit & Direktbuchung: ${hotel.name} & ${region.name}`}
         subtitle={`Prüfe tagesaktuelle Flug- & Hotelkombinationen für ${hotel.stars}-Sterne-Hotels in ${region.name} live über Specials.de.`}
         badge={matchedLiveHotel ? `🏨 Live-Hotel-IBE · GIATA #${matchedLiveHotel.giata_id}` : `⚡ Live-IBE · ${region.name}`}
       />

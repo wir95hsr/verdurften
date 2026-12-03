@@ -104,7 +104,7 @@ const hotelSchema = {
           src={hotel.picture_url || '/images/mallorca.jpg'}
           alt={hotel.hotel_name}
           onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
-          class="h-full w-full object-cover"
+          class="h-full w-full object-cover" loading="lazy"
         />
         <div class="absolute left-3 top-3 flex flex-wrap gap-2">
           <span class="rounded-full bg-ocean-950/85 px-3 py-1 text-xs font-extrabold text-amber-300 backdrop-blur-sm">
@@ -192,7 +192,7 @@ const hotelSchema = {
       duration: `${hotel.duration}-${hotel.duration}`,
       adults: 2,
     }}
-    title={`Live-Verfügbarkeit & Preisvergleich: ${hotel.hotel_name}`}
+    title={`Live-Verfügbarkeit & Direktbuchung: ${hotel.hotel_name}`}
     subtitle={`Wähle deinen Wunschflughafen, Reisedatum, Verpflegung und Zimmerkategorie direkt in der Live-Buchungsmaschine für das ${hotel.hotel_name}.`}
     badge={`🏨 Live-Hotel-IBE · GIATA #${hotel.giata_id}`}
   />

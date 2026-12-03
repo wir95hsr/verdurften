@@ -78,7 +78,7 @@ const regionSchema = {
     <img
       src={region.heroImage}
       alt={`Urlaub in ${region.name}, ${country.name}`}
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/60 to-ocean-950/50" />
 
@@ -139,7 +139,7 @@ const regionSchema = {
       adults: 2,
     }}
     title={`Live-Preise & Verfügbarkeit für ${region.name}`}
-    subtitle={`Vergleiche alle aktuellen Pauschalreisen und Hotels in ${region.name} (${country.name}) live über die Specials.de Buchungsmaschine.`}
+    subtitle={`Alle aktuellen Pauschalreisen und Hotels in ${region.name} (${country.name}) live prüfen und direkt online buchen.`}
     badge={`⚡ Live-IBE · ${region.name}`}
   />
 
@@ -215,7 +215,7 @@ const regionSchema = {
       <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <span class="inline-flex items-center gap-1 rounded-full bg-sand-100 px-3 py-1 text-xs font-extrabold text-ocean-900/75 uppercase">
-            📍 Urlaubsorte im Vergleich
+            📍 Beliebte Urlaubsorte
           </span>
           <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
             Beliebte Urlaubsorte &amp; Städte in {region.name} ({regionCities.length})
@@ -327,7 +327,7 @@ const regionSchema = {
                   <img
                     src={sib.heroImage}
                     alt={sib.name}
-                    class="h-14 w-20 shrink-0 rounded-xl object-cover"
+                    class="h-14 w-20 shrink-0 rounded-xl object-cover" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
                   />
                   <div class="min-w-0">
                     <div class="font-display text-sm font-extrabold text-ocean-900">{sib.name}</div>

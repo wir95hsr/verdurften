@@ -230,7 +230,7 @@ const popularExcursionGuides = [
     <img
       src="/images/mallorca.jpg"
       alt="Sonnenverwöhnte Mittelmeerküste"
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-ocean-950/80 via-ocean-950/65 to-ocean-950/95" />
 
@@ -239,7 +239,7 @@ const popularExcursionGuides = [
         <!-- Hero Left Copy -->
         <div class="lg:col-span-7">
           <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-amber-300 backdrop-blur-sm">
-            <span>✓ Unabhängiger Urlaubs- &amp; Preisvergleich</span>
+            <span>✓ Dein Online-Reiseportal · Direkt online buchen</span>
             <span class="h-1 w-1 rounded-full bg-white/40"></span>
             <span class="text-white/90">Ø {siteInfo.trustStats.avgSavings} Sparpotenzial</span>
           </div>
@@ -282,7 +282,7 @@ const popularExcursionGuides = [
               <img
                 src={topDeal.image}
                 alt={topDeal.shortTitle}
-                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
               />
               <!-- Strengthened multi-stop bottom gradient for razor-sharp WCAG AAA contrast -->
               <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/85 via-50% to-ocean-950/20" />
@@ -343,7 +343,7 @@ const popularExcursionGuides = [
   <!-- EINGEBETTETE LIVE-BUCHUNGSMASCHINE (Specials.de / Ypsilon.Net IBE) -->
   <SpecialsIbe
     params={{ regionId: '133', duration: '7-7', adults: 2 }}
-    title="Live-Reisevergleich: Echte Tagespreise aller Veranstalter"
+    title="Direkt online buchen: Echte Tagespreise aller Veranstalter"
     subtitle="Filtere oben in der Suchmaske oder direkt hier in der Live-Buchungsmaschine — inkl. Echtzeit-Verfügbarkeit für Pauschalreisen & Nur-Hotel."
     badge="⚡ Specials.de Live-IBE · Sofort buchbar"
   />
@@ -385,7 +385,7 @@ const popularExcursionGuides = [
           Aktuelle Top-Urlaubsdeals
         </h2>
         <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
-          Handverlesene Pauschalreisen &amp; 5*-Schnäppchen mit direktem Anbietervergleich.
+          Handverlesene Pauschalreisen &amp; 5*-Schnäppchen – direkt online buchen.
         </p>
       </div>
 
@@ -510,7 +510,7 @@ const popularExcursionGuides = [
                 src={country.heroImage}
                 alt={`Urlaub in ${country.name}`}
                 loading="lazy"
-                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/30 to-transparent" />
               <div class="absolute left-4 top-4 flex items-center gap-2">
@@ -583,7 +583,7 @@ const popularExcursionGuides = [
               src={tc.image}
               alt={tc.name}
               loading="lazy"
-              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              class="h-full w-full object-cover transition duration-500 group-hover:scale-105" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/35 to-transparent" />
             <span class="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-extrabold text-ocean-900">
@@ -635,7 +635,7 @@ const popularExcursionGuides = [
         </p>
       </div>
       <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
-        Alle {hotels.length} Hotels vergleichen →
+        Alle {hotels.length} Hotels entdecken →
       </a>
     </div>
 
@@ -783,7 +783,7 @@ const popularExcursionGuides = [
             Deal-Alarm kostenlos aktivieren →
           </a>
           <a
-            href="/hinweis-affiliate-links/"
+            href="/reisevermittlung/"
             class="inline-flex h-12 items-center justify-center rounded-xl border border-white/20 bg-white/10 px-5 font-display text-sm font-bold text-white transition hover:bg-white/20"
           >
             So funktioniert verduften.de

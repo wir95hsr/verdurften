@@ -1,0 +1,65 @@
+---
+import SparteLanding from '../../components/SparteLanding.astro';
+import { travianetSiteUrl } from '../../utils/travianet';
+---
+
+<SparteLanding
+  slug="mietwagen"
+  breadcrumbLabel="Mietwagen"
+  pageTitle="Mietwagen weltweit direkt online buchen | www.verduften.de"
+  seoDescription="Mietwagen ab Flughafen auf Mallorca, den Kanaren, in Griechenland, Portugal, Italien, den USA & weltweit direkt online buchen – flexibel und sicher."
+  badge="🚗 Mietwagen weltweit"
+  headline="Mietwagen direkt online buchen"
+  intro="Mobil im Urlaub vom ersten Tag an: Wähle deinen Abholort, Reisedaten und Fahrzeugklasse und buche deinen Mietwagen direkt online ab Flughafen oder Stadtstation."
+  ibeSrc={travianetSiteUrl('mw')}
+  ibeTitle="Mietwagen finden & direkt online buchen"
+  ibeSubtitle="Abholort, Zeitraum und Fahrzeugklasse wählen – alle verfügbaren Angebote direkt hier online buchen."
+  ibeBadges={['🚗 Mietwagen weltweit', '✈️ Direkt ab Flughafen']}
+  guideTitle="Ratgeber: Worauf du bei der Mietwagen-Buchung achten solltest"
+  guide={[
+    {
+      h: 'Vollkasko ohne Selbstbeteiligung',
+      p: [
+        'Achte bei der Buchung auf einen Tarif mit Vollkasko- und Diebstahlschutz ohne Selbstbeteiligung (oder mit Erstattung der Selbstbeteiligung). Prüfe außerdem, ob Glas-, Reifen-, Dach- und Unterbodenschäden abgedeckt sind – gerade auf Inselstraßen etwa auf Mallorca, Kreta oder Sardinien ist das sinnvoll.',
+      ],
+    },
+    {
+      h: 'Tankregelung, Kilometer & Kaution',
+      p: [
+        'Die fairste Option ist in der Regel die Tankregelung „voll/voll“: Du übernimmst das Fahrzeug vollgetankt und gibst es ebenso zurück. Prüfe vorab, ob unbegrenzte Kilometer enthalten sind und ob für die Kaution vor Ort eine echte Kreditkarte auf den Namen des Hauptfahrers verlangt wird.',
+      ],
+    },
+    {
+      h: 'Abholung am Flughafen & Zusatzfahrer',
+      p: [
+        'Die Übernahme direkt am Terminal spart Zeit; bei Shuttle-Stationen außerhalb des Flughafengeländes solltest du ein paar Minuten Transfer einplanen. Wenn mehrere Personen fahren möchten, buche Zusatzfahrer sowie eventuelle Kindersitze direkt bei der Reservierung mit.',
+      ],
+    },
+  ]}
+  faqs={[
+    {
+      q: 'Welche Dokumente brauche ich bei der Abholung?',
+      a: 'In der Regel benötigst du deinen gültigen Führerschein, Personalausweis oder Reisepass, den Mietwagen-Voucher sowie eine auf den Hauptfahrer ausgestellte Kreditkarte für die Kaution.',
+    },
+    {
+      q: 'Welche Tankregelung ist empfehlenswert?',
+      a: 'Die Regelung „voll/voll“ ist meist am transparentesten, da du nur den tatsächlich verfahrenen Kraftstoff an der Tankstelle zahlst.',
+    },
+    {
+      q: 'Kann ich den Mietwagen auch ohne Selbstbeteiligung buchen?',
+      a: 'Ja, in der Buchungsmaske kannst du gezielt Tarife mit Vollkaskoschutz ohne Selbstbeteiligung auswählen.',
+    },
+    {
+      q: 'Wer wickelt die Mietwagen-Buchung ab?',
+      a: 'Die Buchung erfolgt direkt online über die eingebundene Buchungsmaske; Vermittler ist die travianet GmbH.',
+    },
+  ]}
+  related={[
+    { label: 'Flüge buchen', href: '/fluege/' },
+    { label: 'Ferienhäuser', href: '/ferienhaeuser/' },
+    { label: 'Parken am Flughafen', href: '/parken-am-flughafen/' },
+    { label: 'Urlaub auf Mallorca', href: '/urlaub/spanien/mallorca/' },
+    { label: 'Urlaub auf Kreta', href: '/urlaub/griechenland/kreta/' },
+    { label: 'Urlaub an der Algarve', href: '/urlaub/portugal/algarve/' },
+  ]}
+/>

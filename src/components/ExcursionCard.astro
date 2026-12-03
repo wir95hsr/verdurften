@@ -30,7 +30,7 @@ const icon = catIcons[excursion.category] ?? '✨';
       src={excursion.image}
       alt={excursion.title}
       loading="lazy"
-      class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+      class="h-full w-full object-cover transition duration-500 group-hover:scale-105" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/35 to-ocean-950/15" />
 

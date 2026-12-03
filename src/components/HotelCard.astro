@@ -7,6 +7,7 @@ import {
   getRegionOnlyBySlug,
   renderStarsText,
 } from '../lib/travel';
+import { travianetHotelUrl } from '../utils/travianet';
 
 interface Props {
   hotel: Hotel;
@@ -20,6 +21,11 @@ const originalPrice = hotel.originalPrice ?? Math.round((hotel.priceFrom * 1.32)
 const savingsEuro = Math.max(0, originalPrice - hotel.priceFrom);
 const perNight = Math.round(hotel.priceFrom / 7);
 const isSelfDrive = hotel.countrySlug === 'oesterreich' || hotel.countrySlug === 'deutschland';
+const directBookingUrl = travianetHotelUrl({
+  name: hotel.name,
+  regionSlug: hotel.regionSlug,
+  countrySlug: hotel.countrySlug,
+});
 ---
 
 <article
@@ -37,6 +43,7 @@ const isSelfDrive = hotel.countrySlug === 'oesterreich' || hotel.countrySlug ===
       src={hotel.image}
       alt={hotel.name}
       loading="lazy"
+      onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
       class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950/95 via-ocean-950/40 via-45% to-ocean-950/15" />
@@ -116,15 +123,25 @@ const isSelfDrive = hotel.countrySlug === 'oesterreich' || hotel.countrySlug ===
           </div>
         </div>
 
-        <a
-          href={`/hotel/${hotel.slug}/`}
-          class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-coral-500 px-3.5 py-2.5 font-display text-xs font-extrabold text-white shadow-md shadow-coral-500/20 transition hover:bg-coral-600"
-        >
-          Jetzt verduften →
-        </a>
+        <div class="flex shrink-0 flex-col items-end gap-1">
+          <a
+            href={directBookingUrl}
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-coral-500 px-3.5 py-2.5 font-display text-xs font-extrabold text-white shadow-md shadow-coral-500/20 transition hover:bg-coral-600"
+          >
+            Direkt buchen ↗
+          </a>
+          <a
+            href={`/hotel/${hotel.slug}/`}
+            class="text-[11px] font-bold text-ocean-900/60 hover:text-coral-600 hover:underline"
+          >
+            Hoteldetails →
+          </a>
+        </div>
       </div>
       <p class="mt-2 text-[11px] font-medium text-ocean-900/55">
-        {isSelfDrive ? 'p. P. · Weiterleitung zum Veranstalter' : 'p. P. inkl. Flug · Weiterleitung zum Veranstalter'}
+        {isSelfDrive ? 'p. P. · Direkt online buchen' : 'p. P. inkl. Flug · Direkt online buchen'}
       </p>
     </div>
   </div>

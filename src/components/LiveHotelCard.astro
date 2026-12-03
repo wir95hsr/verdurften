@@ -1,7 +1,7 @@
 ---
-import { formatPrice } from '../lib/travel';
+import { formatPrice, regions } from '../lib/travel';
 import { getKeywordGermanLabels, type LiveHotel } from '../lib/specials';
-import { buildSpecialsIbeUrl } from '../utils/specialsIbe';
+import { travianetHotelUrl, travianetBookingUrl } from '../utils/travianet';
 
 interface Props {
   hotel: LiveHotel;
@@ -16,13 +16,16 @@ const starsDisplay = Number.isInteger(hotel.hotel_category)
   ? `${hotel.hotel_category}★`
   : `${String(hotel.hotel_category).replace('.', ',')}★`;
 
-const directIbeUrl = buildSpecialsIbeUrl({
-  giataId: hotel.giata_id,
-  regionId: hotel.region_id,
-  departures,
-  boardCode: boardCode || hotel.board_code || undefined,
-  duration: `${hotel.duration}-${hotel.duration}`,
-});
+const matchedRegion = regions.find(
+  (r) => r.name.toLowerCase() === (hotel.region_name || '').toLowerCase(),
+);
+const directTravianetUrl = travianetHotelUrl(
+  { name: hotel.hotel_name, regionSlug: matchedRegion?.slug },
+  {
+    dep: departures?.split(',')[0],
+    dur: String(hotel.duration || 7),
+  },
+);
 
 const liveHotelHref = `/live-hotel/${hotel.giata_id}/#live-buchungsmaschine`;
 const perNight = Math.round(hotel.price_adult / Math.max(1, hotel.duration || 7));
@@ -115,18 +118,18 @@ const perNight = Math.round(hotel.price_adult / Math.max(1, hotel.duration || 7)
 
         <div class="flex shrink-0 flex-col items-end gap-1.5">
           <a
-            href={liveHotelHref}
-            class="inline-flex items-center gap-1 rounded-xl bg-coral-500 px-3.5 py-2.5 font-display text-xs font-extrabold text-white shadow-md shadow-coral-500/20 transition hover:bg-coral-600"
-          >
-            Live-Preise →
-          </a>
-          <a
-            href={directIbeUrl}
+            href={directTravianetUrl}
             target="_blank"
             rel="noopener noreferrer sponsored"
-            class="text-[10px] font-bold text-ocean-900/50 hover:text-coral-600 hover:underline"
+            class="inline-flex items-center gap-1 rounded-xl bg-coral-500 px-3.5 py-2.5 font-display text-xs font-extrabold text-white shadow-md shadow-coral-500/20 transition hover:bg-coral-600"
           >
-            Direkt-IBE ↗
+            Direkt buchen ↗
+          </a>
+          <a
+            href={liveHotelHref}
+            class="text-[11px] font-bold text-ocean-900/60 hover:text-coral-600 hover:underline"
+          >
+            Hoteldetails →
           </a>
         </div>
       </div>

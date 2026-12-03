@@ -100,7 +100,7 @@ const escapeDeals = deals
     <div class="bg-ocean-900 text-xs text-white/95">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden">
-          <span class="font-semibold text-mint-400">✓ Direktvergleich von TUI, DERTOUR, Alltours &amp; Co.</span>
+          <span class="font-semibold text-mint-400">✓ Direkt online buchen: TUI, DERTOUR, Alltours &amp; Co.</span>
           <span class="hidden text-white/30 sm:inline">·</span>
           <span class="hidden text-white/90 sm:inline">✓ Viele Tarife kostenlos stornierbar</span>
           <span class="hidden text-white/30 md:inline">·</span>
@@ -317,7 +317,7 @@ const escapeDeals = deals
               <div class="group flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 p-3.5 transition hover:border-coral-500/60 hover:bg-white/10 sm:flex-row sm:items-center sm:p-4">
                 <div class="flex items-center gap-3.5">
                   <div class="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-ocean-950">
-                    <img src={deal.image} alt={deal.shortTitle} class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <img src={deal.image} alt={deal.shortTitle} loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                     <span class="absolute left-1.5 top-1.5 rounded-md bg-coral-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
                       #{idx + 1}
                     </span>
