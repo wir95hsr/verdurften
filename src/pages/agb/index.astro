@@ -4,91 +4,33 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { LEGAL_CONFIG } from '../../data/legalConfig';
 
 const { company, broker, portalDomain } = LEGAL_CONFIG;
-const link = 'font-bold text-coral-600 hover:underline';
-
-const sections: { h: string; p: string[]; box?: boolean }[] = [
-  {
-    h: '1. Geltungsbereich',
-    p: [
-      `Diese Allgemeinen Geschäfts- und Nutzungsbedingungen gelten für die Nutzung des Online-Reiseportals ${portalDomain}, betrieben von der ${company.name}, ${company.street}, ${company.postalCode} ${company.city} (nachfolgend „ZAQQ“). Abweichende Bedingungen des Nutzers werden nicht Vertragsbestandteil.`,
-      `Für Buchungen über die eingebundenen Buchungsmasken gelten ergänzend die Reisebedingungen des jeweiligen Reiseveranstalters bzw. Leistungsträgers sowie die Bedingungen des Vermittlers, die vor Buchungsabschluss in der Buchungsmaske bereitgestellt werden.`,
-    ],
-  },
-  {
-    h: '2. Leistungsgegenstand: Informations- und Buchungsportal',
-    p: [
-      `${portalDomain} ist ein Informations- und Buchungsportal. ZAQQ stellt redaktionelle Informationen zu Reisezielen, Hotels und Reisearten bereit und bindet Buchungsmasken ein, über die Pauschalreisen, Last-Minute-Reisen, Hotels, Flüge, Kreuzfahrten, Ferienhäuser und Mietwagen direkt online gebucht werden können. Die Nutzung des Portals ist für Nutzer kostenlos.`,
-      `ZAQQ ist <strong>kein Reiseveranstalter</strong> (§ 651a BGB) und erbringt die Reiseleistungen nicht selbst.`,
-    ],
-  },
-  {
-    h: '3. Vertragsschluss ausschließlich mit dem Reiseveranstalter bzw. Leistungsträger',
-    box: true,
-    p: [
-      `Die Vermittlung und Buchungsabwicklung erfolgt durch die <strong>${broker.name}</strong>, ${broker.street}, ${broker.postalCode} ${broker.city} (Agentur-ID ${broker.agencyId}), als Reisevermittler für den jeweiligen Reiseveranstalter (z. B. alltours, DERTOUR, ITS, Jahn Reisen, vtours, Schauinsland-Reisen) oder Leistungsträger (z. B. Reederei, Fluggesellschaft, Mietwagenanbieter).`,
-      `Der Reise- bzw. Leistungsvertrag kommt ausschließlich zwischen dir und dem in der Buchungsmaske und der Buchungsbestätigung genannten Reiseveranstalter bzw. Leistungsträger zustande. <strong>Ein Vertrag mit der ${company.name} über die Reiseleistung kommt nicht zustande.</strong> Zahlungen, Reiseunterlagen, Sicherungsscheine, Änderungen und Stornierungen werden nach den Bedingungen des Veranstalters über den Vermittler abgewickelt. Die Bedingungen des Vermittlers findest du hier: <a href="${broker.termsUrl}" target="_blank" rel="noopener" class="${link}">AGB der ${broker.name}</a>.`,
-      `Für die Vermittlung erhält die ${company.name} vom Vermittler eine Provision; für Kunden entstehen keine Mehrkosten.`,
-    ],
-  },
-  {
-    h: '4. Preise, Verfügbarkeit und Maßgeblichkeit der Buchungsmaske',
-    p: [
-      `Alle Preis-, Verfügbarkeits- und Leistungsangaben auf ${portalDomain} sind freibleibend und ohne Gewähr. Angebote können sich jederzeit ändern oder ausgebucht sein. Verbindlich sind ausschließlich Preis, Verfügbarkeit und Leistungsbeschreibung, die dir nach der Verfügbarkeitsprüfung in der Buchungsmaske vor Abgabe deiner Buchung angezeigt werden.`,
-      `Angaben zu Hotelkategorien, Bewertungen, Klima- und Reiseinformationen dienen der allgemeinen Orientierung und stellen keine zugesicherten Eigenschaften dar.`,
-    ],
-  },
-  {
-    h: '5. Pflichten der Nutzer',
-    p: [
-      `Du bist verpflichtet, bei Buchungen wahrheitsgemäße und vollständige Angaben zu machen. Das Portal darf nur im Rahmen der gesetzlichen Vorschriften und dieser Bedingungen genutzt werden. Eine Nutzung, die den Betrieb des Portals beeinträchtigt, ist untersagt.`,
-    ],
-  },
-  {
-    h: '6. Schutz der Inhalte, Scraping-Verbot',
-    p: [
-      `Texte, Bilder, Layouts, Datenbanken und sonstige Inhalte von ${portalDomain} sind urheber- und leistungsschutzrechtlich geschützt. Das automatisierte Auslesen, Kopieren oder Abrufen von Inhalten (Scraping, Crawling, Data-Mining) sowie die Nutzung für eigene gewerbliche Angebote oder zum Training von KI-Systemen ist ohne vorherige schriftliche Zustimmung der ZAQQ nicht gestattet. Gesetzlich zulässige Nutzungen bleiben unberührt.`,
-    ],
-  },
-  {
-    h: '7. Haftung',
-    p: [
-      `ZAQQ haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit sowie nach dem Produkthaftungsgesetz. Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten ist die Haftung auf den vorhersehbaren, vertragstypischen Schaden begrenzt; im Übrigen ist sie bei leichter Fahrlässigkeit ausgeschlossen.`,
-      `Für die Durchführung der Reise, die Richtigkeit der Veranstalterangaben sowie für Inhalte externer Websites haften der jeweilige Reiseveranstalter, Leistungsträger bzw. Seitenbetreiber. Die Haftung von ZAQQ für die Verfügbarkeit des Portals ist auf den im Rahmen des technisch Zumutbaren gebotenen Umfang beschränkt.`,
-    ],
-  },
-  {
-    h: '8. Datenschutz',
-    p: [
-      `Informationen zur Verarbeitung personenbezogener Daten findest du in unserer <a href="/datenschutz/" class="${link}">Datenschutzerklärung</a>.`,
-    ],
-  },
-  {
-    h: '9. Schlussbestimmungen',
-    p: [
-      `Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts; gegenüber Verbrauchern gilt diese Rechtswahl nur, soweit dadurch nicht zwingende Verbraucherschutzvorschriften des Staates des gewöhnlichen Aufenthalts entzogen werden. Ist der Nutzer Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist Gerichtsstand ${company.city}.`,
-      `Sollten einzelne Bestimmungen unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt. ZAQQ ist zur Anpassung dieser Bedingungen mit Wirkung für die künftige Portalnutzung berechtigt; es gilt die jeweils abrufbare Fassung. Stand: ${LEGAL_CONFIG.lastUpdated}.`,
-      `Kontakt: ${company.name}, <a href="${company.emailHref}" class="${link}">${company.email}</a>, Tel. <a href="${company.phoneHref}" class="${link}">${company.phone}</a> (${company.phoneHours}).`,
-    ],
-  },
-];
 ---
 
 <BaseLayout
-  title="AGB & Nutzungsbedingungen | www.verduften.de"
-  description="Allgemeine Geschäfts- und Nutzungsbedingungen des Online-Reiseportals www.verduften.de der ZAQQ GmbH: Leistungsgegenstand, Vertragsschluss mit dem Reiseveranstalter, Preise, Haftung."
+  title="AGB & Nutzungsbedingungen — ZAQQ GmbH | www.verduften.de"
+  description="Allgemeine Nutzungsbedingungen für das Online-Reiseportal www.verduften.de der ZAQQ GmbH."
   noindex={true}
 >
   <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-    <Breadcrumbs items={[{ label: 'Startseite', href: '/' }, { label: 'AGB & Nutzungsbedingungen' }]} />
+    <Breadcrumbs
+      items={[
+        { label: 'Startseite', href: '/' },
+        { label: 'AGB & Nutzungsbedingungen' },
+      ]}
+    />
 
     <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 shadow-sm sm:p-10">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ocean-900/10 pb-6">
         <div>
           <span class="inline-flex items-center rounded-full bg-sand-100 px-3 py-1 text-xs font-extrabold text-ocean-900 uppercase">
-            Allgemeine Geschäfts- &amp; Nutzungsbedingungen
+            Rechtliche Bedingungen
           </span>
-          <h1 class="mt-2 font-display text-3xl font-extrabold text-ocean-900 sm:text-4xl">AGB &amp; Nutzungsbedingungen</h1>
-          <p class="mt-1 text-xs font-medium text-ocean-900/60">Online-Reiseportal {portalDomain} · Stand: {LEGAL_CONFIG.lastUpdated}</p>
+          <h1 class="mt-2 font-display text-3xl font-extrabold text-ocean-900 sm:text-4xl">
+            Allgemeine Nutzungsbedingungen (AGB)
+          </h1>
+          <p class="mt-1 text-xs font-medium text-ocean-900/60">
+            Für das Online-Reiseportal {portalDomain} der {company.name} · Stand: {LEGAL_CONFIG.lastUpdated}
+          </p>
         </div>
 
         <nav class="flex flex-wrap gap-2 text-xs font-bold" aria-label="Rechtliche Seiten">
@@ -99,13 +41,99 @@ const sections: { h: string; p: string[]; box?: boolean }[] = [
         </nav>
       </div>
 
-      <div class="mt-8 space-y-8 text-sm leading-relaxed text-ocean-900/85">
-        {sections.map((s) => (
-          <section class={s.box ? 'rounded-2xl border border-coral-500/25 bg-coral-50/50 p-5' : ''}>
-            <h2 class="font-display text-xl font-extrabold text-ocean-900">{s.h}</h2>
-            {s.p.map((t) => <p class="mt-2" set:html={t} />)}
-          </section>
-        ))}
+      <div class="mt-8 space-y-7 text-sm leading-relaxed text-ocean-900/85">
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">§ 1 Geltungsbereich und Anbieter</h2>
+          <p class="mt-2">
+            (1) Diese Allgemeinen Nutzungsbedingungen regeln die Nutzung des unter <strong>{portalDomain}</strong> bereitgestellten Online-Reiseportals einschließlich aller Unterseiten, redaktionellen Reise- und Ausflugsratgeber, Suchfunktionen sowie angebundenen Buchungsstrecken.
+          </p>
+          <p class="mt-2">
+            (2) Anbieter und Betreiber des Portals ist die <strong>{company.name}</strong>, {company.street}, {company.postalCode} {company.city}, vertreten durch den Geschäftsführer {company.managingDirector}, Handelsregister: {company.registryCourt} {company.registryNumber}, E-Mail:{' '}
+            <a href={company.emailHref} class="font-semibold text-coral-600 hover:underline">{company.email}</a>.
+          </p>
+          <p class="mt-2">
+            (3) Mit dem Aufruf und der Nutzung von {portalDomain} erkennen Nutzer diese Nutzungsbedingungen in ihrer jeweils gültigen Fassung an. Abweichende Bedingungen des Nutzers finden keine Anwendung.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            § 2 Leistungsgegenstand &amp; Vertragsschluss bei Reisebuchungen
+          </h2>
+          <p class="mt-2">
+            (1) {portalDomain} ist ein für Nutzer vollständig kostenloses Online-Reiseportal. Die {company.name} stellt Informationen zu Urlaubsländern, Regionen, Urlaubsorten, Hotels, Pauschalreisen, Flügen, Kreuzfahrten, Ferienhäusern, Mietwagen und Ausflügen bereit und bindet hierzu die Buchungsstrecken der <strong>{broker.name}</strong> ({broker.street}, {broker.postalCode} {broker.city}, Agentur-ID {broker.agencyId}) sowie Partnerlinks zu Ausflugsanbietern ein.
+          </p>
+          <p class="mt-2">
+            (2) Die {company.name} ist <strong>kein Reiseveranstalter im Sinne der §§ 651a ff. BGB</strong>. Durch die Nutzung von {portalDomain} kommt zwischen dem Nutzer und der {company.name} kein Pauschalreise-, Beherbergungs-, Beförderungs-, Mietwagen- oder Ausflugsvertrag zustande.
+          </p>
+          <p class="mt-2">
+            (3) Sämtliche Buchungen erfolgen direkt online über die angebundenen Buchungsstrecken zwischen dem Nutzer und dem jeweiligen Reiseveranstalter bzw. Leistungsträger, vermittelt durch die {broker.name} als technischem und vertraglichem Reisevermittler. Für Vertragsschluss, Zahlung, Durchführung, Umbuchung, Stornierung und Gewährleistung gelten ausschließlich die Reise- und Geschäftsbedingungen des jeweiligen Reiseveranstalters sowie die Vermittlungsbedingungen im Reiseshop (<a href={broker.shopTermsUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-coral-600 hover:underline">AGB der Buchungsstrecke</a>).
+          </p>
+          <p class="mt-2">
+            (4) Die Nutzung von {portalDomain} ist für Besucher unentgeltlich. Für erfolgreich vermittelte Buchungen erhält die {company.name} vom Vermittler eine Provision; für Kunden entstehen hierdurch keine Mehrkosten.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            § 3 Freibleibende Preise &amp; Maßgeblichkeit der Verfügbarkeitsprüfung in der Buchungsstrecke
+          </h2>
+          <p class="mt-2">
+            (1) Alle auf {portalDomain} dargestellten „Ab“-Preise, Hotelbeschreibungen, Gästebewertungen, Weiterempfehlungsraten, Transferzeiten, Klimadaten und Reisehinweise dienen der unverbindlichen Vorabinformation und stellen kein verbindliches Vertragsangebot im Rechtssinne dar.
+          </p>
+          <p class="mt-2">
+            (2) Im dynamischen Reisemarkt unterliegen Flugkontingente, Hotelzimmer, Steuern und tagesaktuelle Veranstalterpreise laufenden Schwankungen. Trotz regelmäßiger Aktualisierung können Preise zwischenzeitlich abweichen oder Kontingente vergriffen sein.
+          </p>
+          <p class="mt-2">
+            (3) Verbindlich sind allein die im Rahmen der <strong>Live-Verfügbarkeitsprüfung</strong> unmittelbar vor Abschluss der Buchung in der Buchungsstrecke bzw. beim jeweiligen Reiseanbieter angezeigten Endpreise, Leistungsbeschreibungen und Reisebedingungen.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            § 4 Schutz der Inhalte, Urheberrecht &amp; Verbot von Scraping
+          </h2>
+          <p class="mt-2">
+            (1) Sämtliche auf {portalDomain} veröffentlichten Inhalte, insbesondere Texte, Ratgeber, Orts-Steckbriefe, Grafiken, Logos, das Webdesign, der Quellcode sowie die Datenbankstrukturen sind nach dem Urheberrechtsgesetz (UrhG), dem Markengesetz und dem UWG zugunsten der {company.name} oder ihrer Lizenzgeber geschützt.
+          </p>
+          <p class="mt-2">
+            (2) Die Nutzung ist ausschließlich zu privaten, nicht-kommerziellen Informations- und Buchungszwecken gestattet. Ausdrücklich untersagt sind ohne vorherige schriftliche Einwilligung der {company.name}:
+          </p>
+          <ul class="mt-2 list-disc space-y-1 pl-5">
+            <li>das automatisierte Auslesen, Kopieren, Indexieren oder Extrahieren von Inhalten, Preisen oder Datenbankbeständen mittels Bots, Crawlern oder Skripten (<strong>Scraping / Data Mining</strong>) zu gewerblichen Zwecken oder zum Training von KI-Modellen (§ 44b Abs. 3 UrhG),</li>
+            <li>die systematische Übernahme oder Einbettung von Inhalten auf fremden Websites (Framing/Hotlinking),</li>
+            <li>Maßnahmen, die die technische Infrastruktur oder Verfügbarkeit von {portalDomain} übermäßig belasten oder beeinträchtigen.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">§ 5 Haftungsregelung</h2>
+          <p class="mt-2">
+            (1) Die {company.name} haftet unbeschränkt für Schäden aus der Verletzung des Lebens, des Körpers oder der Gesundheit, bei Vorsatz oder grober Fahrlässigkeit sowie nach dem Produkthaftungsgesetz oder bei Übernahme einer ausdrücklichen Garantie.
+          </p>
+          <p class="mt-2">
+            (2) Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten ist die Haftung der {company.name} auf den typischerweise vorhersehbaren Schaden begrenzt. Im Übrigen ist eine Haftung für leichte Fahrlässigkeit ausgeschlossen.
+          </p>
+          <p class="mt-2">
+            (3) Die {company.name} übernimmt keine Gewähr für die ununterbrochene Erreichbarkeit der angebundenen Buchungsstrecken Dritter sowie keine Haftung für die ordnungsgemäße Durchführung, Qualität, Stornierung oder Umbuchung der über externe Reiseveranstalter gebuchten Leistungen.
+          </p>
+          <p class="mt-2">
+            (4) Redaktionelle Einreise-, Gesundheits-, Klima- und Visahinweise ersetzen keine verbindliche Auskunft der zuständigen Behörden (z. B. Auswärtiges Amt) oder des jeweiligen Reiseveranstalters; Reisende sind für die Einhaltung von Pass-, Visa-, Zoll- und Gesundheitsvorschriften selbst verantwortlich.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">§ 6 Schlussbestimmungen</h2>
+          <p class="mt-2">
+            (1) Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts (CISG). Bei Verbrauchern mit gewöhnlichem Aufenthalt in einem anderen EU-Mitgliedstaat bleiben zwingende Verbraucherschutzvorschriften dieses Staates unberührt.
+          </p>
+          <p class="mt-2">
+            (2) Ist der Nutzer Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist ausschließlicher Gerichtsstand für alle Streitigkeiten im Zusammenhang mit der Nutzung von {portalDomain} der Sitz der {company.name}.
+          </p>
+          <p class="mt-2">
+            (3) Sollten einzelne Bestimmungen dieser Nutzungsbedingungen unwirksam sein oder werden, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.
+          </p>
+        </section>
       </div>
     </div>
   </article>

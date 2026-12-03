@@ -3,14 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SearchMask from '../components/SearchMask.astro';
 import DealCard from '../components/DealCard.astro';
 import HotelCard from '../components/HotelCard.astro';
-import TravianetIbe from '../components/TravianetIbe.astro';
-import LiveHotelCard from '../components/LiveHotelCard.astro';
-import { travianetSiteUrl } from '../utils/travianet';
-import {
-  getFeaturedLiveHotels,
-  specialsStats,
-  specialsSyncedAt,
-} from '../lib/specials';
+import { SPARTEN } from '../utils/travianet';
 import {
   GERMAN_AIRPORTS,
   SEO_THEMES,
@@ -37,12 +30,6 @@ const sortedDeals = [...deals].sort((a, b) => b.hotScore - a.hotScore);
 const featuredHotels = [...hotels]
   .sort((a, b) => b.rating - a.rating || b.recommendationRate - a.recommendationRate)
   .slice(0, 6);
-const featuredLiveHotels = getFeaturedLiveHotels(9);
-const syncedDateLabel = new Date(specialsSyncedAt).toLocaleDateString('de-DE', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-});
 
 const themeCards = [
   {
@@ -323,7 +310,7 @@ const popularExcursionGuides = [
                   ab {formatPrice(topDeal.price)}
                 </div>
                 <span class="block text-[11px] font-medium text-white/75">
-                  p. P. inkl. Flug · Weiterleitung zum Veranstalter
+                  p. P. inkl. Flug · Direkt online buchen
                 </span>
               </div>
               <span class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-coral-500 px-4 py-2.5 font-display text-sm font-extrabold text-white shadow-md transition group-hover:bg-coral-400">
@@ -341,36 +328,49 @@ const popularExcursionGuides = [
     </div>
   </section>
 
-  <!-- EINGEBETTETE DIREKTBUCHUNGSMASCHINE (travianet A-30562-0) -->
-  <TravianetIbe
-    src={travianetSiteUrl('pauschal')}
-    title="Direkt online buchen: Echte Tagespreise aller Veranstalter"
-    subtitle="Filtere oben in der Suchmaske oder wähle direkt hier Termine, Zimmer und Verpflegung für deine Reise."
-    badge="🛎️ Direkt online buchen · travianet A-30562-0"
-  />
-
-  <!-- ECHTE LIVE-HOTELS AUS SPECIALS.DE (354 synchronisierte Hotels, 600px Bilder, HolidayCheck-%) -->
-  <section id="live-hotels" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+  <!-- REISESPARTEN ÜBERSICHT (Alle 8 Sparten nativ im verduften.de-Design) -->
+  <section id="sparten" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
         <span class="inline-flex items-center gap-1.5 rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold tracking-wide text-mint-700 uppercase">
-          ⚡ {specialsStats.liveHotelsCount} echte Live-Hotels · Stand {syncedDateLabel}
+          🌍 Alle Reisesparten direkt online buchen
         </span>
         <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
-          Aktuelle Live-Hotels zum Bestpreis
+          Wähle deine Reiseart
         </h2>
         <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
-          Echte Veranstalter-Angebote mit Original-Hotelbildern, HolidayCheck-Weiterempfehlung und direkter Hotel-IBE-Anbindung.
+          Von der klassischen Pauschalreise bis zu Kreuzfahrten, Ferienhäusern, Flügen &amp; Mietwagen.
         </p>
       </div>
-      <a href="#buchung" class="text-sm font-bold text-coral-600 hover:underline">
-        Alle {specialsStats.totalApiRegions} Regionen in der Buchungsmaske prüfen ↑
+      <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
+        Alle {hotels.length} Hotels durchsuchen →
       </a>
     </div>
 
-    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {featuredLiveHotels.map((lh, idx) => (
-        <LiveHotelCard hotel={lh} priority={idx < 3} />
+    <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-4">
+      {SPARTEN.map((sp) => (
+        <a
+          href={sp.path}
+          class="group relative flex flex-col overflow-hidden rounded-2xl border border-ocean-900/10 bg-white transition hover:-translate-y-1 deal-card-shadow"
+        >
+          <div class="relative aspect-[16/9] overflow-hidden bg-ocean-900">
+            <img
+              src={sp.image}
+              alt={sp.label}
+              loading="lazy"
+              onerror="this.onerror=null;this.src='/images/sparten/pauschalreisen.jpg';"
+              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950/85 via-ocean-950/20 to-transparent" />
+            <span class="absolute bottom-2.5 left-3 font-display text-base font-extrabold text-white drop-shadow">
+              {sp.icon} {sp.label}
+            </span>
+          </div>
+          <div class="flex flex-1 items-center justify-between gap-2 p-3.5 text-xs">
+            <span class="line-clamp-1 font-medium text-ocean-900/75">{sp.short}</span>
+            <span class="shrink-0 font-extrabold text-coral-600">→</span>
+          </div>
+        </a>
       ))}
     </div>
   </section>

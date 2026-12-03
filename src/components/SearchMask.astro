@@ -1,5 +1,5 @@
 ---
-import { AIRPORTS, BOARD_OPTIONS, DURATIONS, TRAVELER_OPTIONS, deals } from '../lib/travel';
+import { AIRPORTS, BOARD_OPTIONS, DURATIONS } from '../lib/travel';
 import { SPARTEN, TRAVIANET_CLIENT_CONFIG } from '../utils/travianet';
 
 interface Props {
@@ -23,7 +23,10 @@ const {
 } = Astro.props;
 
 const isHero = variant === 'hero';
-const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${d.slug}/`);
+const heroSparten = SPARTEN.filter((s) =>
+  ['pauschalreisen', 'hotels', 'fluege', 'kreuzfahrten', 'ferienhaeuser', 'mietwagen', 'parken-am-flughafen'].includes(s.slug)
+);
+const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
 ---
 
 <div
@@ -35,40 +38,48 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
   ]}
 >
   {isHero && (
-    <div class="mb-4 flex flex-wrap items-center gap-1.5 border-b border-ocean-900/10 pb-3" role="navigation" aria-label="Reise-Sparten">
-      {SPARTEN.map((s, idx) => (
-        <a
-          href={s.path}
+    <div class="no-scrollbar mb-4 flex items-center gap-1.5 overflow-x-auto border-b border-ocean-900/10 pb-3" role="tablist" aria-label="Reisesparte wählen">
+      {heroSparten.map((sp, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-sparte-tab={sp.slug}
+          data-sparte-site={sp.site}
+          data-sparte-path={sp.path}
           class:list={[
-            'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition',
+            'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition',
             idx === 0
-              ? 'bg-coral-500 text-white shadow-sm'
-              : 'bg-sand-100 text-ocean-900 hover:bg-ocean-900 hover:text-white',
+              ? 'bg-ocean-900 text-white shadow-sm'
+              : 'bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600',
           ]}
         >
-          <span aria-hidden="true">{s.icon}</span>
-          <span>{s.label}</span>
-        </a>
+          {sp.icon} {sp.label}
+        </button>
       ))}
     </div>
   )}
+
   <form
     action="/suche/"
     method="get"
     data-search-form
-    data-hero-ibe={isHero ? '1' : '0'}
-    data-travianet-cfg={isHero ? JSON.stringify(TRAVIANET_CLIENT_CONFIG) : undefined}
+    data-hero-booking={isHero ? '1' : '0'}
+    data-base-url={TRAVIANET_CLIENT_CONFIG.baseUrl}
+    data-affiliate-id={TRAVIANET_CLIENT_CONFIG.id}
     class:list={[
       isHero
         ? 'grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end'
         : 'mx-auto grid max-w-7xl grid-cols-1 gap-2 px-4 py-3 sm:px-6 md:grid-cols-12 md:items-center lg:px-8',
     ]}
     role="search"
-    aria-label="Reise- und Angebots-Suchmaske"
+    aria-label="Reise- und Buchungssuchmaske"
   >
-    {isHero && <input type="hidden" name="maxPrice" value="" data-hero-max-price />}
-    <!-- 1. Reiseziel (Land, Region, Hotel oder Alle Ziele) -->
-    <div class:list={['relative', isHero ? 'md:col-span-4' : 'md:col-span-3']}>
+    <input type="hidden" name="sparte" value="pauschalreisen" data-selected-sparte />
+    <input type="hidden" name="site" value="pauschal" data-selected-site />
+
+    <!-- 1. Reiseziel -->
+    <div class:list={['relative', isHero ? 'md:col-span-3' : 'md:col-span-3']}>
       {isHero && (
         <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
           Reiseziel (Land, Region, Hotel)
@@ -102,7 +113,6 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
         />
       </div>
 
-      <!-- Live Autocomplete Dropdown -->
       <div
         data-search-dropdown
         class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-96 min-w-[290px] overflow-y-auto rounded-2xl border border-ocean-900/10 bg-white p-2 shadow-2xl shadow-ocean-950/20"
@@ -136,8 +146,24 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
       </select>
     </div>
 
-    <!-- 3. Reisedauer -->
-    <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-2']}>
+    <!-- 3. Reisezeitraum (nur Hero) -->
+    {isHero && (
+      <div class="md:col-span-2">
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Früheste Anreise
+        </label>
+        <input
+          type="date"
+          name="fromDate"
+          value={todayPlus14}
+          aria-label="Früheste Anreise"
+          class="h-12 w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
+        />
+      </div>
+    )}
+
+    <!-- 4. Reisedauer -->
+    <div class:list={[isHero ? 'md:col-span-1 lg:col-span-2' : 'md:col-span-2']}>
       {isHero && (
         <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
           Reisedauer
@@ -162,8 +188,8 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
       </select>
     </div>
 
-    <!-- 4. Verpflegung -->
-    <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-2']}>
+    <!-- 5. Verpflegung -->
+    <div class:list={[isHero ? 'md:col-span-2 lg:col-span-1' : 'md:col-span-2']}>
       {isHero && (
         <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
           Verpflegung
@@ -186,7 +212,7 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
       </select>
     </div>
 
-    <!-- 5. Reisende -->
+    <!-- 6. Erwachsene / Kinder -->
     <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-1']}>
       {isHero && (
         <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
@@ -198,70 +224,36 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
         aria-label="Reisende"
         class:list={[
           'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
-          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
+          isHero ? 'h-12 px-2' : 'h-10 px-1.5 text-xs',
         ]}
       >
-        {TRAVELER_OPTIONS.map((tr) => (
-          <option value={tr.value} selected={initialTravelers === tr.value}>
-            {isHero ? tr.label : `${tr.value} Pers.`}
-          </option>
-        ))}
+        <option value="1" selected={initialTravelers === '1'}>1 Erw.</option>
+        <option value="2" selected={initialTravelers === '2'}>2 Erw.</option>
+        <option value="2,6" selected={initialTravelers === '3'}>2 Erw. + 1 Kind</option>
+        <option value="2,6,9" selected={initialTravelers === '4'}>2 Erw. + 2 Kinder</option>
       </select>
     </div>
 
-    <!-- Submit CTA & Live Budget Quick-Chips -->
+    <!-- Submit CTA & Quick Links -->
     <div class:list={[isHero ? 'md:col-span-12 flex flex-col justify-between gap-3 pt-1 lg:flex-row lg:items-center' : 'md:col-span-2']}>
       {isHero && (
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="font-extrabold tracking-wide text-ocean-900/70 uppercase">Budget-Filter:</span>
-          <button
-            type="button"
-            data-budget-chip
-            data-budget-min="0"
-            data-budget-max="399"
-            data-budget-label="Bis 399 €"
-            class="budget-chip cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600"
-          >
-            Bis 399 €
-          </button>
-          <button
-            type="button"
-            data-budget-chip
-            data-budget-min="0"
-            data-budget-max="599"
-            data-budget-label="Bis 599 €"
-            class="budget-chip cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600"
-          >
-            Bis 599 €
-          </button>
-          <button
-            type="button"
-            data-budget-chip
-            data-budget-min="0"
-            data-budget-max="899"
-            data-budget-label="Bis 899 €"
-            class="budget-chip cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600"
-          >
-            Bis 899 €
-          </button>
-          <button
-            type="button"
-            data-budget-chip
-            data-budget-min="900"
-            data-budget-max="99999"
-            data-budget-label="Luxus ab 900 €"
-            class="budget-chip cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600"
-          >
-            Luxus ab 900 €
-          </button>
-          <button
-            type="button"
-            id="surprise-deal-btn"
-            data-surprise-urls={JSON.stringify(surpriseDealUrls)}
-            class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-coral-500/35 bg-coral-50 px-3 py-1.5 font-extrabold text-coral-600 transition hover:bg-coral-500 hover:text-white active:scale-[0.98]"
-          >
-            🎲 Überrasch mich (unter 450 €)
-          </button>
+          <span class="font-extrabold tracking-wide text-ocean-900/70 uppercase">Schnellwahl:</span>
+          <a href="/last-minute/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+            🔥 Last Minute
+          </a>
+          <a href="/all-inclusive/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+            🍹 All Inclusive
+          </a>
+          <a href="/familienurlaub/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+            👨‍👩‍👧‍👦 Familienurlaub
+          </a>
+          <a href="/kreuzfahrten/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+            🚢 Kreuzfahrten
+          </a>
+          <a href="/suche/" class="rounded-full border border-coral-500/35 bg-coral-50 px-3 py-1.5 font-extrabold text-coral-600 transition hover:bg-coral-500 hover:text-white">
+            🔍 Alle Hotels filtern
+          </a>
         </div>
       )}
 
@@ -284,165 +276,123 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
   {isHero && (
     <script is:inline>
       (function () {
-        const btn = document.getElementById('surprise-deal-btn');
-        if (btn) {
-          btn.addEventListener('click', () => {
-            try {
-              const urls = JSON.parse(btn.getAttribute('data-surprise-urls') || '[]');
-              if (urls.length > 0) {
-                const pick = urls[Math.floor(Math.random() * urls.length)];
-                window.location.href = pick;
-              }
-            } catch {
-              window.location.href = '/last-minute/';
-            }
-          });
-        }
-
-        const heroForm = document.querySelector('form[data-hero-ibe="1"]');
+        const heroForm = document.querySelector('form[data-hero-booking="1"]');
         if (!heroForm) return;
 
-        const maxPriceInput = heroForm.querySelector('[data-hero-max-price]');
-        const budgetChips = heroForm.querySelectorAll('[data-budget-chip]');
-        budgetChips.forEach((chip) => {
-          chip.addEventListener('click', () => {
-            if (!maxPriceInput) return;
-            const maxVal = Number(chip.getAttribute('data-budget-max') || 0);
-            const currentVal = Number(maxPriceInput.value || 0);
-            if (maxVal > 0 && maxVal < 9000) {
-              maxPriceInput.value = currentVal === maxVal ? '' : String(maxVal);
-            } else {
-              maxPriceInput.value = '';
-            }
+        const sparteInput = heroForm.querySelector('[data-selected-sparte]');
+        const siteInput = heroForm.querySelector('[data-selected-site]');
+        const sparteTabs = document.querySelectorAll('[data-sparte-tab]');
+        const AIRPORT_IATA = {
+          frankfurt: 'FRA', münchen: 'MUC', muenchen: 'MUC', düsseldorf: 'DUS', duesseldorf: 'DUS',
+          berlin: 'BER', hamburg: 'HAM', leipzig: 'LEJ', köln: 'CGN', koeln: 'CGN',
+          'köln/bonn': 'CGN', stuttgart: 'STR', hannover: 'HAJ', nürnberg: 'NUE', nuernberg: 'NUE',
+        };
+        const BOARD_MAP = {
+          'all inclusive': 'AI', vollpension: 'FB', halbpension: 'HB', frühstück: 'BF', fruehstueck: 'BF', ohne: 'OS',
+        };
+        const normKey = (s) =>
+          String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+        sparteTabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const slug = tab.getAttribute('data-sparte-tab') || 'pauschalreisen';
+            const site = tab.getAttribute('data-sparte-site') || 'pauschal';
+            if (sparteInput) sparteInput.value = slug;
+            if (siteInput) siteInput.value = site;
+            sparteTabs.forEach((t) => {
+              const active = t === tab;
+              t.setAttribute('aria-selected', String(active));
+              t.className = active
+                ? 'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-ocean-900 text-white shadow-sm'
+                : 'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600';
+            });
           });
         });
 
-        const AIRPORT_IATA = {
-          frankfurt: 'FRA',
-          münchen: 'MUC',
-          muenchen: 'MUC',
-          düsseldorf: 'DUS',
-          duesseldorf: 'DUS',
-          berlin: 'BER',
-          hamburg: 'HAM',
-          leipzig: 'LEJ',
-          köln: 'CGN',
-          koeln: 'CGN',
-          'köln/bonn': 'CGN',
-          stuttgart: 'STR',
-          hannover: 'HAJ',
-          nürnberg: 'NUE',
-          nuernberg: 'NUE',
-          bremen: 'BRE',
-          dortmund: 'DTM',
-          dresden: 'DRS',
-          münster: 'FMO',
-          paderborn: 'PAD',
-          wien: 'VIE',
-          zürich: 'ZRH',
-        };
-
-        const BOARD_MAP = {
-          'all inclusive': 'AI',
-          vollpension: 'FB',
-          halbpension: 'HB',
-          frühstück: 'BF',
-          fruehstueck: 'BF',
-          ohne: 'OS',
-        };
-
-        function normKey(s) {
-          return String(s || '')
-            .toLowerCase()
-            .replace(/ä/g, 'ae')
-            .replace(/ö/g, 'oe')
-            .replace(/ü/g, 'ue')
-            .replace(/ß/g, 'ss')
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '');
-        }
-
-        function mapDuration(daysVal) {
-          if (!daysVal) return '7';
-          const n = Number(daysVal);
-          if (n <= 4) return '2,3';
-          if (n === 5) return '4,5';
-          if (n <= 8) return '7';
-          if (n <= 12) return '9,12';
-          return '14';
-        }
-
-        let travianetCfg = { countryMap: {}, regionMap: {} };
-        try {
-          travianetCfg = JSON.parse(heroForm.getAttribute('data-travianet-cfg') || '{}');
-        } catch {}
-
         heroForm.addEventListener('submit', async (e) => {
-          if (typeof window.verduftenUpdateIbe !== 'function') return;
-
           e.preventDefault();
           const fd = new FormData(heroForm);
+          const baseUrl = heroForm.getAttribute('data-base-url') || 'https://www.travelsystem.de/travelshops/8/';
+          const affiliateId = heroForm.getAttribute('data-affiliate-id') || 'A-30562-0';
+          const sparte = String(fd.get('sparte') || 'pauschalreisen');
+          const site = String(fd.get('site') || 'pauschal');
           const qRaw = String(fd.get('q') || '').trim();
           const airportRaw = String(fd.get('airport') || '').trim();
+          const fromDate = String(fd.get('fromDate') || '').trim();
           const daysRaw = String(fd.get('days') || '').trim();
           const boardRaw = String(fd.get('board') || '').trim();
           const travelersRaw = String(fd.get('travelers') || '2').trim();
-          const maxPriceRaw = String(fd.get('maxPrice') || '').trim();
 
-          const params = {
-            ngn: 'package',
-            dur: mapDuration(daysRaw),
-            adults: Math.max(1, Number(travelersRaw) || 2),
-          };
-          const badges = [];
+          if (sparte === 'parken-am-flughafen') {
+            window.location.href = '/parken-am-flughafen/';
+            return;
+          }
+          if (sparte === 'kreuzfahrten' || sparte === 'ferienhaeuser' || sparte === 'mietwagen') {
+            window.open(`${baseUrl}index.php?id=${affiliateId}&ibe=tbe&cur=&site=${site}`, '_blank', 'noopener,noreferrer');
+            return;
+          }
+
+          const ngn = sparte === 'hotels' ? 'hotel' : sparte === 'fluege' ? 'flight' : 'package';
+          const qParams = [`ngn=${ngn}`];
+          let view = 'region';
+
+          if (qRaw) {
+            try {
+              const idx = typeof window.getVerduftenSearchIndex === 'function' ? await window.getVerduftenSearchIndex() : {};
+              const tCfg = idx.travianetLookup || {};
+              const k = normKey(qRaw);
+              const regRef = (tCfg.regionMap && tCfg.regionMap[k]) || null;
+              const cntryRef = tCfg.countryMap && tCfg.countryMap[k];
+              if (regRef) {
+                if (regRef.cntry) qParams.push(`cntry=${encodeURIComponent(regRef.cntry)}`);
+                if (regRef.rgn) {
+                  qParams.push(`rgn=${encodeURIComponent(regRef.rgn)}`);
+                  view = ngn === 'flight' ? 'offer' : 'hotel';
+                }
+              } else if (cntryRef) {
+                qParams.push(`cntry=${encodeURIComponent(cntryRef)}`);
+              } else {
+                const hotelMatch = (idx.hotels || []).find((h) => h.name.toLowerCase().includes(qRaw.toLowerCase()));
+                if (hotelMatch) {
+                  const hReg = tCfg.regionMap && tCfg.regionMap[hotelMatch.regionSlug];
+                  if (hReg && hReg.cntry) qParams.push(`cntry=${encodeURIComponent(hReg.cntry)}`);
+                  if (hReg && hReg.rgn) qParams.push(`rgn=${encodeURIComponent(hReg.rgn)}`);
+                  qParams.push(`htln=${encodeURIComponent(hotelMatch.name)}`);
+                  view = 'hotel';
+                } else {
+                  qParams.push(`htln=${encodeURIComponent(qRaw)}`);
+                  view = 'hotel';
+                }
+              }
+            } catch {
+              qParams.push(`htln=${encodeURIComponent(qRaw)}`);
+              view = 'hotel';
+            }
+          }
 
           if (airportRaw) {
-            const iata = AIRPORT_IATA[airportRaw.toLowerCase()] || '';
-            if (iata) {
-              params.dep = iata;
-              badges.push('✈️ Abflug ' + airportRaw + ' (' + iata + ')');
-            }
+            const iata = AIRPORT_IATA[airportRaw.toLowerCase()] || (/^[A-Za-z]{3}$/.test(airportRaw) ? airportRaw.toUpperCase() : '');
+            if (iata) qParams.push(`dep=${encodeURIComponent(iata)}`);
+          }
+          if (fromDate) {
+            const diffDays = Math.max(1, Math.round((new Date(fromDate).getTime() - Date.now()) / 86400000));
+            qParams.push(`ddate=${diffDays}`);
+            qParams.push(`rdate=${diffDays + 28}`);
+          }
+          if (daysRaw) {
+            const n = Number(daysRaw);
+            const dur = n <= 4 ? '2,3' : n === 5 ? '4,5' : n <= 8 ? '7' : n <= 12 ? '9,12' : '14';
+            qParams.push(`dur=${encodeURIComponent(dur)}`);
           }
           if (boardRaw) {
             const bKey = Object.keys(BOARD_MAP).find((k) => boardRaw.toLowerCase().includes(k));
-            if (bKey) {
-              params.meal = BOARD_MAP[bKey];
-              badges.push('🍽️ ' + boardRaw);
-            }
+            if (bKey) qParams.push(`meal=${BOARD_MAP[bKey]}`);
           }
-          if (maxPriceRaw && Number(maxPriceRaw) > 0) {
-            params.price = '0,' + Number(maxPriceRaw);
-            badges.push('💶 bis ' + maxPriceRaw + ' € p. P.');
-          }
-          badges.push('🌙 ' + (daysRaw || '7') + ' Tage · 👥 ' + params.adults + ' Pers.');
+          if (travelersRaw) qParams.push(`trvlr=${encodeURIComponent(travelersRaw)}`);
 
-          if (qRaw) {
-            const k = normKey(qRaw);
-            const rMap = travianetCfg.regionMap || {};
-            const cMap = travianetCfg.countryMap || {};
-            let rKey = rMap[k] ? k : Object.keys(rMap).find((rk) => rk.includes(k) || k.includes(rk));
-            let cKey = cMap[k] ? k : Object.keys(cMap).find((ck) => ck.includes(k) || k.includes(ck));
-            if (rKey && rMap[rKey]) {
-              params.cntry = rMap[rKey].cntry;
-              if (rMap[rKey].rgn) {
-                params.rgn = rMap[rKey].rgn;
-                params.view = 'hotel';
-              }
-              badges.unshift('📍 ' + qRaw);
-            } else if (cKey && cMap[cKey]) {
-              params.cntry = cMap[cKey];
-              params.view = 'region';
-              badges.unshift('📍 ' + qRaw);
-            } else {
-              params.view = 'hotel';
-              params.htln = qRaw;
-              badges.unshift('🏨 ' + qRaw);
-            }
-          }
-
-          window.verduftenUpdateIbe(params, badges, true);
+          const targetUrl = `${baseUrl}booking.php?id=${affiliateId}&ibe=tbe&cur=#/${view}?${qParams.join('&')}`;
+          window.open(targetUrl, '_blank', 'noopener,noreferrer');
         });
       })();
     </script>

@@ -1,0 +1,296 @@
+---
+import {
+  TRAVIANET_AIRPORTS,
+  TRAVIANET_CLIENT_CONFIG,
+  travianetBookingUrl,
+  travianetCountryUrl,
+  travianetRegionUrl,
+  travianetSiteUrl,
+  type TravianetSite,
+} from '../utils/travianet';
+
+interface QuickChip {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  badge?: string;
+  defaultSparte?: TravianetSite;
+  defaultCountrySlug?: string;
+  defaultRegionSlug?: string;
+  defaultAirportCode?: string;
+  defaultMeal?: string;
+  defaultAttr?: string;
+  defaultCat?: number | string;
+  defaultDdate?: number | string;
+  defaultRdate?: number | string;
+  defaultHotelName?: string;
+  ngn?: 'package' | 'flight' | 'hotel';
+  quickChips?: QuickChip[];
+  compact?: boolean;
+}
+
+const {
+  title = 'Reise direkt online buchen',
+  subtitle = 'Wähle Abflughafen, Reisedauer, Verpflegung & Reisende und prüfe sofort die tagesaktuelle Verfügbarkeit.',
+  badge = '🛎️ Direkt online buchen · Ohne Aufpreis',
+  defaultSparte = 'pauschal',
+  defaultCountrySlug = '',
+  defaultRegionSlug = '',
+  defaultAirportCode = '',
+  defaultMeal = '',
+  defaultAttr = '',
+  defaultCat = '',
+  defaultDdate = '',
+  defaultRdate = '',
+  defaultHotelName = '',
+  ngn = 'package',
+  quickChips = [],
+  compact = false,
+} = Astro.props;
+
+const fallbackUrl = defaultHotelName
+  ? travianetBookingUrl({ htln: defaultHotelName, dep: defaultAirportCode || undefined, meal: defaultMeal || undefined, ngn })
+  : defaultRegionSlug
+    ? travianetRegionUrl(defaultRegionSlug, { dep: defaultAirportCode || undefined, meal: defaultMeal || undefined, attr: defaultAttr || undefined, cat: defaultCat || undefined, ddate: defaultDdate || undefined, rdate: defaultRdate || undefined, ngn })
+    : defaultCountrySlug
+      ? travianetCountryUrl(defaultCountrySlug, { dep: defaultAirportCode || undefined, meal: defaultMeal || undefined, attr: defaultAttr || undefined, cat: defaultCat || undefined, ddate: defaultDdate || undefined, rdate: defaultRdate || undefined, ngn })
+      : travianetSiteUrl(defaultSparte);
+
+const topAirports = TRAVIANET_AIRPORTS.slice(0, 22);
+const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+---
+
+<section
+  class:list={[compact ? '' : 'mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8']}
+  data-native-booking-bar
+  data-base-url={TRAVIANET_CLIENT_CONFIG.baseUrl}
+  data-affiliate-id={TRAVIANET_CLIENT_CONFIG.id}
+  data-sparte={defaultSparte}
+  data-ngn={ngn}
+  data-country-slug={defaultCountrySlug}
+  data-region-slug={defaultRegionSlug}
+  data-hotel-name={defaultHotelName}
+  data-attr={defaultAttr}
+  data-cat={String(defaultCat || '')}
+  data-ddate={String(defaultDdate || '')}
+  data-rdate={String(defaultRdate || '')}
+>
+  <div class="overflow-hidden rounded-3xl border border-ocean-900/12 bg-white shadow-xl shadow-ocean-950/8">
+    <div class="border-b border-ocean-900/10 bg-ocean-900 px-5 py-5 text-white sm:px-8">
+      <div class="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3 py-1 text-[11px] font-extrabold tracking-wide text-white uppercase">
+            {badge}
+          </span>
+          <h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{title}</h2>
+          <p class="mt-1 max-w-3xl text-xs leading-relaxed text-white/80 sm:text-sm">{subtitle}</p>
+        </div>
+        <a
+          href={fallbackUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-coral-500"
+        >
+          Alle Termine direkt öffnen ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Native Interactive Booking Controls -->
+    <form class="native-booking-form grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-12 lg:items-end">
+      {ngn !== 'hotel' && defaultSparte !== 'hotels' && defaultSparte !== 'fewo' && (
+        <div class="lg:col-span-3">
+          <label class="mb-1 block text-[11px] font-bold tracking-wide text-ocean-900/70 uppercase">
+            Abflughafen
+          </label>
+          <select
+            name="dep"
+            class="h-11 w-full rounded-xl border border-ocean-900/15 bg-sand-50 px-3 text-sm font-semibold text-ocean-900 focus:border-lagoon-500 focus:bg-white focus:outline-none"
+          >
+            <option value="">Alle Abflughäfen</option>
+            {topAirports.map((ap) => (
+              <option value={ap.code} selected={defaultAirportCode === ap.code}>
+                ✈️ {ap.name} ({ap.code})
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <div class="lg:col-span-2">
+        <label class="mb-1 block text-[11px] font-bold tracking-wide text-ocean-900/70 uppercase">
+          Früheste Anreise
+        </label>
+        <input
+          type="date"
+          name="fromDate"
+          value={todayPlus14}
+          class="h-11 w-full rounded-xl border border-ocean-900/15 bg-sand-50 px-3 text-sm font-semibold text-ocean-900 focus:border-lagoon-500 focus:bg-white focus:outline-none"
+        />
+      </div>
+
+      <div class="lg:col-span-2">
+        <label class="mb-1 block text-[11px] font-bold tracking-wide text-ocean-900/70 uppercase">
+          Reisedauer
+        </label>
+        <select
+          name="dur"
+          class="h-11 w-full rounded-xl border border-ocean-900/15 bg-sand-50 px-3 text-sm font-semibold text-ocean-900 focus:border-lagoon-500 focus:bg-white focus:outline-none"
+        >
+          <option value="7" selected>7 Tage (1 Woche)</option>
+          <option value="4,5">5 Tage (Kurztrip)</option>
+          <option value="9,12">10 Tage</option>
+          <option value="14">14 Tage (2 Wochen)</option>
+          <option value="">Beliebig</option>
+        </select>
+      </div>
+
+      {ngn !== 'flight' && defaultSparte !== 'charter' && defaultSparte !== 'mw' && (
+        <div class="lg:col-span-2">
+          <label class="mb-1 block text-[11px] font-bold tracking-wide text-ocean-900/70 uppercase">
+            Verpflegung
+          </label>
+          <select
+            name="meal"
+            class="h-11 w-full rounded-xl border border-ocean-900/15 bg-sand-50 px-3 text-sm font-semibold text-ocean-900 focus:border-lagoon-500 focus:bg-white focus:outline-none"
+          >
+            <option value="" selected={!defaultMeal}>Verpflegung egal</option>
+            <option value="AI" selected={defaultMeal === 'AI'}>All Inclusive</option>
+            <option value="HB" selected={defaultMeal === 'HB'}>Halbpension</option>
+            <option value="BF" selected={defaultMeal === 'BF'}>Frühstück</option>
+            <option value="FB" selected={defaultMeal === 'FB'}>Vollpension</option>
+            <option value="OS" selected={defaultMeal === 'OS'}>Ohne Verpflegung</option>
+          </select>
+        </div>
+      )}
+
+      <div class="lg:col-span-1">
+        <label class="mb-1 block text-[11px] font-bold tracking-wide text-ocean-900/70 uppercase">
+          Erw.
+        </label>
+        <select
+          name="adults"
+          class="h-11 w-full rounded-xl border border-ocean-900/15 bg-sand-50 px-2.5 text-sm font-semibold text-ocean-900 focus:border-lagoon-500 focus:bg-white focus:outline-none"
+        >
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+
+      <div class="sm:col-span-2 lg:col-span-2">
+        <button
+          type="submit"
+          class="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-coral-500 px-4 font-display text-xs font-extrabold text-white shadow-md shadow-coral-500/25 transition hover:bg-coral-600 sm:text-sm"
+        >
+          <span>Termine &amp; Zimmer wählen →</span>
+        </button>
+      </div>
+    </form>
+
+    {quickChips.length > 0 && (
+      <div class="border-t border-ocean-900/10 bg-sand-50/70 px-5 py-3.5 sm:px-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-extrabold tracking-wide text-ocean-900/60 uppercase">Schnellwahl:</span>
+          {quickChips.map((chip) => (
+            <a
+              href={chip.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-full border border-ocean-900/12 bg-white px-3 py-1 text-xs font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600"
+            >
+              {chip.label} →
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-ocean-900/10 bg-sand-50 px-5 py-2.5 text-[11px] font-medium text-ocean-900/60 sm:px-6">
+      <span>✓ Live-Preise &amp; Verfügbarkeit im travianet-Reiseshop · ✓ Gesetzlicher Reisesicherungsschein inklusive</span>
+      <span>Vermittlung durch travianet GmbH (Agentur-ID {TRAVIANET_CLIENT_CONFIG.id})</span>
+    </div>
+  </div>
+</section>
+
+<script
+  id="travianet-client-map"
+  type="application/json"
+  set:html={JSON.stringify(TRAVIANET_CLIENT_CONFIG)}
+/>
+
+<script is:inline>
+  (function () {
+    if (window.__verduftenNativeBarInit) return;
+    window.__verduftenNativeBarInit = true;
+
+    let cfg = { baseUrl: 'https://www.travelsystem.de/travelshops/8/', id: 'A-30562-0', countryMap: {}, regionMap: {} };
+    try {
+      const cfgEl = document.getElementById('travianet-client-map');
+      if (cfgEl) cfg = JSON.parse(cfgEl.textContent || '{}');
+    } catch {}
+
+    document.querySelectorAll('[data-native-booking-bar]').forEach((bar) => {
+      const form = bar.querySelector('.native-booking-form');
+      if (!form) return;
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const sparte = bar.getAttribute('data-sparte') || 'pauschal';
+        const ngn = bar.getAttribute('data-ngn') || 'package';
+        const countrySlug = bar.getAttribute('data-country-slug') || '';
+        const regionSlug = bar.getAttribute('data-region-slug') || '';
+        const hotelName = bar.getAttribute('data-hotel-name') || '';
+        const attr = bar.getAttribute('data-attr') || '';
+        const cat = bar.getAttribute('data-cat') || '';
+        const ddateAttr = bar.getAttribute('data-ddate') || '';
+        const rdateAttr = bar.getAttribute('data-rdate') || '';
+
+        const dep = String(fd.get('dep') || '').trim();
+        const dur = String(fd.get('dur') || '7').trim();
+        const meal = String(fd.get('meal') || '').trim();
+        const adults = String(fd.get('adults') || '2').trim();
+        const fromDate = String(fd.get('fromDate') || '').trim();
+
+        if (sparte === 'kf' || sparte === 'fewo' || sparte === 'mw' || sparte === 'linienflug') {
+          const siteUrl = `${cfg.baseUrl}index.php?id=${cfg.id}&ibe=tbe&cur=&site=${sparte}`;
+          window.open(siteUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+
+        const regRef = regionSlug && cfg.regionMap ? cfg.regionMap[regionSlug] : null;
+        const cntry = (regRef && regRef.cntry) || (countrySlug && cfg.countryMap ? cfg.countryMap[countrySlug] : '');
+        const rgn = (regRef && regRef.rgn) || '';
+        const view = hotelName || rgn ? 'hotel' : 'region';
+
+        const q = [`ngn=${encodeURIComponent(ngn)}`];
+        if (cntry) q.push(`cntry=${encodeURIComponent(cntry)}`);
+        if (rgn) q.push(`rgn=${encodeURIComponent(rgn)}`);
+        if (dep) q.push(`dep=${encodeURIComponent(dep)}`);
+        if (dur) q.push(`dur=${encodeURIComponent(dur)}`);
+        if (meal) q.push(`meal=${encodeURIComponent(meal)}`);
+        if (hotelName) q.push(`htln=${encodeURIComponent(hotelName)}`);
+        if (attr) q.push(`attr=${encodeURIComponent(attr)}`);
+        if (cat) q.push(`cat=${encodeURIComponent(cat)}`);
+        if (ddateAttr) {
+          q.push(`ddate=${encodeURIComponent(ddateAttr)}`);
+        } else if (fromDate) {
+          const diffDays = Math.max(1, Math.round((new Date(fromDate).getTime() - Date.now()) / 86400000));
+          q.push(`ddate=${diffDays}`);
+          q.push(`rdate=${diffDays + 28}`);
+        }
+        if (rdateAttr && !ddateAttr) q.push(`rdate=${encodeURIComponent(rdateAttr)}`);
+        if (adults) q.push(`trvlr=${encodeURIComponent(adults)}`);
+
+        const url = `${cfg.baseUrl}booking.php?id=${cfg.id}&ibe=tbe&cur=#/${view}?${q.join('&')}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    });
+  })();
+</script>

@@ -1,5 +1,5 @@
 import rawData from '../data/travelData.json';
-import rawAffiliates from '../config/affiliates.json';
+import { travianetHotelUrl } from '../utils/travianet';
 
 export const SITE_URL = 'https://www.verduften.de';
 
@@ -187,20 +187,7 @@ export interface Category {
   icon: string;
 }
 
-export interface AffiliatePartner {
-  id: string;
-  name: string;
-  badge: string;
-  tagline: string;
-  rating: string;
-  priceFactor: number;
-  perks: string[];
-  urlTemplate: string;
-}
-
 export const travelData = rawData;
-export const affiliateConfig = rawAffiliates;
-export const affiliatePartners: AffiliatePartner[] = rawAffiliates.partners;
 
 export const countries: Country[] = rawData.countries;
 export const regions: Region[] = rawData.regions;
@@ -735,14 +722,12 @@ export function getSearchIndexPayload() {
         boardTypes: boards,
         departureAirports: airports,
         priceFrom: h.priceFrom,
-        originalPrice: h.originalPrice ?? Math.round(h.priceFrom * 1.3),
-        discountPercent: h.discountPercent ?? 25,
         activeDealCount: hotelDeals.length,
         bestDealSlug: hotelDeals[0]?.slug ?? '',
         tags: h.tags,
         image: h.image,
         url: `/hotel/${h.slug}/`,
-        offerUrl: `/angebot/${h.slug}/`,
+        offerUrl: travianetHotelUrl({ name: h.name, regionSlug: h.regionSlug, countrySlug: h.countrySlug }),
       };
     }),
     deals: deals.map((d) => {
@@ -768,8 +753,6 @@ export function getSearchIndexPayload() {
         hotelRating: hotel?.rating ?? 9.0,
         recommendationRate: hotel?.recommendationRate ?? 93,
         price: d.price,
-        originalPrice: d.originalPrice,
-        discountPercent: d.discountPercent,
         nights: d.nights,
         board: d.board,
         flightIncluded: d.flightIncluded,
@@ -779,7 +762,7 @@ export function getSearchIndexPayload() {
         publishedAgo: d.publishedAgo,
         image: d.image,
         url: `/deal/${d.slug}/`,
-        offerUrl: `/angebot/${d.slug}/`,
+        offerUrl: travianetHotelUrl({ name: hotel?.name ?? d.shortTitle, regionSlug: d.regionSlug, countrySlug: d.countrySlug }),
       };
     }),
   };

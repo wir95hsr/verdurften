@@ -1,100 +1,187 @@
 ---
 import SparteLanding from '../../components/SparteLanding.astro';
-import { travianetSiteUrl, travianetCruiseUrl, TRAVIANET_CRUISE } from '../../utils/travianet';
+import {
+  TRAVIANET_CRUISE,
+  travianetCruiseUrl,
+  travianetSiteUrl,
+} from '../../utils/travianet';
 
-const hsRegHi = ['10', '12', '8', '13', '14', '7'];
-const flRegHi = ['28', '29', '38', '45', '33', '34'];
-const order = (list: { value: string; label: string }[], hi: string[]) => [
-  ...hi.map((v) => list.find((o) => o.value === v)).filter((o): o is { value: string; label: string } => !!o),
-  ...list.filter((o) => !hi.includes(o.value)),
-];
-
-const reedereien = TRAVIANET_CRUISE.hochsee.reedereien.map((r) => ({
-  label: r.label,
-  url: travianetCruiseUrl({ type: 'K', red: r.value }),
-  badge: `🚢 ${r.label}`,
-}));
-const routen = order(TRAVIANET_CRUISE.hochsee.regionen, hsRegHi).map((r) => ({
-  label: r.label,
-  url: travianetCruiseUrl({ type: 'K', region: r.value }),
-  badge: `🧭 ${r.label}`,
-  highlight: hsRegHi.includes(r.value),
-}));
-const fluesse = order(TRAVIANET_CRUISE.fluss.regionen, flRegHi).map((r) => ({
-  label: r.label,
-  url: travianetCruiseUrl({ type: 'R', region: r.value }),
-  badge: `🛶 ${r.label}`,
-  highlight: flRegHi.includes(r.value),
-}));
-const flussRed = TRAVIANET_CRUISE.fluss.reedereien.map((r) => ({
-  label: r.label,
-  url: travianetCruiseUrl({ type: 'R', red: r.value }),
-  badge: `🛶 ${r.label}`,
-}));
+const highlightOceanRegions = ['10', '12', '8', '13', '14', '7'];
+const highlightRiverRegions = ['28', '29', '38', '45', '33', '34'];
+const oceanHighlights = TRAVIANET_CRUISE.hochsee.regionen.filter((r) => highlightOceanRegions.includes(r.value));
+const riverHighlights = TRAVIANET_CRUISE.fluss.regionen.filter((r) => highlightRiverRegions.includes(r.value));
 ---
 
 <SparteLanding
   slug="kreuzfahrten"
-  breadcrumbLabel="Kreuzfahrten"
-  pageTitle="Kreuzfahrten online buchen: Mittelmeer, Nordland, Karibik & Flusskreuzfahrten | www.verduften.de"
-  seoDescription="Hochsee- und Flusskreuzfahrten direkt online buchen: Mittelmeer, Nordeuropa, Karibik, Orient, Donau, Rhein & mehr. Reederei und Route wählen, Termine prüfen."
+  pageTitle="Kreuzfahrten: Hochsee- & Flusskreuzfahrten direkt online buchen | www.verduften.de"
+  seoDescription="Mittelmeer, Nordland, Karibik, Orient & Flusskreuzfahrten auf Donau, Rhein und Nil mit AIDA, TUI Cruises, MSC, Costa & A-ROSA direkt online buchen."
   badge="🚢 Hochsee- & Flusskreuzfahrten"
-  headline="Kreuzfahrten online buchen"
-  intro="Vom Mittelmeer bis in die Karibik, von der Donau bis zum Nil: Wähle Reederei und Fahrtgebiet, prüfe Termine und sichere dir deine Kreuzfahrt direkt online."
-  ibeSrc={travianetSiteUrl('kf')}
-  ibeTitle="Kreuzfahrt finden & direkt online buchen"
-  ibeSubtitle="Reederei, Route und Termin wählen – die Maske passt sich deiner Schnellwahl an."
-  ibeBadges={['🚢 Kreuzfahrten']}
-  ibeHeight={950}
-  chipGroups={[
-    { title: 'Reedereien', hint: 'Hochseekreuzfahrten nach Reederei.', chips: reedereien },
-    { title: 'Routen & Fahrtgebiete', hint: 'Hervorgehoben: beliebteste Fahrtgebiete ab Deutschland.', chips: routen },
-    { title: 'Flusskreuzfahrten', hint: 'Flüsse und Reedereien für Reisen auf dem Wasser.', chips: fluesse },
-    { title: 'Reedereien für Flusskreuzfahrten', chips: flussRed },
-  ]}
-  guideTitle="Ratgeber: Die richtige Kreuzfahrt finden"
-  guide={[
-    {
-      h: 'Hochsee oder Fluss?',
-      p: [
-        'Hochseekreuzfahrten führen mit großen Schiffen über Meer und Ozeane: Mittelmeer, Ostsee, Nordland mit den Fjorden, Kanaren, Karibik oder Orient. An Bord erwartet dich meist ein breites Angebot an Restaurants, Unterhaltung und Wellness. Flusskreuzfahrten sind ruhiger: Die kleineren Schiffe legen mitten in den Städten an, etwa auf Donau, Rhein, Mosel, Elbe, Douro oder dem Nil, und der Landschaftsgenuss steht im Vordergrund.',
-      ],
-    },
-    {
-      h: 'Fahrtgebiete und beste Reisezeit',
-      p: [
-        'Das Mittelmeer wird von Frühjahr bis Herbst befahren, die Hochsaison liegt im Sommer. Nordland- und Ostseereisen finden überwiegend im Sommerhalbjahr statt. Die Karibik ist besonders im europäischen Winter gefragt. Kanaren und Orient werden häufig in der kühleren Jahreszeit angeboten. Flusskreuzfahrten in Europa laufen meist von Frühjahr bis Herbst, die Nilkreuzfahrt ist ganzjährig beliebt, wobei die Sommerhitze in Oberägypten beachtet werden sollte.',
-      ],
-    },
-    {
-      h: 'Was ist inklusive?',
-      p: [
-        'Standardmäßig enthalten sind meist die Kabine und die Verpflegung an Bord. Getränke, Landausflüge, Trinkgelder oder Spezialitätenrestaurants können je nach Reederei und Tarif extra kosten. Prüfe bei der Buchung die Leistungsbeschreibung. Auch An- und Abreise zum Hafen sind nicht immer enthalten – häufig lassen sich Flüge oder Zugtickets zubuchen. Viele Reisen starten in Häfen wie Hamburg, Kiel, Bremerhaven, Genua, Barcelona, Palma oder Civitavecchia.',
-      ],
-    },
-    {
-      h: 'Kabinenwahl und Einreise',
-      p: [
-        'Innenkabinen sind die günstigste Variante, Außenkabinen bieten Tageslicht, Balkonkabinen zusätzlich private Außenfläche. Auf Fluss- wie Hochseeschiffen lohnt es sich, die Lage auf dem Deck zu bedenken, wenn du empfindlich auf Bewegung oder Lärm bist. Für Reisen außerhalb der EU gelten Einreisebestimmungen; ein gültiger Reisepass oder Personalausweis, bei einigen Zielen zusätzlich ein Visum, kann nötig sein.',
-      ],
-    },
+  headline="Kreuzfahrten direkt online buchen"
+  intro="Leinen los zu den schönsten Häfen der Welt: Entdecke Hochsee- und Flusskreuzfahrten führender Reedereien – inklusive Kabinenwahl, Routenübersicht und direkter Online-Buchung."
+  heroImage="/images/sparten/kreuzfahrten.jpg"
+  ctaLabel="Kreuzfahrten entdecken ↗"
+  ctaHref={travianetSiteUrl('kf')}
+  searchPlaceholder="Reiseziel oder Reederei suchen (z. B. Mittelmeer, AIDA, Donau)…"
+  seoTitle="Hochseekreuzfahrt oder Flusskreuzfahrt – deine Traumroute wartet"
+  seoParagraphs={[
+    'Ob sonnige Mittelmeer-Kreuzfahrt ab Mallorca, spektakuläre Fjorde in Norwegen, Inselhopping in der Karibik oder Winterflucht in den Orient: Mit einer Hochseekreuzfahrt entdeckst du mehrere Reiseziele bequem ohne ständiges Kofferpacken. Zu den beliebtesten Reedereien zählen AIDA Cruises, TUI Cruises (Mein Schiff), MSC Cruises, Costa, Royal Caribbean und Hapag-Lloyd Cruises.',
+    'Flusskreuzfahrten auf Donau, Rhein, Mosel, Elbe, Douro oder Nil entschleunigen den Urlaub und führen dich direkt ins Herz historischer Altstädte und Weinregionen. Reedereien wie A-ROSA, Phoenix, Nicko Cruises und VIVA Cruises bieten komfortable Außen- und Balkonkabinen sowie häufig All-Inclusive-Verpflegung an Bord.',
+    'Wähle unten direkt deine Wunschreederei oder dein bevorzugtes Fahrtgebiet, um sofort alle aktuellen Abfahrten, Kabinenkategorien und Reisepreise in der travianet-Kreuzfahrtstrecke abzurufen.',
   ]}
   faqs={[
-    { q: 'Welche Kreuzfahrt-Fahrtgebiete kann ich buchen?', a: 'Du kannst u. a. Mittelmeer, Nordeuropa, Ostsee, Kanaren, Karibik und Orient wählen, außerdem weitere Gebiete wie Alaska oder Südamerika sowie Flüsse wie Donau, Rhein, Mosel, Elbe, Douro und Nil.' },
-    { q: 'Wie prüfe ich Termine einer Kreuzfahrt?', a: 'Wähle Reederei oder Fahrtgebiet per Schnellwahl und prüfe in der Buchungsmaske die verfügbaren Abfahrtstermine, Kabinen und Routen.' },
-    { q: 'Was kostet Verpflegung und sind Getränke im Preis enthalten?', a: 'Die Verpflegung an Bord ist meist im Reisepreis enthalten, Getränke je nach Reederei und Tarif nicht immer. Details stehen in der Leistungsbeschreibung.' },
-    { q: 'Wie komme ich zum Hafen?', a: 'Je nach Reise ist die Anreise enthalten oder separat buchbar. Prüfe die Leistungen. Viele Reisen starten auch in deutschen Häfen, sodass eine Anreise mit Bahn oder Auto möglich ist.' },
-    { q: 'Was unterscheidet Fluss- von Hochseekreuzfahrten?', a: 'Flussschiffe sind kleiner, fahren durch Landschaften und legen in den Zentren der Städte an. Hochseeschiffe sind größer, bieten mehr Bordangebote und befahren Meere.' },
-    { q: 'Welche Dokumente brauche ich?', a: 'Je nach Route Reisepass oder Personalausweis, teils Visum. Informiere dich vor Buchung über die Einreisebestimmungen deiner Fahrtziele.' },
+    {
+      q: 'Welche Reedereien kann ich über www.verduften.de buchen?',
+      a: 'Über die angeschlossene Kreuzfahrt-Buchungsstrecke stehen über 28 Hochsee- und 10 Fluss-Reedereien bereit – darunter AIDA Cruises, TUI Cruises (Mein Schiff), MSC Cruises, Costa, Norwegian Cruise Line, Royal Caribbean, Hurtigruten und A-ROSA.',
+    },
+    {
+      q: 'Sind Flüge zum Einschiffungshafen zubuchbar?',
+      a: 'Ja, viele Hochsee- und Flusskreuzfahrten lassen sich direkt inklusive An- und Abreisepaket (Flug oder Bahn) buchen.',
+    },
+    {
+      q: 'Wann ist die beste Buchungszeit für Kreuzfahrten?',
+      a: 'Für Balkonkabinen, Familienkabinen und Ferienzeiten lohnt sich eine frühe Buchung. Kurzfristige Restkabinen sind oft wenige Wochen vor Abfahrt stark reduziert verfügbar.',
+    },
+    {
+      q: 'Welche Fahrtgebiete sind für Kreuzfahrt-Einsteiger ideal?',
+      a: 'Das Westliche Mittelmeer, die Kanaren sowie kurze Donau- oder Rhein-Flusskreuzfahrten (4–7 Nächte) eignen sich perfekt für den Einstieg.',
+    },
+    {
+      q: 'Was ist bei Kreuzfahrten meist im Reisepreis enthalten?',
+      a: 'Standardmäßig sind Vollpension an Bord, viele Bordeinrichtungen, Shows und Hafengebühren enthalten; bei manchen Reedereien (z. B. Mein Schiff) auch zahlreiche Markengetränke und Trinkgelder.',
+    },
   ]}
-  related={[
-    { label: 'Pauschalreisen', href: '/pauschalreisen/' },
-    { label: 'Urlaub in Spanien', href: '/urlaub/spanien/' },
-    { label: 'Urlaub in Italien', href: '/urlaub/italien/' },
-    { label: 'Urlaub in Griechenland', href: '/urlaub/griechenland/' },
-    { label: 'Urlaub in Ägypten (Nil)', href: '/urlaub/aegypten/' },
-    { label: 'Urlaub in Portugal (Douro)', href: '/urlaub/portugal/' },
-    { label: 'Urlaub in Dubai & Emirate', href: '/urlaub/vereinigte-arabische-emirate/' },
-    { label: 'Flüge', href: '/fluege/' },
-  ]}
-/>
+>
+  <section id="buchen" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    <!-- Top-Routen Hochsee & Fluss -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8 shadow-sm">
+        <span class="inline-flex items-center rounded-full bg-coral-100 px-3 py-1 text-xs font-extrabold text-coral-600 uppercase">
+          🌊 Hochseekreuzfahrten
+        </span>
+        <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900">Beliebte Fahrtgebiete</h2>
+        <p class="mt-1 text-sm text-ocean-900/65">Klicke auf dein Fahrtgebiet für alle aktuellen Abfahrten und Kabinenpreise:</p>
+
+        <div class="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          {oceanHighlights.map((reg) => (
+            <a
+              href={travianetCruiseUrl({ type: 'K', region: reg.value })}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-2xl border border-ocean-900/10 bg-sand-50 px-3.5 py-3 text-xs font-extrabold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-500 hover:text-white"
+            >
+              🚢 {reg.label} →
+            </a>
+          ))}
+        </div>
+
+        <details class="mt-5">
+          <summary class="cursor-pointer text-xs font-bold text-coral-600 hover:underline">
+            Alle {TRAVIANET_CRUISE.hochsee.regionen.length} Hochsee-Fahrtgebiete anzeigen ↓
+          </summary>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {TRAVIANET_CRUISE.hochsee.regionen.map((reg) => (
+              <a
+                href={travianetCruiseUrl({ type: 'K', region: reg.value })}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-full bg-sand-100 px-3 py-1 text-xs font-semibold text-ocean-900 hover:bg-ocean-900 hover:text-white"
+              >
+                {reg.label}
+              </a>
+            ))}
+          </div>
+        </details>
+      </div>
+
+      <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8 shadow-sm">
+        <span class="inline-flex items-center rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-700 uppercase">
+          🏞️ Flusskreuzfahrten
+        </span>
+        <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900">Beliebte Flüsse</h2>
+        <p class="mt-1 text-sm text-ocean-900/65">Entschleunigt reisen auf den schönsten Wasserstraßen Europas und des Nils:</p>
+
+        <div class="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          {riverHighlights.map((reg) => (
+            <a
+              href={travianetCruiseUrl({ type: 'R', region: reg.value })}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-2xl border border-ocean-900/10 bg-sand-50 px-3.5 py-3 text-xs font-extrabold text-ocean-900 transition hover:border-mint-500 hover:bg-mint-500 hover:text-white"
+            >
+              ⛴️ {reg.label} →
+            </a>
+          ))}
+        </div>
+
+        <details class="mt-5">
+          <summary class="cursor-pointer text-xs font-bold text-mint-700 hover:underline">
+            Alle {TRAVIANET_CRUISE.fluss.regionen.length} Fluss-Routen anzeigen ↓
+          </summary>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {TRAVIANET_CRUISE.fluss.regionen.map((reg) => (
+              <a
+                href={travianetCruiseUrl({ type: 'R', region: reg.value })}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-full bg-sand-100 px-3 py-1 text-xs font-semibold text-ocean-900 hover:bg-ocean-900 hover:text-white"
+              >
+                {reg.label}
+              </a>
+            ))}
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Reedereien Hochsee & Fluss -->
+    <div class="mt-8 rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">
+      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-ocean-900">Alle Reedereien im Überblick</h2>
+          <p class="mt-1 text-sm text-ocean-900/65">Wähle deine Lieblingsreederei direkt für aktuelle Routen und Kabinenpreise:</p>
+        </div>
+        <a
+          href={travianetSiteUrl('kf')}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm font-bold text-coral-600 hover:underline"
+        >
+          Zur gesamten Kreuzfahrt-Suche ↗
+        </a>
+      </div>
+
+      <h3 class="mt-6 font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+        Hochsee-Reedereien ({TRAVIANET_CRUISE.hochsee.reedereien.length})
+      </h3>
+      <div class="mt-2.5 flex flex-wrap gap-2">
+        {TRAVIANET_CRUISE.hochsee.reedereien.map((red) => (
+          <a
+            href={travianetCruiseUrl({ type: 'K', red: red.value })}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-ocean-900/10 bg-sand-50 px-3.5 py-1.5 text-xs font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600"
+          >
+            {red.label}
+          </a>
+        ))}
+      </div>
+
+      <h3 class="mt-6 font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+        Flusskreuzfahrt-Reedereien ({TRAVIANET_CRUISE.fluss.reedereien.length})
+      </h3>
+      <div class="mt-2.5 flex flex-wrap gap-2">
+        {TRAVIANET_CRUISE.fluss.reedereien.map((red) => (
+          <a
+            href={travianetCruiseUrl({ type: 'R', red: red.value })}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-ocean-900/10 bg-sand-50 px-3.5 py-1.5 text-xs font-bold text-ocean-900 transition hover:border-mint-500 hover:bg-mint-50 hover:text-mint-700"
+          >
+            {red.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</SparteLanding>

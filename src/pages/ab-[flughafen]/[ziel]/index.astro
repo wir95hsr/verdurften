@@ -4,14 +4,8 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../components/HotelCard.astro';
 import DealCard from '../../../components/DealCard.astro';
 import FaqAccordion from '../../../components/FaqAccordion.astro';
-import TravianetIbe from '../../../components/TravianetIbe.astro';
-import LiveHotelCard from '../../../components/LiveHotelCard.astro';
+import NativeBookingBar from '../../../components/NativeBookingBar.astro';
 import { travianetCountryUrl, travianetRegionUrl } from '../../../utils/travianet';
-import {
-  getLiveCountryConfig,
-  getLiveHotelsForDestination,
-  getLiveRegionConfig,
-} from '../../../lib/specials';
 import {
   GERMAN_AIRPORTS,
   SEO_THEMES,
@@ -50,10 +44,7 @@ interface Props {
 const { airport, dest } = Astro.props;
 const matchingHotels = getHotelsForAirportAndDestination(airport, dest);
 const matchingDeals = matchingHotels.length > 0 ? getDealsForDestination(dest).slice(0, 6) : [];
-const destLiveRegion = dest.kind === 'region' ? getLiveRegionConfig(dest.slug) : undefined;
-const destLiveCountry = getLiveCountryConfig(dest.countrySlug);
-const liveDestHotels = getLiveHotelsForDestination(dest.slug, dest.kind);
-const isNoindex = matchingHotels.length === 0 && liveDestHotels.length === 0;
+const isNoindex = matchingHotels.length === 0;
 
 const adjustedPrices = matchingHotels.map((h) => h.priceFrom + airport.surcharge);
 const minPrice = adjustedPrices.length > 0 ? Math.min(...adjustedPrices) : 0;
@@ -183,40 +174,26 @@ const destSchema = {
     </div>
   </section>
 
-  <!-- Direktbuchungsmaschine vorkonfiguriert für Abflughafen × Ziel (travianet A-30562-0) -->
-  <TravianetIbe
-    src={dest.type === 'country'
-      ? travianetCountryUrl(dest.slug, { dep: airport.code })
-      : travianetRegionUrl(dest.slug, { dep: airport.code })}
-    title={`Live-Flugpauschalreisen ab ${airport.name} (${airport.code}) nach ${dest.name}`}
-    subtitle={`Alle Direkt- & Umsteigeverbindungen ab ${airport.name} (${airport.code}) nach ${dest.name} mit tagesaktuellen Preisen direkt online buchen.`}
+  <!-- Native Buchungsmaske vorkonfiguriert für Abflughafen × Ziel -->
+  <NativeBookingBar
+    defaultSparte="pauschal"
+    defaultCountrySlug={dest.countrySlug}
+    defaultRegionSlug={dest.kind === 'region' ? dest.slug : ''}
+    defaultAirportCode={airport.code}
+    title={`Flugpauschalreisen ab ${airport.name} (${airport.code}) nach ${dest.name}`}
+    subtitle={`Alle Direkt- & Umsteigeverbindungen ab ${airport.name} (${airport.code}) nach ${dest.name} direkt online prüfen und buchen.`}
     badge={`🛎️ Direkt online buchen · ✈️ Abflug ${airport.code} → ${dest.name}`}
-    badges={[`✈️ Abflug ${airport.code}`, dest.name]}
+    quickChips={[
+      {
+        label: `Ab ${airport.name} → ${dest.name}`,
+        href: dest.kind === 'country' ? travianetCountryUrl(dest.slug, { dep: airport.code }) : travianetRegionUrl(dest.slug, { dep: airport.code }),
+      },
+      {
+        label: `All Inclusive ab ${airport.code}`,
+        href: dest.kind === 'country' ? travianetCountryUrl(dest.slug, { dep: airport.code, meal: 'AI' }) : travianetRegionUrl(dest.slug, { dep: airport.code, meal: 'AI' }),
+      },
+    ]}
   />
-
-  <!-- Echte Live-Hotels ab diesem Flughafen -->
-  {liveDestHotels.length > 0 && (
-    <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
-      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-        <div>
-          <span class="inline-flex items-center gap-1 rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-700 uppercase">
-            ⚡ Echte Live-Hotels · Abflug {airport.code}
-          </span>
-          <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
-            Live-Hotels in {dest.name} ab {airport.name} ({liveDestHotels.length})
-          </h2>
-        </div>
-        <a href="#live-buchungsmaschine" class="text-sm font-bold text-coral-600 hover:underline">
-          Alle Flüge ab {airport.code} live prüfen ↑
-        </a>
-      </div>
-      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {liveDestHotels.slice(0, 6).map((lh) => (
-          <LiveHotelCard hotel={lh} departures={airport.code} />
-        ))}
-      </div>
-    </section>
-  )}
 
   <!-- Main Content -->
   <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">

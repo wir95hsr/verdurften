@@ -5,10 +5,8 @@ import DealCard from '../../../../components/DealCard.astro';
 import HotelCard from '../../../../components/HotelCard.astro';
 import FaqAccordion from '../../../../components/FaqAccordion.astro';
 import DestinationInfoTabs from '../../../../components/DestinationInfoTabs.astro';
-import TravianetIbe from '../../../../components/TravianetIbe.astro';
-import LiveHotelCard from '../../../../components/LiveHotelCard.astro';
+import NativeBookingBar from '../../../../components/NativeBookingBar.astro';
 import { travianetRegionUrl } from '../../../../utils/travianet';
-import { getLiveHotelsByRegion, getLiveRegionConfig } from '../../../../lib/specials';
 import {
   formatPrice,
   getCitiesByRegion,
@@ -43,17 +41,14 @@ const regionCities = getCitiesByRegion(region.slug);
 const regionExcursions = getExcursionsByRegion(region.slug);
 const regionDeals = getDealsByRegion(region.slug).sort((a, b) => b.hotScore - a.hotScore);
 const regionHotels = getHotelsByRegion(region.slug).sort((a, b) => b.rating - a.rating);
-const regionLiveConfig = getLiveRegionConfig(region.slug);
-const regionLiveHotels = getLiveHotelsByRegion(region.slug);
 const siblingRegions = getRegionsByCountry(country.slug).filter((r) => r.slug !== region.slug);
 const moreCountryDeals = getDealsByCountry(country.slug).filter((d) => d.regionSlug !== region.slug);
 
-const lowestPrice =
-  regionLiveConfig?.minPriceAdult && regionLiveConfig.minPriceAdult > 0
-    ? regionLiveConfig.minPriceAdult
-    : regionDeals.length > 0
-      ? Math.min(...regionDeals.map((d) => d.price))
-      : country.startingPrice;
+const lowestPrice = regionHotels.length > 0
+  ? Math.min(...regionHotels.map((h) => h.priceFrom))
+  : regionDeals.length > 0
+    ? Math.min(...regionDeals.map((d) => d.price))
+    : country.startingPrice;
 
 const regionSchema = {
   '@context': 'https://schema.org',
@@ -131,42 +126,20 @@ const regionSchema = {
     </div>
   </section>
 
-  <!-- Direktbuchungsmaschine vorkonfiguriert für diese Region (travianet A-30562-0) -->
-  <TravianetIbe
-    src={travianetRegionUrl(region.slug)}
-    title={`Live-Preise & Verfügbarkeit für ${region.name}`}
-    subtitle={`Alle aktuellen Pauschalreisen und Hotels in ${region.name} (${country.name}) live prüfen und direkt online buchen.`}
+  <!-- Native Buchungsmaske für diese Region -->
+  <NativeBookingBar
+    defaultSparte="pauschal"
+    defaultCountrySlug={country.slug}
+    defaultRegionSlug={region.slug}
+    title={`${region.name} Urlaub direkt online buchen`}
+    subtitle={`Alle aktuellen Pauschalreisen und Hotels in ${region.name} (${country.name}) ab deinem Wunschflughafen direkt online buchen.`}
     badge={`🛎️ Direkt online buchen · ${region.name}`}
-    badges={[`📍 ${region.name}`, `${country.flag} ${country.name}`]}
+    quickChips={[
+      { label: `Alle ${region.name}-Hotels`, href: travianetRegionUrl(region.slug) },
+      { label: `All Inclusive ${region.name}`, href: travianetRegionUrl(region.slug, { meal: 'AI' }) },
+      { label: `Last Minute ${region.name}`, href: travianetRegionUrl(region.slug, { ddate: 6, rdate: 30 }) },
+    ]}
   />
-
-  <!-- Echte Live-Hotels in dieser Region -->
-  {regionLiveHotels.length > 0 && (
-    <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-        <div>
-          <span class="inline-flex items-center gap-1 rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-700 uppercase">
-            ⚡ Echte Live-Hotels · Specials.de
-          </span>
-          <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
-            Aktuelle Live-Hotels in {region.name} ({regionLiveHotels.length})
-          </h2>
-          <p class="mt-1 text-sm text-ocean-900/65">
-            Direkt synchronisiert mit Original-Hotelbildern, HolidayCheck-Empfehlungen und Tagespreisen inkl. Flug.
-          </p>
-        </div>
-        <a href="#live-buchungsmaschine" class="text-sm font-bold text-coral-600 hover:underline">
-          Alle {region.name}-Hotels live filtern ↑
-        </a>
-      </div>
-
-      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {regionLiveHotels.slice(0, 9).map((lh) => (
-          <LiveHotelCard hotel={lh} />
-        ))}
-      </div>
-    </section>
-  )}
 
   <!-- Active Region Deals -->
   <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">

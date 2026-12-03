@@ -3,9 +3,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import DealCard from '../../../components/DealCard.astro';
 import HotelCard from '../../../components/HotelCard.astro';
-import TravianetIbe from '../../../components/TravianetIbe.astro';
+import NativeBookingBar from '../../../components/NativeBookingBar.astro';
 import { travianetHotelUrl } from '../../../utils/travianet';
-import { getLiveHotelsByRegion, getLiveRegionConfig } from '../../../lib/specials';
 import {
   formatPrice,
   getCitiesByRegion,
@@ -37,11 +36,6 @@ const country = getCountryBySlug(hotel.countrySlug)!;
 const region = getRegionOnlyBySlug(hotel.regionSlug)!;
 const regionCities = getCitiesByRegion(hotel.regionSlug);
 const nearbyExcursions = getExcursionsByRegion(hotel.regionSlug).slice(0, 3);
-const regionLiveConfig = getLiveRegionConfig(hotel.regionSlug);
-const regionLiveHotels = getLiveHotelsByRegion(hotel.regionSlug);
-const matchedLiveHotel = regionLiveHotels.find((lh) =>
-  lh.hotel_name.toLowerCase().includes(hotel.name.split(' ')[0].toLowerCase())
-);
 const hotelDeals = getDealsByHotel(hotel.slug).sort((a, b) => a.price - b.price);
 const bestDeal = hotelDeals[0];
 const similarHotels = getHotelsByCountry(hotel.countrySlug)
@@ -57,6 +51,7 @@ const calcBootstrap = {
   rooms: hotel.roomTypes,
   boards: boardOptions,
   defaultAirport: departureAirports[0] ?? 'Frankfurt',
+  directUrl: travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug }),
 };
 
 const hotelSchema = {
@@ -229,10 +224,12 @@ const hotelSchema = {
                     Im Rechner wählen
                   </button>
                   <a
-                    href={`/angebot/${hotel.slug}/?room=${encodeURIComponent(room.name)}&days=7&price=${room.priceFrom}&travelers=2`}
+                    href={travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug })}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     class="rounded-xl bg-coral-500 px-3.5 py-2 font-display text-xs font-bold text-white transition hover:bg-coral-600"
                   >
-                    Preise prüfen →
+                    Termine &amp; Zimmer wählen →
                   </a>
                 </div>
               </div>
@@ -443,15 +440,17 @@ const hotelSchema = {
       </aside>
     </div>
 
-    <!-- Direktbuchungsmaschine direkt auf der Hotel-Seite -->
+    <!-- Native Buchungsleiste direkt auf der Hotel-Seite -->
     <div class="mt-14">
-      <TravianetIbe
+      <NativeBookingBar
         compact
-        src={travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug })}
-        title={`Live-Verfügbarkeit & Direktbuchung: ${hotel.name} & ${region.name}`}
-        subtitle={`Prüfe tagesaktuelle Flug- & Hotelkombinationen für ${hotel.name} in ${region.name} und buche direkt online.`}
+        defaultSparte="pauschal"
+        defaultCountrySlug={country.slug}
+        defaultRegionSlug={region.slug}
+        defaultHotelName={hotel.name}
+        title={`Termine & Zimmer direkt buchen: ${hotel.name}`}
+        subtitle={`Wähle Abflughafen, Reisedauer und Verpflegung für das ${hotel.name} in ${region.name} und prüfe sofort die Verfügbarkeit.`}
         badge={`🏨 Direkt online buchen · ${region.name}`}
-        badges={[`🏨 ${hotel.name}`, `📍 ${region.name}`]}
       />
     </div>
 
@@ -623,16 +622,7 @@ const hotelSchema = {
         }
 
         if (ctaEl) {
-          const qp = new URLSearchParams({
-            airport: airportName,
-            days: String(selectedDays),
-            board: boardName,
-            room: roomName,
-            travelers: String(travelers),
-            price: String(perPerson),
-            total: String(total),
-          });
-          ctaEl.setAttribute('href', `/angebot/${cfg.slug}/?${qp.toString()}`);
+          ctaEl.setAttribute('href', cfg.directUrl || '#');
         }
       }
 

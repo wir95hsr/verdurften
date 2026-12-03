@@ -50,6 +50,7 @@ const dealCalcBootstrap = {
   defaultAirport: firstSlot?.airport ?? deal.departureAirports[0] ?? 'Frankfurt',
   defaultDate: firstSlot?.date ?? deal.travelWindow,
   defaultRoom: hotel.roomTypes[0]?.name ?? 'Doppelzimmer',
+  directUrl: travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug }),
 };
 
 const offerSchema = {
@@ -57,7 +58,7 @@ const offerSchema = {
   '@type': 'Product',
   name: deal.title,
   description: deal.subtitle,
-  image: `https://www.verduften.de${deal.image}`,
+  image: deal.image.startsWith('http') ? deal.image : `https://www.verduften.de${deal.image}`,
   offers: {
     '@type': 'Offer',
     priceCurrency: 'EUR',
@@ -328,7 +329,7 @@ const offerSchema = {
                 Gesamtpreis (2 Personen): {formatPrice(deal.price * 2)}
               </div>
               <p class="mt-1.5 text-[11px] font-medium text-ocean-900/60">
-                {deal.flightIncluded ? 'p. P. inkl. Flug · Weiterleitung zum Veranstalter' : 'p. P. · Weiterleitung zum Veranstalter'}
+                {deal.flightIncluded ? 'p. P. inkl. Flug · Direkt online buchen' : 'p. P. · Direkt online buchen'}
               </p>
             </div>
 
@@ -473,17 +474,7 @@ const offerSchema = {
         }
 
         if (ctaEl) {
-          const qp = new URLSearchParams({
-            airport: activeAirport,
-            days: String(days),
-            board: cfg.board || 'Halbpension',
-            room: cfg.defaultRoom || 'Doppelzimmer',
-            travelers: String(travelers),
-            price: String(adjustedPP),
-            total: String(total),
-            date: activeDate,
-          });
-          ctaEl.setAttribute('href', `/angebot/${cfg.slug}/?${qp.toString()}`);
+          ctaEl.setAttribute('href', cfg.directUrl || '#');
         }
       }
 

@@ -1,15 +1,13 @@
 import data from '../data/travianetData.json';
 
 /**
- * Zentraler Link- & Buchungsmasken-Builder für das travianet-Partnerprogramm.
- * Alle URLs und Parameter wurden live aus dem Travelshop
- * https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tt ausgelesen
- * (siehe scripts/syncTravianetData.mjs).
+ * Zentraler Link- & Buchungsstrecken-Builder für verduften.de (Agentur-ID A-30562-0).
+ * Um später auf eine eigene Buchungs-Subdomain (z. B. 'https://buchen.verduften.de/') umzustellen,
+ * genügt die Anpassung der zentralen Konstante TRAVIANET_BASE_URL.
  */
-
+export const TRAVIANET_BASE_URL = 'https://www.travelsystem.de/travelshops/8/';
 export const TRAVIANET_AFFILIATE_ID = 'A-30562-0';
-export const TRAVIANET_SHOP_BASE = 'https://www.travelsystem.de/travelshops/8/';
-export const TRAVIANET_START_URL = `${TRAVIANET_SHOP_BASE}index.php?id=${TRAVIANET_AFFILIATE_ID}&ibe=tt`;
+export const TRAVIANET_START_URL = `${TRAVIANET_BASE_URL}index.php?id=${TRAVIANET_AFFILIATE_ID}&ibe=tt`;
 
 export interface TravianetAirport {
   code: string;
@@ -32,14 +30,14 @@ export type TravianetSite =
   | 'kontakt'
   | 'infos';
 
-/** Einstiegsseite einer Sparte im Travelshop (index.php?...&site=...). */
+/** Einstiegsseite einer Sparte (index.php?id=A-30562-0&ibe=tbe&cur=&site=...). */
 export function travianetSiteUrl(site: TravianetSite | '' = ''): string {
-  return `${TRAVIANET_SHOP_BASE}index.php?id=${TRAVIANET_AFFILIATE_ID}&ibe=tbe&cur=&site=${site}`;
+  return `${TRAVIANET_BASE_URL}index.php?id=${TRAVIANET_AFFILIATE_ID}&ibe=tbe&cur=&site=${site}`;
 }
 
 export interface TravianetBookingParams {
-  /** Ansicht der Buchungsstrecke: Regionsliste, Hotelliste, erweiterte Suche */
-  view?: 'region' | 'hotel' | 'search';
+  /** Ansicht der Buchungsstrecke: Regionsliste, Hotelliste, erweiterte Suche, Flugangebot */
+  view?: 'region' | 'hotel' | 'search' | 'offer';
   /** Buchungs-Engine: package (Pauschal), flight (Flug), hotel */
   ngn?: 'package' | 'flight' | 'hotel';
   cntry?: string;
@@ -60,25 +58,27 @@ export interface TravianetBookingParams {
   cat?: number | string;
   /** Preisspanne p. P., z. B. 0,299 */
   price?: string;
-  /** Tage bis frühestem Abflug (z. B. 6 = Abreise in 6 Tagen) */
+  /** Tage bis frühestem Abflug (z. B. 6) oder YYYY-MM-DD */
   ddate?: number | string;
-  /** Tage bis spätester Rückreise */
+  /** Tage bis spätester Rückreise oder YYYY-MM-DD */
   rdate?: number | string;
   /** Veranstalter-Code: ALL, DER, ITS, JAHN, VTO, SLR */
   prtr?: string;
-  /** Anzahl Reisende (Erwachsene) */
+  /** Reisende: z. B. 2 oder "2,5,8" (Erwachsene, Kindesalter) */
+  trvlr?: string | number;
   adults?: number;
 }
 
-/** Baut die Deep-Link-URL der Buchungsstrecke (booking.php#/...) für beliebige Ziele/Hotels/Filter. */
+/** Baut die parametrisierte Deep-Link-URL der Buchungsstrecke ohne Iframe. */
 export function travianetBookingUrl(p: TravianetBookingParams = {}): string {
   const view = p.view ?? (p.rgn || p.htln ? 'hotel' : 'region');
   const q: string[] = [];
   const add = (k: string, v: string | number | undefined) => {
-    if (v !== undefined && String(v).trim() !== '') q.push(`${k}=${encodeURIComponent(String(v).trim()).replace(/%2C/g, ',')}`);
+    if (v !== undefined && String(v).trim() !== '') {
+      q.push(`${k}=${encodeURIComponent(String(v).trim()).replace(/%2C/g, ',')}`);
+    }
   };
-  if (view !== 'search') add('ngn', p.ngn ?? 'package');
-  else add('ngn', p.ngn ?? 'package');
+  add('ngn', p.ngn ?? 'package');
   add('cntry', p.cntry);
   add('rgn', p.rgn);
   add('dep', p.dep);
@@ -92,8 +92,9 @@ export function travianetBookingUrl(p: TravianetBookingParams = {}): string {
   add('ddate', p.ddate);
   add('rdate', p.rdate);
   add('prtr', p.prtr);
-  if (p.adults && p.adults > 0) add('trvlr', p.adults);
-  return `${TRAVIANET_SHOP_BASE}booking.php?id=${TRAVIANET_AFFILIATE_ID}&ibe=tbe&cur=#/${view}?${q.join('&')}`;
+  if (p.trvlr) add('trvlr', p.trvlr);
+  else if (p.adults && p.adults > 0) add('trvlr', p.adults);
+  return `${TRAVIANET_BASE_URL}booking.php?id=${TRAVIANET_AFFILIATE_ID}&ibe=tbe&cur=#/${view}?${q.join('&')}`;
 }
 
 export interface TravianetCruiseParams {
@@ -110,7 +111,7 @@ export function travianetCruiseUrl(p: TravianetCruiseParams = {}): string {
   if (p.type) q.push(`type=${p.type}`);
   if (p.red) q.push(`red=${p.red}`);
   if (p.region) q.push(`region=${p.region}`);
-  return `${TRAVIANET_SHOP_BASE}index.php?${q.join('&')}`;
+  return `${TRAVIANET_BASE_URL}index.php?${q.join('&')}`;
 }
 
 export interface TravianetOption {
@@ -130,26 +131,37 @@ const countryMap = data.countryMap as Record<string, string>;
 
 export type TravianetOptions = Omit<TravianetBookingParams, 'cntry' | 'rgn' | 'htln' | 'view'>;
 
-/** Buchungsmaske für ein Land (z. B. spanien) */
+/** Buchungsstrecke für ein Land (z. B. spanien) */
 export function travianetCountryUrl(countrySlug: string, o: TravianetOptions = {}): string {
   return travianetBookingUrl({ view: 'region', cntry: countryMap[countrySlug], ...o });
 }
 
-/** Buchungsmaske für eine Region (z. B. mallorca) */
+/** Buchungsstrecke für eine Region (z. B. mallorca) */
 export function travianetRegionUrl(regionSlug: string, o: TravianetOptions = {}): string {
   const ref = regionMap[regionSlug];
   if (!ref) return travianetBookingUrl({ view: 'region', ...o });
-  return travianetBookingUrl({ view: ref.rgn ? 'hotel' : 'region', cntry: ref.cntry, rgn: ref.rgn || undefined, ...o });
+  return travianetBookingUrl({
+    view: ref.rgn ? 'hotel' : 'region',
+    cntry: ref.cntry,
+    rgn: ref.rgn || undefined,
+    ...o,
+  });
 }
 
-/** Buchungsmaske für ein konkretes Hotel (Region vorbelegt, Hotelname als Suchfilter) */
+/** Buchungsstrecke für ein konkretes Hotel (Region vorbelegt, Hotelname als Filter) */
 export function travianetHotelUrl(
   hotel: { name: string; regionSlug?: string; countrySlug?: string },
   o: TravianetOptions = {},
 ): string {
   const ref = hotel.regionSlug ? regionMap[hotel.regionSlug] : undefined;
   const cntry = ref?.cntry ?? (hotel.countrySlug ? countryMap[hotel.countrySlug] : undefined);
-  return travianetBookingUrl({ view: 'hotel', cntry, rgn: ref?.rgn || undefined, htln: hotel.name, ...o });
+  return travianetBookingUrl({
+    view: 'hotel',
+    cntry,
+    rgn: ref?.rgn || undefined,
+    htln: hotel.name,
+    ...o,
+  });
 }
 
 /** URL passend zu einem Reisethema (Last Minute, All Inclusive, Familie …) */
@@ -161,6 +173,8 @@ export function travianetThemeOptions(themeSlug: string): TravianetOptions {
       return { meal: 'AI' };
     case 'familienurlaub':
       return { attr: 'FAMILYHOLIDAY' };
+    case 'adults-only':
+      return { cat: 4 };
     case 'wellness':
       return { attr: 'WELLNESS' };
     case 'club':
@@ -174,7 +188,6 @@ export function travianetThemeOptions(themeSlug: string): TravianetOptions {
   }
 }
 
-/** Sparten des Online-Reiseportals (mit Landingpage auf verduften.de und Shop-Einstieg) */
 export interface Sparte {
   slug: string;
   label: string;
@@ -182,24 +195,23 @@ export interface Sparte {
   path: string;
   site: TravianetSite;
   short: string;
+  image: string;
 }
 
 export const SPARTEN: Sparte[] = [
-  { slug: 'pauschalreisen', label: 'Pauschalreisen', icon: '✈️', path: '/pauschalreisen/', site: 'pauschal', short: 'Flug, Hotel & Transfer in einem Paket' },
-  { slug: 'last-minute', label: 'Last Minute', icon: '🔥', path: '/last-minute/', site: 'lastminute', short: 'Spontan verreisen – Abreise in wenigen Tagen' },
-  { slug: 'hotels', label: 'Hotels', icon: '🏨', path: '/hotels/', site: 'hotels', short: 'Nur Hotel & Eigenanreise' },
-  { slug: 'fluege', label: 'Flüge', icon: '🛫', path: '/fluege/', site: 'charter', short: 'Charter- & Linienflüge weltweit' },
-  { slug: 'kreuzfahrten', label: 'Kreuzfahrten', icon: '🚢', path: '/kreuzfahrten/', site: 'kf', short: 'Hochsee- & Flusskreuzfahrten' },
-  { slug: 'ferienhaeuser', label: 'Ferienhäuser', icon: '🏡', path: '/ferienhaeuser/', site: 'fewo', short: 'Ferienhäuser & Ferienwohnungen' },
-  { slug: 'mietwagen', label: 'Mietwagen', icon: '🚗', path: '/mietwagen/', site: 'mw', short: 'Mietwagen weltweit' },
-  { slug: 'parken-am-flughafen', label: 'Parken am Flughafen', icon: '🅿️', path: '/parken-am-flughafen/', site: 'mw', short: 'Anreise & Parken zum Abflughafen' },
+  { slug: 'pauschalreisen', label: 'Pauschalreisen', icon: '✈️', path: '/pauschalreisen/', site: 'pauschal', short: 'Flug, Hotel & Transfer in einem Paket', image: '/images/sparten/pauschalreisen.jpg' },
+  { slug: 'last-minute', label: 'Last Minute', icon: '🔥', path: '/last-minute/', site: 'lastminute', short: 'Spontan verreisen – Abreise in wenigen Tagen', image: '/images/sparten/last-minute.jpg' },
+  { slug: 'hotels', label: 'Hotels', icon: '🏨', path: '/hotels/', site: 'hotels', short: 'Nur Hotel & Eigenanreise', image: '/images/sparten/hotels.jpg' },
+  { slug: 'fluege', label: 'Flüge', icon: '🛫', path: '/fluege/', site: 'charter', short: 'Charter- & Linienflüge weltweit', image: '/images/sparten/fluege.jpg' },
+  { slug: 'kreuzfahrten', label: 'Kreuzfahrten', icon: '🚢', path: '/kreuzfahrten/', site: 'kf', short: 'Hochsee- & Flusskreuzfahrten', image: '/images/sparten/kreuzfahrten.jpg' },
+  { slug: 'ferienhaeuser', label: 'Ferienhäuser', icon: '🏡', path: '/ferienhaeuser/', site: 'fewo', short: 'Fincas, Ferienhäuser & Apartments', image: '/images/sparten/ferienhaeuser.jpg' },
+  { slug: 'mietwagen', label: 'Mietwagen', icon: '🚗', path: '/mietwagen/', site: 'mw', short: 'Mietwagen weltweit ab Flughafen & Stadt', image: '/images/sparten/mietwagen.jpg' },
+  { slug: 'parken-am-flughafen', label: 'Parken am Flughafen', icon: '🅿️', path: '/parken-am-flughafen/', site: 'mw', short: 'Anreise & Parkplätze am Abflughafen', image: '/images/sparten/parken.jpg' },
 ];
 
 export function getSparte(slug: string): Sparte | undefined {
   return SPARTEN.find((s) => s.slug === slug);
 }
-
-// ---------- Mapping-Helfer für Suchmaske & Seiten ----------
 
 const AIRPORT_ALIASES: Record<string, string> = {
   frankfurt: 'FRA',
@@ -263,7 +275,7 @@ export function mapDaysToDur(days: string | number): string {
 }
 
 export const TRAVIANET_CLIENT_CONFIG = {
-  base: TRAVIANET_SHOP_BASE,
+  baseUrl: TRAVIANET_BASE_URL,
   id: TRAVIANET_AFFILIATE_ID,
   countryMap,
   regionMap,

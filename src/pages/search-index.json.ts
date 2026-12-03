@@ -1,24 +1,14 @@
 import type { APIRoute } from 'astro';
 import { getSearchIndexPayload } from '../lib/travel';
-import { getSpecialsClientLookup, liveHotels } from '../lib/specials';
+import { TRAVIANET_CLIENT_CONFIG } from '../utils/travianet';
 
 export const GET: APIRoute = () => {
   const payload = {
     ...getSearchIndexPayload(),
-    specialsLookup: getSpecialsClientLookup(),
-    liveHotels: liveHotels.map((h) => ({
-      giataId: h.giata_id,
-      name: h.hotel_name,
-      stars: h.hotel_category,
-      recommendation: h.hotel_recommendation,
-      regionId: h.region_id,
-      regionName: h.region_name,
-      countryName: h.country_name,
-      cityName: h.city_name,
-      priceAdult: h.price_adult,
-      boardName: h.board_name,
-      url: `/live-hotel/${h.giata_id}/`,
-    })),
+    travianetLookup: {
+      countryMap: TRAVIANET_CLIENT_CONFIG.countryMap,
+      regionMap: TRAVIANET_CLIENT_CONFIG.regionMap,
+    },
   };
   return new Response(JSON.stringify(payload), {
     headers: {

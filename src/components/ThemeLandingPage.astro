@@ -4,13 +4,8 @@ import Breadcrumbs from './Breadcrumbs.astro';
 import DealCard from './DealCard.astro';
 import HotelCard from './HotelCard.astro';
 import FaqAccordion from './FaqAccordion.astro';
-import TravianetIbe from './TravianetIbe.astro';
-import LiveHotelCard from './LiveHotelCard.astro';
-import {
-  getLiveHotelsByTheme,
-  getSpecialsIbeParamsForTheme,
-} from '../lib/specials';
-import { travianetBookingUrl, travianetSiteUrl, travianetThemeOptions } from '../utils/travianet';
+import NativeBookingBar from './NativeBookingBar.astro';
+import { travianetBookingUrl, travianetThemeOptions } from '../utils/travianet';
 import {
   countries,
   formatPrice,
@@ -53,20 +48,8 @@ const {
   searchPlaceholder,
 } = Astro.props;
 
-const themeIbeParams = getSpecialsIbeParamsForTheme(slug);
-const travianetThemeSrc =
-  slug === 'pauschalreisen'
-    ? travianetSiteUrl('pauschal')
-    : slug === 'last-minute'
-      ? travianetSiteUrl('lastminute')
-      : travianetBookingUrl(travianetThemeOptions(slug));
-const themeLiveHotels = getLiveHotelsByTheme(slug).slice(0, 9);
-const cheapest =
-  themeLiveHotels.length > 0
-    ? Math.min(...themeLiveHotels.map((h) => h.price_adult))
-    : hotels.length > 0
-      ? Math.min(...hotels.map((h) => h.priceFrom))
-      : 299;
+const themeOpts = travianetThemeOptions(slug);
+const cheapest = hotels.length > 0 ? Math.min(...hotels.map((h) => h.priceFrom)) : 299;
 const representedCountrySlugs = [...new Set(hotels.map((h) => h.countrySlug))];
 const filterCountries = countries.filter((c) => representedCountrySlugs.includes(c.slug));
 
@@ -146,38 +129,22 @@ const themeLinks = [
     </div>
   </section>
 
-  <!-- Direktbuchungs-Maske (travianet A-30562-0) vorkonfiguriert für dieses Reisethema -->
-  <TravianetIbe
-    src={travianetThemeSrc}
+  <!-- Native Buchungsmaske vorkonfiguriert für dieses Reisethema -->
+  <NativeBookingBar
+    defaultSparte={slug === 'last-minute' ? 'lastminute' : 'pauschal'}
+    defaultMeal={themeOpts.meal ?? ''}
+    defaultAttr={themeOpts.attr ?? ''}
+    defaultCat={themeOpts.cat ?? ''}
+    defaultDdate={themeOpts.ddate ?? ''}
+    defaultRdate={themeOpts.rdate ?? ''}
     title={`Direkt online buchen: ${headline}`}
-    subtitle={`Alle passenden Angebote für ${headline} in Echtzeit prüfen & direkt online buchen.`}
+    subtitle={`Wähle deinen Wunschflughafen, Reisedauer und Verpflegung für ${headline} und sichere dir deinen Reisetermin direkt online.`}
     badge={`🛎️ Direkt online buchen · ${badge}`}
-    badges={[badge]}
+    quickChips={filterCountries.slice(0, 6).map((c) => ({
+      label: `${c.flag} ${c.name}`,
+      href: travianetBookingUrl({ view: 'region', ...themeOpts }),
+    }))}
   />
-
-  <!-- Echte Live-Hotels für dieses Reisethema -->
-  {themeLiveHotels.length > 0 && (
-    <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-        <div>
-          <span class="inline-flex items-center gap-1 rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-700 uppercase">
-            ⚡ Echte Live-Hotels · Specials.de
-          </span>
-          <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
-            Aktuelle Live-Hotels: {headline}
-          </h2>
-        </div>
-        <a href="#buchung" class="text-sm font-bold text-coral-600 hover:underline">
-          Alle Ergebnisse in der Buchungsmaske öffnen ↑
-        </a>
-      </div>
-      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {themeLiveHotels.map((lh) => (
-          <LiveHotelCard hotel={lh} boardCode={themeIbeParams.boardCode} />
-        ))}
-      </div>
-    </section>
-  )}
 
   <!-- Matching Deals -->
   {deals.length > 0 && (

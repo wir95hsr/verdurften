@@ -1,112 +1,85 @@
 ---
 import SparteLanding from '../../components/SparteLanding.astro';
 import { GERMAN_AIRPORTS } from '../../lib/travel';
-
-const PARKEN_BOOKING_URL = 'https://www.travialinks.de/link/A-30562-0/A/abc_holiday_plus';
+import { travianetSiteUrl } from '../../utils/travianet';
 ---
 
 <SparteLanding
   slug="parken-am-flughafen"
+  pageTitle="Anreise & Parken am Abflughafen — Tipps & Reisebuchung | www.verduften.de"
+  seoDescription="Praktischer Ratgeber für Anreise & Parken an den 15 wichtigsten deutschen Abflughäfen (Frankfurt, München, Düsseldorf, Berlin, Hamburg, Leipzig u. v. m.)."
+  badge="🅿️ Anreise & Parken am Flughafen"
+  headline="Anreise & Parken am Abflughafen"
+  intro="Stressfrei zum Terminal: Hier findest du alle 15 wichtigen deutschen Abflughäfen im Überblick mit Hinweisen zu Parkhaus-Reservierung, Bahn-/ÖPNV-Anbindung und Mietwagen."
   heroImage="/images/sparten/parken.jpg"
-  breadcrumbLabel="Parken am Flughafen"
-  pageTitle="Parken am Flughafen direkt online buchen | www.verduften.de"
-  seoDescription="Günstige Flughafenparkplätze, Shuttle-Parken, Valet-Service & Airport-Hotels mit Parkplatz ab deutschen Flughäfen direkt online buchen."
-  badge="🅿️ Anreise & Parken"
-  headline="Parken am Flughafen direkt online buchen"
-  intro="Entspannt zum Abflughafen starten: Sichere dir deinen Parkplatz direkt am Terminal oder inklusive kostenlosem Shuttle-Transfer schon vor der Abreise."
-  heroCta={{ label: 'Parkplatz am Flughafen direkt buchen ↗', href: '#buchung' }}
-  guideTitle="Ratgeber: Parkmöglichkeiten am Flughafen im Überblick"
-  guide={[
-    {
-      h: 'Terminal-Parken, Shuttle-Parken oder Valet-Service?',
-      p: [
-        'Beim Terminal-Parken stellst du dein Auto direkt im Parkhaus am Abflugterminal ab und gehst zu Fuß zum Check-in. Beim Shuttle-Parken parkst du auf einem gesicherten Außenparkplatz oder Parkhaus in Flughafennähe und wirst per Transferbus in wenigen Minuten zum Terminal gebracht.',
-        'Besonders komfortabel ist der Valet-Service: Du fährst direkt vor das Abflugterminal, übergibst dein Fahrzeug an einen geschulten Mitarbeiter und holst es bei deiner Rückkehr dort wieder ab.',
-      ],
-    },
-    {
-      h: 'Früh buchen & entspannt anreisen',
-      p: [
-        'Vor allem in den Schulferien und zu beliebten Abflugzeiten sind günstige Parkplätze schnell vergriffen. Mit einer frühzeitigen Online-Reservierung sicherst du dir feste Konditionen, vermeidest lange Parkplatzsuche am Abreisetag und kommst pünktlich ans Gate.',
-      ],
-    },
-    {
-      h: 'Park, Sleep & Fly bei frühen Abflügen',
-      p: [
-        'Startet dein Flug sehr früh am Morgen oder hast du eine weite Anreise zum Flughafen? Dann lohnt sich ein Airport-Hotel inklusive Parkplatz für die gesamte Urlaubsdauer – oft inklusive Frühstück und Transfer zum Terminal.',
-      ],
-    },
+  ctaLabel="Pauschalreise ab Wunschflughafen buchen ↗"
+  ctaHref={travianetSiteUrl('pauschal')}
+  searchPlaceholder="Reiseziel oder Flughafen suchen…"
+  seoTitle="So planst du Anreise und Parkplatz am Abflughafen clever"
+  seoParagraphs={[
+    'Wer früh morgens oder mit viel Urlaubsgepäck startet, reist häufig bequem mit dem eigenen PKW zum Flughafen. Wichtig: Die Parkplatz-Reservierung erfolgt nicht über das Buchungssystem von travianet, sondern direkt über die offiziellen Buchungsportale des jeweiligen Flughafenbetreibers oder örtliche Parkhaus-Anbieter. Gerade in den Schulferien lohnt sich eine frühzeitige Online-Reservierung, um Stellplätze nah am Terminal zu sichern.',
+    'Eine komfortable Alternative zur Parkplatzsuche ist die Anreise per Bahn oder S-Bahn. Nahezu alle großen deutschen Flughäfen (wie Frankfurt, München, Düsseldorf, Berlin, Köln/Bonn, Stuttgart, Hannover oder Leipzig/Halle) verfügen über einen eigenen Fern- bzw. S-Bahnhof direkt im Terminalbereich. Bei vielen Pauschalreisen ist zudem ein Rail&Fly-Ticket zubuchbar.',
+    'Auf dieser Seite kannst du von deinem Wunschflughafen direkt in unsere Pauschalreise-Angebote oder zur Mietwagenbuchung springen.',
   ]}
   faqs={[
     {
-      q: 'Wie früh sollte ich meinen Flughafenparkplatz buchen?',
-      a: 'Am besten direkt nach der Flug- oder Pauschalreisebuchung. Besonders rund um Ferienzeiten sind günstige Stellplätze schnell ausgebucht.',
+      q: 'Kann ich den Flughafen-Parkplatz direkt über www.verduften.de buchen?',
+      a: 'Nein, Parkplätze direkt am Terminal sind kein Produkt unseres Reise-Buchungssystems. Die Parkplatz-Reservierung erfolgt direkt über die Website des jeweiligen Flughafenbetreibers oder zugelassene Parkplatzanbieter vor Ort.',
     },
     {
-      q: 'Wie funktioniert der Shuttle-Service?',
-      a: 'Nach dem Einparken auf dem gebuchten Gelände bringt dich ein Shuttlebus – meist im 15- bis 30-Minuten-Takt oder individuell auf Abruf – direkt zum Abflugterminal.',
+      q: 'Wann sollte man einen Parkplatz am Flughafen reservieren?',
+      a: 'Insbesondere während der Sommer-, Oster- und Herbstferien empfiehlt sich eine Reservierung mehrere Wochen vor Abflug direkt beim Flughafenbetreiber, da terminalnahe Parkhäuser schnell ausgebucht sind.',
     },
     {
-      q: 'Sind die Parkplätze überwacht?',
-      a: 'Die genauen Sicherheitsmerkmale wie Einzäunung, Beleuchtung, Schrankenanlage oder Videoüberwachung werden dir bei der Auswahl des jeweiligen Parkplatzes angezeigt.',
+      q: 'Welche Flughäfen haben einen eigenen Fern- oder S-Bahnhof?',
+      a: 'Frankfurt (FRA), Düsseldorf (DUS) und Leipzig/Halle (LEJ) bieten direkte Fernbahnhöfe; München, Berlin (BER), Hamburg, Stuttgart, Hannover und Köln/Bonn sind direkt per S-Bahn oder Regionalzug angebunden.',
     },
     {
-      q: 'Kann ich bei geänderten Flugzeiten stornieren oder umbuchen?',
-      a: 'Viele Tarife lassen sich flexibel bis kurz vor Anreise umbuchen oder stornieren. Prüfe die jeweiligen Tarifbedingungen vor Abschluss der Buchung.',
+      q: 'Wie viel Pufferzeit sollte ich vor Abflug einplanen?',
+      a: 'Für Europaflüge empfiehlt sich eine Ankunft am Terminal mindestens 2 Stunden vor Abflug (bei Langstrecken und in den Ferien 3 Stunden) zuzüglich 15–20 Minuten Transferzeit vom Parkplatz.',
     },
-  ]}
-  related={[
-    { label: 'Flüge buchen', href: '/fluege/' },
-    { label: 'Pauschalreisen', href: '/pauschalreisen/' },
-    { label: 'Last Minute', href: '/last-minute/' },
-    { label: 'Mietwagen', href: '/mietwagen/' },
+    {
+      q: 'Kann ich Pauschalreisen oder Mietwagen direkt ab meinem Wunschflughafen buchen?',
+      a: 'Ja! Über die Flughafenkarten unten gelangst du direkt zu unseren Pauschalreisen ab deinem Heimatflughafen oder zur Mietwagenbuchung.',
+    },
   ]}
 >
-  <section id="buchung" class="scroll-mt-24 rounded-3xl border border-ocean-900/10 bg-white p-6 shadow-xl shadow-ocean-950/8 sm:p-10">
-    <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-      <div class="max-w-2xl">
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3 py-1 text-[11px] font-extrabold tracking-wide text-white uppercase">
-          🛎️ Direkt online buchen · travianet Partner
-        </span>
-        <h2 class="mt-3 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
-          Flughafenparkplatz &amp; Airport-Hotels direkt reservieren
-        </h2>
-        <p class="mt-2 text-sm leading-relaxed text-ocean-900/75 sm:text-base">
-          Wähle deinen Abflughafen und Reisezeitraum bei unserem Parkplatz-Partner (ABC Holiday Plus / Holiday Extras über travianet A-30562-0) und sichere dir deinen Stellplatz direkt online.
-        </p>
-        <div class="mt-4 flex flex-wrap gap-2 text-xs font-bold text-ocean-900/80">
-          <span class="rounded-full bg-mint-50 px-3 py-1 text-mint-700">✓ Shuttle &amp; Terminal-Parken</span>
-          <span class="rounded-full bg-sand-100 px-3 py-1">✓ Valet-Service verfügbar</span>
-          <span class="rounded-full bg-sand-100 px-3 py-1">✓ Alle großen deutschen Flughäfen</span>
-        </div>
-      </div>
-
-      <a
-        href={PARKEN_BOOKING_URL}
-        target="_blank"
-        rel="noopener noreferrer sponsored"
-        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-coral-500 px-7 py-4 font-display text-base font-extrabold text-white shadow-lg shadow-coral-500/25 transition hover:bg-coral-600"
-      >
-        Parkplatz jetzt online buchen ↗
-      </a>
+  <section id="buchen" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="mb-6 rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-xs leading-relaxed text-ocean-900 sm:text-sm">
+      <strong>Transparenz-Hinweis:</strong> Die eigentliche Stellplatz-Reservierung erfolgt direkt beim jeweiligen Flughafenbetreiber oder örtlichen Parkhausanbieter. Hier kannst du deine Anreise planen und direkt Pauschalreisen oder einen Mietwagen ab deinem Wunschflughafen buchen.
     </div>
 
-    <div class="mt-8 border-t border-ocean-900/10 pt-6">
-      <h3 class="font-display text-sm font-extrabold tracking-wide text-ocean-900/65 uppercase">
-        Verfügbar für alle wichtigen Abflughäfen
-      </h3>
-      <div class="mt-3 flex flex-wrap gap-2">
-        {GERMAN_AIRPORTS.map((a) => (
-          <a
-            href={PARKEN_BOOKING_URL}
-            target="_blank"
-            rel="noopener noreferrer sponsored"
-            class="rounded-full border border-ocean-900/15 bg-sand-50 px-3.5 py-1.5 text-xs font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-500 hover:text-white"
-          >
-            🅿️ {a.name} ({a.code})
-          </a>
-        ))}
-      </div>
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {GERMAN_AIRPORTS.map((ap) => (
+        <div class="flex flex-col justify-between rounded-3xl border border-ocean-900/10 bg-white p-6 shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-sand-100 px-3 py-1 text-xs font-extrabold text-ocean-900">
+                ✈️ {ap.code}
+              </span>
+              <span class="text-xs font-semibold text-ocean-900/60">{ap.state}</span>
+            </div>
+            <h2 class="mt-3 font-display text-xl font-extrabold text-ocean-900">Flughafen {ap.name}</h2>
+            <p class="mt-2 text-xs leading-relaxed text-ocean-900/75">
+              Parkhaus- &amp; Urlauberparkplätze frühzeitig direkt beim Flughafenbetreiber {ap.name} online reservieren oder bequem per Bahn/ÖPNV anreisen.
+            </p>
+          </div>
+          <div class="mt-5 flex flex-wrap gap-2 border-t border-ocean-900/10 pt-4 text-xs font-bold">
+            <a
+              href={`/ab-${ap.slug}/mallorca/`}
+              class="rounded-xl bg-coral-500 px-3.5 py-2 text-white transition hover:bg-coral-600"
+            >
+              Reisen ab {ap.name} →
+            </a>
+            <a
+              href="/mietwagen/"
+              class="rounded-xl border border-ocean-900/15 bg-sand-50 px-3.5 py-2 text-ocean-900 transition hover:bg-sand-100"
+            >
+              Mietwagen
+            </a>
+          </div>
+        </div>
+      ))}
     </div>
   </section>
 </SparteLanding>

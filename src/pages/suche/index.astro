@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import SpecialsIbe from '../../components/SpecialsIbe.astro';
+import NativeBookingBar from '../../components/NativeBookingBar.astro';
 import { AIRPORTS } from '../../lib/travel';
 ---
 
@@ -276,12 +276,12 @@ import { AIRPORTS } from '../../lib/travel';
     </div>
   </section>
 
-  <!-- Live-Buchungsmaschine synchronisiert mit Suchfiltern -->
-  <SpecialsIbe
-    params={{ regionId: '133', duration: '7-7', adults: 2 }}
-    title="Live-Buchungsmaschine: Echtzeit-Verfügbarkeit zu deiner Suche"
-    subtitle="Alle Ergebnisse zu deinen gewählten Filtern in Echtzeit über alle großen Veranstalter abfragen und direkt buchen."
-    badge="⚡ Specials.de Live-Suche"
+  <!-- Native Buchungsmaske für direkte Termin- & Preisabfrage -->
+  <NativeBookingBar
+    defaultSparte="pauschal"
+    title="Wunschreise direkt online buchen"
+    subtitle="Wähle Abflughafen, Reisedauer und Verpflegung und prüfe sofort tagesaktuelle Termine."
+    badge="🛎️ Direkt online buchen · travianet"
   />
 
   <script is:inline>
@@ -772,46 +772,6 @@ import { AIRPORTS } from '../../lib/travel';
 
         syncControlsFromState();
         render();
-
-        // Sync embedded Live-IBE with URL query parameters on /suche/
-        if (typeof window.verduftenUpdateSpecialsIbe === 'function' && (state.q || state.airport || state.boards.length || state.maxPrice < 2000 || state.hasExplicitDays)) {
-          const AIRPORT_IATA = {
-            frankfurt: 'FRA', münchen: 'MUC', muenchen: 'MUC', düsseldorf: 'DUS', duesseldorf: 'DUS',
-            berlin: 'BER', hamburg: 'HAM', leipzig: 'LEJ', köln: 'CGN', koeln: 'CGN',
-            stuttgart: 'STR', hannover: 'HAJ', nürnberg: 'NUE', nuernberg: 'NUE',
-            bremen: 'BRE', dortmund: 'DTM', dresden: 'DRS', münster: 'FMO', paderborn: 'PAD',
-          };
-          const BOARD_CODES = { 'All Inclusive': 'AI', Vollpension: 'VP', Halbpension: 'HP', Frühstück: 'UF', 'Ohne Verpflegung': 'OV' };
-          const normKey = (s) => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-          const ibeParams = {
-            duration: state.days <= 4 ? '3-5' : state.days === 5 ? '5-7' : state.days === 10 ? '9-11' : state.days >= 14 ? '14-14' : '7-7',
-            adults: state.travelers || 2,
-          };
-          const badges = [];
-          if (state.q && data.specialsLookup) {
-            const k = normKey(state.q);
-            const match = data.specialsLookup[k] || data.specialsLookup[Object.keys(data.specialsLookup).find((lk) => lk.includes(k) || k.includes(lk)) || ''];
-            if (match?.regionId) ibeParams.regionId = match.regionId;
-            else if (match?.countryId) ibeParams.countryId = match.countryId;
-            badges.push('📍 ' + state.q);
-          }
-          if (state.airport) {
-            const iata = AIRPORT_IATA[state.airport.toLowerCase()];
-            if (iata) {
-              ibeParams.departures = iata;
-              badges.push('✈️ ' + state.airport + ' (' + iata + ')');
-            }
-          }
-          if (state.boards.length === 1 && BOARD_CODES[state.boards[0]]) {
-            ibeParams.boardCode = BOARD_CODES[state.boards[0]];
-            badges.push('🍽️ ' + state.boards[0]);
-          }
-          if (state.maxPrice < 2000) {
-            ibeParams.maxPrice = state.maxPrice;
-            badges.push('💶 bis ' + state.maxPrice + ' €');
-          }
-          window.verduftenUpdateSpecialsIbe(ibeParams, badges, false);
-        }
       }
 
       if (document.readyState === 'loading') {

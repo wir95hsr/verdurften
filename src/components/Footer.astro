@@ -1,38 +1,42 @@
 ---
 import BrandLogo from './BrandLogo.astro';
 import { LEGAL_CONFIG } from '../data/legalConfig';
-import { countries, regions, siteInfo } from '../lib/travel';
+import { countries, regions } from '../lib/travel';
+import { SPARTEN } from '../utils/travianet';
 ---
 
 <footer class="mt-20 border-t border-ocean-900/10 bg-ocean-900 text-white">
   <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
-      <!-- Brand Info -->
+      <!-- Brand Info & Kontakt -->
       <div class="lg:col-span-3">
         <a href="/" class="inline-flex items-center transition hover:opacity-90" aria-label="www.verduften.de Startseite">
           <BrandLogo dark />
         </a>
         <p class="mt-4 text-sm leading-relaxed text-white/75">
-          Dein Online-Reiseportal für Pauschalreisen, Last-Minute-Fluchten &amp; geprüfte Hotels – direkt online buchen.
+          Dein Online-Reiseportal: Pauschalreisen, Last Minute, Hotels, Flüge, Kreuzfahrten &amp; mehr direkt online buchen.
         </p>
-        <div class="mt-5 flex flex-wrap gap-2 text-xs text-white/85">
-          <span class="rounded-full bg-mint-500/20 px-3 py-1 font-bold text-mint-400">★ {siteInfo.trustStats.rating} Bewertung</span>
-          <span class="rounded-full bg-white/10 px-3 py-1">✓ 100 % kostenlos</span>
+        <div class="mt-4 space-y-1 text-xs text-white/75">
+          <div>
+            📞 <a href={LEGAL_CONFIG.company.phoneHref} class="font-semibold text-white hover:text-coral-400">{LEGAL_CONFIG.company.phone}</a>
+          </div>
+          <div>
+            ✉️ <a href={LEGAL_CONFIG.company.emailHref} class="font-semibold text-white hover:text-coral-400">{LEGAL_CONFIG.company.email}</a>
+          </div>
         </div>
       </div>
 
-      <!-- Themen & Urlaubsarten -->
-      <div class="lg:col-span-2">
-        <h3 class="font-display text-sm font-extrabold tracking-wider text-white uppercase">Reise-Sparten</h3>
-        <ul class="mt-4 space-y-2 text-sm text-white/75">
-          <li><a href="/pauschalreisen/" class="transition hover:text-coral-400">Pauschalreisen</a></li>
-          <li><a href="/last-minute/" class="transition hover:text-coral-400">Last Minute Urlaub</a></li>
-          <li><a href="/hotels/" class="transition hover:text-coral-400">Hotels &amp; Eigenanreise</a></li>
-          <li><a href="/fluege/" class="transition hover:text-coral-400">Flüge</a></li>
-          <li><a href="/kreuzfahrten/" class="transition hover:text-coral-400">Kreuzfahrten</a></li>
-          <li><a href="/ferienhaeuser/" class="transition hover:text-coral-400">Ferienhäuser</a></li>
-          <li><a href="/mietwagen/" class="transition hover:text-coral-400">Mietwagen</a></li>
-          <li><a href="/parken-am-flughafen/" class="transition hover:text-coral-400">Parken am Flughafen</a></li>
+      <!-- Reisesparten & Themen -->
+      <div class="lg:col-span-3">
+        <h3 class="font-display text-sm font-extrabold tracking-wider text-white uppercase">Reisesparten</h3>
+        <ul class="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-white/75">
+          {SPARTEN.map((s) => (
+            <li>
+              <a href={s.path} class="transition hover:text-coral-400">
+                {s.label}
+              </a>
+            </li>
+          ))}
           <li><a href="/all-inclusive/" class="transition hover:text-coral-400">All Inclusive</a></li>
           <li><a href="/familienurlaub/" class="transition hover:text-coral-400">Familienurlaub</a></li>
           <li><a href="/adults-only/" class="transition hover:text-coral-400">Adults Only</a></li>
@@ -41,11 +45,11 @@ import { countries, regions, siteInfo } from '../lib/travel';
       </div>
 
       <!-- All 15 Countries -->
-      <div class="lg:col-span-4">
+      <div class="lg:col-span-3">
         <h3 class="font-display text-sm font-extrabold tracking-wider text-white uppercase">
           Alle {countries.length} Urlaubsländer
         </h3>
-        <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-white/75">
+        <ul class="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-white/75">
           {countries.map((c) => (
             <li>
               <a href={`/urlaub/${c.slug}/`} class="transition hover:text-coral-400">
@@ -84,7 +88,7 @@ import { countries, regions, siteInfo } from '../lib/travel';
         <a href="/agb/" class="transition hover:text-white hover:underline">AGB</a>
         <a href="/datenschutz/" class="transition hover:text-white hover:underline">Datenschutz</a>
         <a href="/widerruf/" class="transition hover:text-white hover:underline">Widerruf &amp; Buchungshinweise</a>
-        <a href="/reisevermittlung/" class="transition hover:text-white hover:underline">Reisevermittlung</a>
+        <a href="/reisevermittlung/" class="transition hover:text-white hover:underline">Vermittlung &amp; Buchungsablauf</a>
         <a href="/suche/" class="transition hover:text-coral-400 hover:underline">Reisesuche</a>
       </nav>
     </div>

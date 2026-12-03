@@ -4,49 +4,20 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { LEGAL_CONFIG } from '../../data/legalConfig';
 
 const { company, broker, portalDomain } = LEGAL_CONFIG;
-const link = 'font-bold text-coral-600 hover:underline';
-
-const sections: { h: string; p: string[]; box?: boolean }[] = [
-  {
-    h: '3. Rolle als Online-Reiseportal (kein Reiseveranstalter)',
-    box: true,
-    p: [
-      `<strong>${portalDomain}</strong> ist das Online-Reiseportal der <strong>${company.name}</strong>, über das Reisen direkt online gebucht werden können. Die Vermittlung und Buchungsabwicklung erfolgt über die eingebundenen Buchungsmasken der <strong>${broker.name}</strong>, ${broker.street}, ${broker.postalCode} ${broker.city}, ${broker.country} – technischer und vertraglicher Reisevermittler für unsere Agentur-ID <strong>${broker.agencyId}</strong> – für die jeweiligen Reiseveranstalter (z. B. alltours, DERTOUR, ITS, Jahn Reisen, vtours, Schauinsland-Reisen sowie Reedereien, Flug- und Mietwagenanbieter).`,
-      `Die ${company.name} ist <strong>kein Reiseveranstalter im Sinne des § 651a BGB</strong> und erbringt die gebuchten Reiseleistungen nicht selbst. Der Vertrag über die Reiseleistung kommt ausschließlich mit dem in der Buchungsmaske und der Buchungsbestätigung genannten Reiseveranstalter bzw. Leistungsträger zustande. Weitere Informationen: <a href="/reisevermittlung/" class="${link}">Vermittlung &amp; Buchungsablauf</a>.`,
-    ],
-  },
-  {
-    h: '4. Vermittler und Transparenzhinweis zur Vergütung',
-    p: [
-      `Vermittler der Reisebuchungen: ${broker.name}, ${broker.street}, ${broker.postalCode} ${broker.city}, Internet: <a href="${broker.website}" target="_blank" rel="noopener" class="${link}">${broker.website}</a>. Das vollständige Impressum des Vermittlers ist im Reiseshop abrufbar: <a href="${broker.imprintUrl}" target="_blank" rel="noopener" class="${link}">Impressum der ${broker.name}</a>.`,
-      `Für die Vermittlung erhält die ${company.name} vom Vermittler eine Provision; für Kunden entstehen keine Mehrkosten. Die in der Buchungsmaske angezeigten Preise sind die Endpreise des jeweiligen Veranstalters.`,
-    ],
-  },
-  {
-    h: '5. Verbraucherstreitbeilegung (§ 36 VSBG)',
-    p: [
-      `Die Europäische Kommission hatte eine Plattform zur Online-Streitbeilegung (OS) bereitgestellt, die gemäß Verordnung (EU) 2024/3228 zum 20. Juli 2025 eingestellt wurde.`,
-      `Die ${company.name} ist weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. Bei Anfragen erreichst du uns direkt unter <a href="${company.emailHref}" class="${link}">${company.email}</a>. Für Streitigkeiten aus einem vermittelten Reisevertrag gelten die Angaben des jeweiligen Reiseveranstalters in den Reisebedingungen bzw. der Buchungsbestätigung.`,
-    ],
-  },
-  {
-    h: '6. Haftung für Inhalte, externe Links & Urheberrecht',
-    p: [
-      `Als Diensteanbieter sind wir nach den allgemeinen Gesetzen für eigene Inhalte auf diesen Seiten verantwortlich. Alle Preisangaben, Flugzeiten, Klimadaten und Reiseinformationen werden sorgfältig recherchiert bzw. automatisiert über Schnittstellen bezogen, erfolgen jedoch ohne Gewähr und freibleibend. Maßgeblich für eine Buchung sind ausschließlich Preis, Verfügbarkeit und Leistungsbeschreibung in der Buchungsmaske.`,
-      `Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Links umgehend entfernen.`,
-      `Die durch die ${company.name} erstellten Inhalte, Texte, Layouts, Marken und Strukturen auf ${portalDomain} unterliegen dem deutschen Urheber- und Leistungsschutzrecht. Jede Vervielfältigung, Bearbeitung, Verbreitung oder automatisierte Auslesung (Scraping) außerhalb der gesetzlichen Schranken bedarf der vorherigen schriftlichen Zustimmung der ${company.name}.`,
-    ],
-  },
-];
 ---
 
 <BaseLayout
   title="Impressum — ZAQQ GmbH | www.verduften.de"
-  description="Anbieterkennzeichnung gemäß § 5 DDG, Registerdaten, Verantwortlicher nach § 18 Abs. 2 MStV und Vermittlerhinweis für das Online-Reiseportal www.verduften.de (ZAQQ GmbH)."
+  description="Rechtliche Anbieterkennzeichnung gemäß § 5 DDG, Registerdaten, Verantwortlicher nach § 18 Abs. 2 MStV und Vermittlerhinweis für das Online-Reiseportal www.verduften.de (ZAQQ GmbH)."
   noindex={true}
 >
   <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-    <Breadcrumbs items={[{ label: 'Startseite', href: '/' }, { label: 'Impressum' }]} />
+    <Breadcrumbs
+      items={[
+        { label: 'Startseite', href: '/' },
+        { label: 'Impressum' },
+      ]}
+    />
 
     <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 shadow-sm sm:p-10">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ocean-900/10 pb-6">
@@ -54,7 +25,9 @@ const sections: { h: string; p: string[]; box?: boolean }[] = [
           <span class="inline-flex items-center rounded-full bg-sand-100 px-3 py-1 text-xs font-extrabold text-ocean-900 uppercase">
             Anbieterkennzeichnung gemäß § 5 DDG
           </span>
-          <h1 class="mt-2 font-display text-3xl font-extrabold text-ocean-900 sm:text-4xl">Impressum</h1>
+          <h1 class="mt-2 font-display text-3xl font-extrabold text-ocean-900 sm:text-4xl">
+            Impressum
+          </h1>
           <p class="mt-1 text-xs font-medium text-ocean-900/60">
             Gültig für das Online-Reiseportal {portalDomain} · Stand: {LEGAL_CONFIG.lastUpdated}
           </p>
@@ -70,10 +43,14 @@ const sections: { h: string; p: string[]; box?: boolean }[] = [
 
       <div class="mt-8 space-y-8 text-sm leading-relaxed text-ocean-900/85">
         <section>
-          <h2 class="font-display text-xl font-extrabold text-ocean-900">1. Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</h2>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            1. Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)
+          </h2>
           <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
-              <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">Diensteanbieter &amp; Anschrift</h3>
+              <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+                Diensteanbieter &amp; Anschrift
+              </h3>
               <p class="mt-2 font-semibold text-ocean-900">
                 {company.name}<br />
                 {company.street}<br />
@@ -87,16 +64,26 @@ const sections: { h: string; p: string[]; box?: boolean }[] = [
             </div>
 
             <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
-              <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">Kontakt &amp; Registerdaten</h3>
+              <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+                Kontakt &amp; Registerdaten
+              </h3>
               <dl class="mt-2 space-y-1.5 text-xs">
                 <div>
                   <dt class="inline font-bold text-ocean-900">Telefon: </dt>
-                  <dd class="inline"><a href={company.phoneHref} class="font-semibold text-coral-600 hover:underline">{company.phone}</a></dd>
+                  <dd class="inline">
+                    <a href={company.phoneHref} class="font-semibold text-coral-600 hover:underline">
+                      {company.phone}
+                    </a>
+                  </dd>
                 </div>
                 <div class="text-[11px] text-ocean-900/60">({company.phoneHours})</div>
                 <div>
                   <dt class="inline font-bold text-ocean-900">E-Mail: </dt>
-                  <dd class="inline"><a href={company.emailHref} class="font-semibold text-coral-600 hover:underline">{company.email}</a></dd>
+                  <dd class="inline">
+                    <a href={company.emailHref} class="font-semibold text-coral-600 hover:underline">
+                      {company.email}
+                    </a>
+                  </dd>
                 </div>
                 <div>
                   <dt class="inline font-bold text-ocean-900">Internet: </dt>
@@ -116,7 +103,9 @@ const sections: { h: string; p: string[]; box?: boolean }[] = [
         </section>
 
         <section>
-          <h2 class="font-display text-xl font-extrabold text-ocean-900">2. Verantwortlicher für redaktionelle Inhalte (§ 18 Abs. 2 MStV)</h2>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            2. Verantwortlicher für journalistisch-redaktionelle Inhalte (§ 18 Abs. 2 MStV)
+          </h2>
           <p class="mt-2">
             {company.mstvResponsible}<br />
             {company.name}<br />
@@ -124,12 +113,57 @@ const sections: { h: string; p: string[]; box?: boolean }[] = [
           </p>
         </section>
 
-        {sections.map((s) => (
-          <section class={s.box ? 'rounded-2xl border border-ocean-900/15 bg-ocean-900/5 p-5' : ''}>
-            <h2 class="font-display text-xl font-extrabold text-ocean-900">{s.h}</h2>
-            {s.p.map((t) => <p class="mt-2" set:html={t} />)}
-          </section>
-        ))}
+        <section class="rounded-2xl border border-ocean-900/15 bg-ocean-900/5 p-5">
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            3. Online-Reiseportal &amp; Reisevermittlung (kein Reiseveranstalter)
+          </h2>
+          <p class="mt-2">
+            Die <strong>{company.name}</strong> betreibt unter <strong>{portalDomain}</strong> ein Online-Reiseportal, über das Pauschalreisen, Hotels, Flüge, Kreuzfahrten, Ferienhäuser und Mietwagen direkt online gebucht werden können. Die {company.name} ist <strong>kein Reiseveranstalter im Sinne des § 651a BGB</strong> und erbringt die Beförderungs- oder Beherbergungsleistungen nicht selbst.
+          </p>
+          <p class="mt-2">
+            Die technische und vertragliche Reisevermittlung sowie Buchungsabwicklung erfolgen über die angebundenen Buchungsstrecken der <strong>{broker.name}</strong> ({broker.street}, {broker.postalCode} {broker.city}, Agentur-ID {broker.agencyId}) für die jeweiligen Reiseveranstalter (z. B. alltours, DERTOUR, ITS, Jahn Reisen, vtours, Schauinsland-Reisen sowie Reedereien, Flug- und Mietwagenanbieter) bzw. bei Ausflugstickets über den jeweiligen Ticketpartner.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            4. Transparenzhinweis zur Vermittlung
+          </h2>
+          <p class="mt-2">
+            Für erfolgreiche Buchungen über die angebundenen Buchungsstrecken oder Partnerlinks erhält die {company.name} vom jeweiligen Vermittler bzw. Partner eine Provision. Für Kunden entstehen hierdurch <strong>keinerlei Mehrkosten oder Preisaufschläge</strong>. Weitere Informationen findest du unter{' '}
+            <a href="/reisevermittlung/" class="font-bold text-coral-600 hover:underline">
+              Vermittlung &amp; Buchungsablauf
+            </a>.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            5. Streitschlichtung &amp; Hinweis gemäß § 36 VSBG
+          </h2>
+          <p class="mt-2">
+            <strong>Hinweis zur Online-Streitbeilegung (OS):</strong> Die Europäische Kommission hatte eine Plattform zur Online-Streitbeilegung (OS) bereitgestellt, die gemäß Verordnung (EU) 2024/3228 zum 20. Juli 2025 eingestellt wurde.
+          </p>
+          <p class="mt-2">
+            <strong>Verbraucherstreitbeilegung (§ 36 VSBG):</strong> Die {company.name} ist weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. Bei Anfragen zu diesem Portal erreichst du uns direkt unter{' '}
+            <a href={company.emailHref} class="font-bold text-coral-600 hover:underline">{company.email}</a>.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            6. Haftung für Inhalte, externe Links &amp; Urheberrecht
+          </h2>
+          <p class="mt-2">
+            Als Diensteanbieter sind wir nach den allgemeinen Gesetzen für eigene Inhalte auf diesen Seiten verantwortlich. Alle Preisangaben, Flugzeiten, Klimadaten und Reiseinformationen werden sorgfältig gepflegt, erfolgen jedoch stets ohne Gewähr und freibleibend. Verbindlich für eine Buchung sind ausschließlich die Angaben in der Live-Buchungsstrecke vor Abschluss der Buchung.
+          </p>
+          <p class="mt-2">
+            Unser Angebot enthält Verknüpfungen zu externen Buchungsstrecken und Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich.
+          </p>
+          <p class="mt-2">
+            Die durch die {company.name} erstellten Inhalte, Texte, Layouts, Marken und Strukturen auf {portalDomain} unterliegen dem deutschen Urheber- und Leistungsschutzrecht. Jede Vervielfältigung, Bearbeitung oder automatisierte Auslesung (Scraping) bedarf der vorherigen schriftlichen Zustimmung der {company.name}.
+          </p>
+        </section>
       </div>
     </div>
   </article>

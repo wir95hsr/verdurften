@@ -38,9 +38,9 @@ export const LEGAL_CONFIG = {
     agencyId: 'A-30562-0',
     website: 'https://www.travianet.de',
     shopUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tt',
-    privacyUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tbe&cur=&site=datenschutz',
-    termsUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tbe&cur=&site=agb',
-    imprintUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tbe&cur=&site=impressum',
+    shopPrivacyUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tbe&cur=&site=datenschutz',
+    shopTermsUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tbe&cur=&site=agb',
+    shopImprintUrl: 'https://www.travelsystem.de/travelshops/8/index.php?id=A-30562-0&ibe=tbe&cur=&site=impressum',
   },
 
   supervisoryAuthority: {
@@ -54,5 +54,5 @@ export const LEGAL_CONFIG = {
   },
 
   footerDisclaimer:
-    'www.verduften.de ist das Online-Reiseportal der ZAQQ GmbH (kein Reiseveranstalter). Reisen werden direkt online über die eingebundenen Buchungsmasken gebucht; Vermittlung und Buchungsabwicklung erfolgen durch die travianet GmbH (Agentur-ID A-30562-0) für die jeweiligen Reiseveranstalter. Alle Angaben ohne Gewähr – verbindlich sind Preis und Verfügbarkeit in der Buchungsmaske.',
+    'www.verduften.de ist das Online-Reiseportal der ZAQQ GmbH (kein Reiseveranstalter). Reisen werden direkt online über die angebundenen Buchungsstrecken gebucht; Vermittlung und Buchungsabwicklung erfolgen durch die travianet GmbH (Agentur-ID A-30562-0) für die jeweiligen Reiseveranstalter. Alle Angaben ohne Gewähr – verbindlich sind Preis und Verfügbarkeit in der Buchungsstrecke.',
 } as const;

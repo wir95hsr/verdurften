@@ -2,34 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import FaqAccordion from './FaqAccordion.astro';
-import TravianetIbe from './TravianetIbe.astro';
 import { SPARTEN } from '../utils/travianet';
 import type { FAQItem } from '../lib/travel';
-
-export interface Chip {
-  label: string;
-  /** Fertige travianet-URL, die in der Buchungsmaske geladen wird */
-  url: string;
-  /** Badge-Text oberhalb der Maske (Standard: label) */
-  badge?: string;
-  highlight?: boolean;
-}
-
-export interface ChipGroup {
-  title: string;
-  hint?: string;
-  chips: Chip[];
-}
-
-export interface GuideSection {
-  h: string;
-  p: string[];
-}
-
-export interface CountryLink {
-  label: string;
-  href: string;
-}
 
 interface Props {
   slug: string;
@@ -38,23 +12,13 @@ interface Props {
   badge: string;
   headline: string;
   intro: string;
-  breadcrumbLabel: string;
-  heroImage?: string;
-  /** travianet-Buchungs-URL; ohne Angabe wird keine Maske eingebunden */
-  ibeSrc?: string;
-  ibeTitle?: string;
-  ibeSubtitle?: string;
-  ibeBadges?: string[];
-  ibeHeight?: number;
-  chipGroups?: ChipGroup[];
-  guideTitle: string;
-  guide: GuideSection[];
+  heroImage: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  seoTitle: string;
+  seoParagraphs: string[];
   faqs: FAQItem[];
-  faqTitle?: string;
-  relatedTitle?: string;
-  related?: CountryLink[];
-  /** Optionaler CTA-Button im Hero (Standard: Anker auf #buchung) */
-  heroCta?: { label: string; href: string };
+  searchPlaceholder?: string;
 }
 
 const {
@@ -64,158 +28,119 @@ const {
   badge,
   headline,
   intro,
-  breadcrumbLabel,
-  ibeSrc,
-  ibeTitle,
-  ibeSubtitle,
-  ibeBadges = [],
-  ibeHeight = 900,
-  chipGroups = [],
-  guideTitle,
-  guide,
+  heroImage,
+  ctaLabel = 'Direkt online buchen →',
+  ctaHref = '#buchen',
+  seoTitle,
+  seoParagraphs,
   faqs,
-  faqTitle = 'Häufige Fragen',
-  relatedTitle = 'Passende Reiseziele & Themen',
-  related = [],
-  heroCta,
-  heroImage: customHeroImage,
+  searchPlaceholder,
 } = Astro.props;
 
-const heroImage = customHeroImage ?? `/images/sparten/${slug}.jpg`;
-const fallback = "this.onerror=null;this.src='/images/mallorca.jpg';";
-const cta = heroCta ?? { label: 'Jetzt Verfügbarkeit & Termine prüfen', href: '#buchung' };
-const others = SPARTEN.filter((s) => s.slug !== slug);
+const otherSparten = SPARTEN.filter((s) => s.slug !== slug);
 ---
 
-<BaseLayout title={pageTitle} description={seoDescription} ogImage={heroImage} showCompactSearch={false}>
-  <section class="relative isolate overflow-hidden bg-ocean-950">
+<BaseLayout
+  title={pageTitle}
+  description={seoDescription}
+  ogImage={heroImage}
+  searchPlaceholder={searchPlaceholder}
+>
+  <!-- Sparten Hero -->
+  <section class="relative overflow-hidden bg-ocean-950 text-white">
     <img
       src={heroImage}
       alt={headline}
       loading="eager"
-      fetchpriority="high"
-      onerror={fallback}
-      class="absolute inset-0 -z-10 h-full w-full object-cover opacity-55"
+      onerror="this.onerror=null;this.src='/images/sparten/pauschalreisen.jpg';"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
     />
-    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ocean-950 via-ocean-950/50 to-ocean-900/30"></div>
-    <div class="mx-auto max-w-7xl px-4 pt-8 pb-14 sm:px-6 sm:pt-10 sm:pb-20 lg:px-8">
-      <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: breadcrumbLabel }]} />
-      <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3 py-1 text-[11px] font-extrabold tracking-wide text-white uppercase">
-        {badge}
-      </span>
-      <h1 class="mt-4 max-w-3xl font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{headline}</h1>
-      <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">{intro}</p>
-      <div class="mt-6 flex flex-wrap gap-3">
-        <a href={cta.href} class="rounded-xl bg-coral-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-coral-600">
-          {cta.label}
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/70 to-ocean-950/50" />
+    <div class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        dark
+        items={[
+          { label: 'Startseite', href: '/' },
+          { label: headline },
+        ]}
+      />
+
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1 text-xs font-extrabold text-white">
+            {badge}
+          </span>
+          <h1 class="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+            {headline}
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-white/85">
+            {intro}
+          </p>
+        </div>
+
+        <a
+          href={ctaHref}
+          target={ctaHref.startsWith('http') ? '_blank' : undefined}
+          rel={ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+          class="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-lg shadow-coral-500/30 transition hover:bg-coral-400"
+        >
+          {ctaLabel}
         </a>
-        <span class="inline-flex items-center rounded-xl bg-white/10 px-4 py-3 text-xs font-bold text-white/90">
-          ✓ Sicher online buchen · ✓ Reisesicherungsschein bei Pauschalreisen
-        </span>
+      </div>
+
+      <!-- Sparten Switcher Bar -->
+      <div class="mt-7 flex flex-wrap gap-2">
+        {SPARTEN.map((s) => (
+          <a
+            href={s.path}
+            class:list={[
+              'rounded-full px-3.5 py-1.5 text-xs font-bold transition',
+              s.slug === slug
+                ? 'bg-white text-ocean-950 shadow'
+                : 'bg-white/15 text-white backdrop-blur-sm hover:bg-white/25',
+            ]}
+          >
+            {s.icon} {s.label}
+          </a>
+        ))}
       </div>
     </div>
   </section>
 
-  {chipGroups.length > 0 && (
-    <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8" aria-label="Schnellwahl">
-      <div class="space-y-6 rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">
-        {chipGroups.map((group) => (
-          <div>
-            <h2 class="font-display text-lg font-extrabold text-ocean-900">{group.title}</h2>
-            {group.hint && <p class="mt-1 text-xs text-ocean-900/60">{group.hint}</p>}
-            <div class="mt-3 flex flex-wrap gap-2">
-              {group.chips.map((chip) => (
-                <button
-                  type="button"
-                  data-ibe-chip
-                  data-url={chip.url}
-                  data-badge={chip.badge ?? chip.label}
-                  class:list={[
-                    'rounded-full border px-4 py-2 text-sm font-bold transition',
-                    chip.highlight
-                      ? 'border-coral-500/40 bg-coral-500/10 text-coral-600 hover:bg-coral-500 hover:text-white'
-                      : 'border-ocean-900/15 bg-sand-50 text-ocean-900 hover:border-coral-500 hover:bg-coral-500 hover:text-white',
-                  ]}
-                >
-                  {chip.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
+  <!-- Native Booking Bar + Content Slots -->
+  <slot />
 
-  {ibeSrc && (
-    <TravianetIbe
-      src={ibeSrc}
-      title={ibeTitle}
-      subtitle={ibeSubtitle}
-      badges={ibeBadges}
-      height={ibeHeight}
-    />
-  )}
-
-  <div class="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
-    <slot />
-
-    <section class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-10">
-      <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">{guideTitle}</h2>
-      <div class="mt-6 space-y-6">
-        {guide.map((s) => (
-          <div>
-            <h3 class="font-display text-lg font-bold text-ocean-900">{s.h}</h3>
-            {s.p.map((para) => <p class="mt-2 text-sm leading-relaxed text-ocean-900/80 sm:text-base">{para}</p>)}
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <FaqAccordion title={faqTitle} faqs={faqs} />
-
-    {related.length > 0 && (
-      <section class="rounded-3xl border border-ocean-900/10 bg-sand-50 p-6 sm:p-8">
-        <h2 class="font-display text-xl font-extrabold text-ocean-900">{relatedTitle}</h2>
-        <div class="mt-4 flex flex-wrap gap-2">
-          {related.map((r) => (
-            <a href={r.href} class="rounded-full border border-ocean-900/15 bg-white px-4 py-2 text-sm font-bold text-ocean-900 transition hover:border-coral-500 hover:text-coral-600">
-              {r.label}
-            </a>
+  <!-- SEO Ratgeber & FAQPage Schema -->
+  <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8 lg:col-span-7">
+        <h2 class="font-display text-2xl font-extrabold text-ocean-900">{seoTitle}</h2>
+        <div class="mt-4 space-y-3 text-sm leading-relaxed text-ocean-900/80 sm:text-base">
+          {seoParagraphs.map((p) => (
+            <p>{p}</p>
           ))}
         </div>
-      </section>
-    )}
 
-    <nav aria-label="Weitere Reise-Sparten" class="rounded-3xl bg-ocean-900 p-6 sm:p-8">
-      <h2 class="font-display text-xl font-extrabold text-white">Alles für deine Reise – direkt online buchen</h2>
-      <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {others.map((s) => (
-          <a href={s.path} class="rounded-2xl bg-white/10 p-4 text-white transition hover:bg-white/20">
-            <span class="text-2xl" aria-hidden="true">{s.icon}</span>
-            <span class="mt-1 block font-display text-base font-bold">{s.label}</span>
-            <span class="mt-0.5 block text-xs text-white/75">{s.short}</span>
-          </a>
-        ))}
+        <div class="mt-7 border-t border-ocean-900/10 pt-5">
+          <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+            Weitere Reisesparten auf www.verduften.de
+          </h3>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {otherSparten.map((s) => (
+              <a
+                href={s.path}
+                class="rounded-full bg-sand-100 px-3.5 py-1.5 text-xs font-bold text-ocean-900 transition hover:bg-coral-500 hover:text-white"
+              >
+                {s.icon} {s.label}
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
-    </nav>
-  </div>
 
-  <script is:inline>
-    document.addEventListener('click', function (e) {
-      var btn = e.target && e.target.closest ? e.target.closest('[data-ibe-chip]') : null;
-      if (!btn) return;
-      var url = btn.getAttribute('data-url');
-      var badge = btn.getAttribute('data-badge');
-      if (typeof window.verduftenUpdateIbe === 'function') {
-        window.verduftenUpdateIbe(url, badge ? [badge] : [], true);
-      } else {
-        window.open(url, '_blank', 'noopener');
-      }
-      document.querySelectorAll('[data-ibe-chip]').forEach(function (b) {
-        b.classList.remove('ring-2', 'ring-coral-500');
-      });
-      btn.classList.add('ring-2', 'ring-coral-500');
-    });
-  </script>
+      <div class="lg:col-span-5">
+        <FaqAccordion title={`Häufige Fragen: ${headline}`} faqs={faqs} />
+      </div>
+    </div>
+  </section>
 </BaseLayout>

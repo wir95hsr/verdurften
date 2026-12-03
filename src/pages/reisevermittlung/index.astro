@@ -5,84 +5,76 @@ import { LEGAL_CONFIG } from '../../data/legalConfig';
 import { TRAVIANET_OPERATORS } from '../../utils/travianet';
 
 const { company, broker, portalDomain } = LEGAL_CONFIG;
-const link = 'font-bold text-coral-600 hover:underline';
-
-const steps = [
-  { t: 'Reise suchen', d: `Du wählst auf ${portalDomain} Reiseart, Ziel, Abflughafen und Reisezeitraum – direkt in der eingebundenen Buchungsmaske oder über unsere Zielseiten.` },
-  { t: 'Verfügbarkeit prüfen', d: 'Die Buchungsmaske zeigt dir tagesaktuelle Angebote der Reiseveranstalter. Verbindlich sind Preis und Verfügbarkeit, die dir dort nach der Prüfung angezeigt werden.' },
-  { t: 'Online buchen', d: `Du gibst deine Reisedaten direkt in der Buchungsmaske ein. Die Buchung wird durch die ${broker.name} als Reisevermittler für den gewählten Reiseveranstalter abgewickelt.` },
-  { t: 'Buchungsbestätigung', d: 'Du erhältst die Buchungsbestätigung und die Reiseunterlagen vom Veranstalter bzw. Vermittler. Dort sind dein Vertragspartner und die Reisebedingungen genannt.' },
-];
 ---
 
 <BaseLayout
   title="Vermittlung & Buchungsablauf | www.verduften.de"
-  description="So läuft die Buchung auf www.verduften.de ab: Online-Reiseportal der ZAQQ GmbH, Vermittlung durch die travianet GmbH für die Reiseveranstalter alltours, DERTOUR, ITS, Jahn Reisen, vtours und Schauinsland-Reisen."
+  description="Transparente Informationen zum Buchungsablauf, der Rolle der ZAQQ GmbH, der Reisevermittlung durch die travianet GmbH (A-30562-0) und unseren Reisepartnern."
+  noindex={true}
 >
   <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-    <Breadcrumbs items={[{ label: 'Startseite', href: '/' }, { label: 'Vermittlung & Buchungsablauf' }]} />
+    <Breadcrumbs
+      items={[
+        { label: 'Startseite', href: '/' },
+        { label: 'Vermittlung & Buchungsablauf' },
+      ]}
+    />
 
     <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-10">
-      <span class="inline-flex items-center rounded-full bg-lagoon-50 px-3 py-1 text-xs font-extrabold text-lagoon-600 uppercase">
-        ✓ Direkt online buchen
+      <span class="inline-flex items-center rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-700 uppercase">
+        ✓ 100 % Transparent &amp; Sicher
       </span>
-      <h1 class="mt-3 font-display text-3xl font-extrabold text-ocean-900">Vermittlung &amp; Buchungsablauf</h1>
+      <h1 class="mt-3 font-display text-3xl font-extrabold text-ocean-900">
+        Vermittlung &amp; Buchungsablauf auf {portalDomain}
+      </h1>
       <p class="mt-2 text-sm text-ocean-900/65">
-        Wer ist wer bei deiner Buchung auf {portalDomain}? Transparent erklärt.
+        So funktioniert deine Reisebuchung über unser Online-Reiseportal – ohne Aufpreis und mit vollem Reiseschutz.
       </p>
 
       <div class="mt-6 space-y-6 text-sm leading-relaxed text-ocean-900/80">
         <section>
-          <h2 class="font-display text-lg font-bold text-ocean-900">1. So läuft die Buchung ab</h2>
-          <ol class="mt-3 space-y-3">
-            {steps.map((s, i) => (
-              <li class="flex gap-3 rounded-2xl border border-ocean-900/10 bg-sand-50 p-4">
-                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ocean-900 text-xs font-extrabold text-white">{i + 1}</span>
-                <div>
-                  <strong class="text-ocean-900">{s.t}</strong>
-                  <p class="mt-0.5">{s.d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section>
-          <h2 class="font-display text-lg font-bold text-ocean-900">2. Die Rollen im Überblick</h2>
-          <ul class="mt-2 list-disc space-y-2 pl-5">
-            <li><strong>{company.name}</strong> betreibt das Online-Reiseportal {portalDomain}, stellt Informationen und die Zugänge zu den Buchungsmasken bereit. Die {company.name} ist <strong>kein Reiseveranstalter</strong> (§ 651a BGB).</li>
-            <li><strong>{broker.name}</strong> ({broker.street}, {broker.postalCode} {broker.city}) ist technischer und vertraglicher Reisevermittler für unsere Agentur-ID {broker.agencyId} und wickelt Vermittlung und Buchung ab.</li>
-            <li>Der <strong>Reiseveranstalter bzw. Leistungsträger</strong> ist dein Vertragspartner und erbringt die Reise.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2 class="font-display text-lg font-bold text-ocean-900">3. Unsere Reisepartner</h2>
-          <p class="mt-2">Über die Buchungsmasken buchst du Reisen unter anderem bei diesen Reiseveranstaltern:</p>
-          <ul class="mt-3 flex flex-wrap gap-2">
-            {TRAVIANET_OPERATORS.map((o) => (
-              <li class="rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-ocean-900">{o.name}</li>
-            ))}
-          </ul>
-          <p class="mt-3">Hinzu kommen je nach Sparte Reedereien sowie Flug- und Mietwagenanbieter.</p>
-        </section>
-
-        <section>
-          <h2 class="font-display text-lg font-bold text-ocean-900">4. Entstehen für mich Mehrkosten?</h2>
-          <p class="mt-2">Für die Vermittlung erhält die {company.name} vom Vermittler eine Provision; für Kunden entstehen keine Mehrkosten. Du zahlst den in der Buchungsmaske angezeigten Preis.</p>
-        </section>
-
-        <section>
-          <h2 class="font-display text-lg font-bold text-ocean-900">5. Fragen zu deiner Buchung</h2>
+          <h2 class="font-display text-lg font-bold text-ocean-900">1. Deine Reiseauswahl auf {portalDomain}</h2>
           <p class="mt-2">
-            Bei Fragen zu einer Buchung wende dich an die {broker.name} bzw. den Veranstalter laut Buchungsbestätigung – im
-            <a href={broker.shopUrl} target="_blank" rel="noopener" class={link}>Reiseshop</a> findest du Kontakt und Rückrufservice. Fragen zum Portal beantworten wir unter
-            <a href={company.emailHref} class={link}>{company.email}</a> oder <a href={company.phoneHref} class={link}>{company.phone}</a>.
-          </p>
-          <p class="mt-2">
-            Weitere Informationen: <a href="/agb/" class={link}>AGB</a> · <a href="/widerruf/" class={link}>Widerruf &amp; Buchungshinweise</a> · <a href="/datenschutz/" class={link}>Datenschutz</a> · <a href="/impressum/" class={link}>Impressum</a>
+            Auf <strong>{portalDomain}</strong> (betrieben durch die {company.name}) findest du sorgfältig aufbereitete Informationen zu 15 Urlaubsländern, 45 Regionen, 155 Urlaubsorten, Ausflugstipps sowie hunderten geprüften Hotels und Sparten von der Pauschalreise bis zur Kreuzfahrt.
           </p>
         </section>
+
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">2. Vermittlung durch die {broker.name}</h2>
+          <p class="mt-2">
+            Sobald du auf einen Buchungsbutton klickst, gelangst du mit deinen gewählten Reisedaten direkt in die angebundene Buchungsstrecke der <strong>{broker.name}</strong> ({broker.street}, {broker.postalCode} {broker.city}, Agentur-ID {broker.agencyId}). Dort siehst du die tagesaktuelle Verfügbarkeit, wählst deinen verbindlichen Termin und schließt die Buchung direkt online mit dem jeweiligen Reiseveranstalter ab.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">3. Entstehen für mich Mehrkosten?</h2>
+          <p class="mt-2">
+            <strong>Nein – 0 € Aufpreis.</strong> Die {company.name} erhält für erfolgreich vermittelte Reisen eine Provision vom Vermittler. Der Reisepreis ist für dich exakt derselbe wie beim jeweiligen Veranstalter, inklusive gesetzlichem Reisesicherungsschein bei Pauschalreisen.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">4. Auswahl unserer angeschlossenen Reiseveranstalter</h2>
+          <p class="mt-2">
+            Über die Buchungsstrecke stehen dir etablierte Veranstalter mit deutschem Reiserecht zur Verfügung:
+          </p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {TRAVIANET_OPERATORS.map((op) => (
+              <span class="rounded-xl border border-ocean-900/10 bg-sand-50 px-3.5 py-2 font-display text-xs font-extrabold text-ocean-900">
+                {op.name}
+              </span>
+            ))}
+            <span class="rounded-xl border border-ocean-900/10 bg-sand-50 px-3.5 py-2 font-display text-xs font-extrabold text-ocean-900">
+              TUI / Gebeco / AIDA / MSC u. v. m.
+            </span>
+          </div>
+        </section>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-4 border-t border-ocean-900/10 pt-6 text-xs font-bold">
+        <a href="/impressum/" class="text-coral-600 hover:underline">Zum Impressum →</a>
+        <a href="/agb/" class="text-coral-600 hover:underline">Zu den AGB →</a>
+        <a href="/widerruf/" class="text-coral-600 hover:underline">Widerrufs- &amp; Buchungshinweise →</a>
       </div>
     </div>
   </article>

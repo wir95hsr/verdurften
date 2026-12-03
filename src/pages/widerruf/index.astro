@@ -4,59 +4,20 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { LEGAL_CONFIG } from '../../data/legalConfig';
 
 const { company, broker, portalDomain } = LEGAL_CONFIG;
-const link = 'font-bold text-coral-600 hover:underline';
-
-const sections: { h: string; p: string[]; box?: boolean }[] = [
-  {
-    h: `1. Kein Widerrufsrecht gegenüber der ${company.name}`,
-    p: [
-      `Die <strong>${company.name}</strong> betreibt <strong>${portalDomain}</strong> als Online-Reiseportal. Durch die bloße Nutzung der Website kommt kein entgeltlicher Vertrag mit der ${company.name} zustande; ein Widerrufsrecht gegenüber der ${company.name} besteht daher nicht.`,
-      `Dein Vertragspartner für eine gebuchte Reise ist der in der Buchungsmaske und in deiner Buchungsbestätigung genannte Reiseveranstalter bzw. Leistungsträger. Die Vermittlung erfolgt durch die ${broker.name}, ${broker.street}, ${broker.postalCode} ${broker.city}.`,
-    ],
-  },
-  {
-    h: '2. Ausnahme vom Widerrufsrecht: § 312g Abs. 2 Nr. 9 BGB',
-    box: true,
-    p: [
-      `Bei Verträgen über Reiseleistungen im Fernabsatz besteht nach § 312g Abs. 2 Nr. 9 BGB <strong>kein gesetzliches Widerrufsrecht</strong>, wenn der Vertrag eine Beherbergung zu anderen Zwecken als Wohnzwecken, die Beförderung von Waren, Kraftfahrzeugvermietung, Lieferung von Speisen und Getränken oder die Erbringung weiterer Dienstleistungen im Zusammenhang mit Freizeitbetätigungen vorsieht und für die Vertragserfüllung ein spezifischer Termin oder Zeitraum vertraglich vorgesehen ist. Das betrifft insbesondere Hotelbuchungen, Flüge, Mietwagen und Ausflugstickets mit festem Termin.`,
-      `Auch bei im Fernabsatz (online) geschlossenen <strong>Pauschalreiseverträgen</strong> im Sinne des § 651a BGB besteht nach § 312 Abs. 7 BGB grundsätzlich kein Widerrufsrecht nach den Vorschriften über Fernabsatzverträge. Stattdessen stehen dir die Rücktrittsrechte nach § 651h BGB zu (siehe Ziffer 3).`,
-    ],
-  },
-  {
-    h: '3. Rücktritt von der Pauschalreise (§ 651h BGB)',
-    p: [
-      `Als Reisender kannst du bei einer Pauschalreise jederzeit vor Reisebeginn vom Vertrag zurücktreten. Der Rücktritt ist gegenüber dem Reiseveranstalter zu erklären. Trittst du zurück, kann der Veranstalter eine angemessene Entschädigung verlangen, deren Höhe sich nach den Reisebedingungen (pauschalierte Stornokosten) richtet. Ohne Entschädigung kannst du zurücktreten, wenn am Bestimmungsort oder in dessen unmittelbarer Nähe unvermeidbare, außergewöhnliche Umstände auftreten, die die Durchführung der Reise oder die Beförderung erheblich beeinträchtigen (§ 651h Abs. 3 BGB).`,
-    ],
-  },
-  {
-    h: '4. Storno-, Umbuchungs- und Flex-Tarife',
-    p: [
-      `Viele Veranstalter und Leistungsträger bieten Flex-, Storno- oder Umbuchungstarife an. Die jeweiligen Konditionen, Fristen und Kosten werden dir in der Buchungsmaske vor Abschluss der Buchung angezeigt und ergeben sich aus den Reisebedingungen sowie der Buchungsbestätigung. Bitte prüfe diese vor der Buchung sorgfältig.`,
-    ],
-  },
-  {
-    h: '5. Ansprechpartner bei Fragen zur Buchung',
-    p: [
-      `Für Rückfragen zu einer bestehenden Buchung (Änderungen, Stornierung, Reiseunterlagen, Zahlung) wende dich bitte an die <strong>${broker.name}</strong> bzw. den Reiseveranstalter, wie in deiner Buchungsbestätigung angegeben. Im Reiseshop findest du Kontaktmöglichkeiten und einen Rückrufservice: <a href="${broker.shopUrl}" target="_blank" rel="noopener" class="${link}">Reiseshop der ${broker.name}</a>. Die Bedingungen des Vermittlers findest du <a href="${broker.termsUrl}" target="_blank" rel="noopener" class="${link}">hier</a>.`,
-      `Für allgemeine Fragen zum Portal erreichst du die ${company.name} unter <a href="${company.emailHref}" class="${link}">${company.email}</a> oder Tel. <a href="${company.phoneHref}" class="${link}">${company.phone}</a> (${company.phoneHours}).`,
-    ],
-  },
-  {
-    h: '6. Weitere Informationen',
-    p: [
-      `Wie die Buchung abläuft und welche Rolle ${company.name}, ${broker.name} und Reiseveranstalter haben, erklären wir unter <a href="/reisevermittlung/" class="${link}">Vermittlung &amp; Buchungsablauf</a>. Stand: ${LEGAL_CONFIG.lastUpdated}.`,
-    ],
-  },
-];
 ---
 
 <BaseLayout
-  title="Widerruf & Buchungshinweise (§ 312g Abs. 2 Nr. 9 BGB) | www.verduften.de"
-  description="Hinweise zum Widerrufsrecht bei Reiseleistungen (§ 312g Abs. 2 Nr. 9 BGB), Pauschalreise-Rücktritt (§ 651h BGB), Stornotarife und Ansprechpartner bei Buchungsrückfragen."
+  title="Widerrufs- & Buchungshinweise (§ 312g Abs. 2 Nr. 9 BGB) | www.verduften.de"
+  description="Verbraucherinformationen zum Widerrufsrecht bei Pauschalreisen, Flügen, Hotels, Kreuzfahrten, Ferienhäusern & Mietwagen gemäß § 312g Abs. 2 Nr. 9 BGB."
   noindex={true}
 >
   <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-    <Breadcrumbs items={[{ label: 'Startseite', href: '/' }, { label: 'Widerruf & Buchungshinweise' }]} />
+    <Breadcrumbs
+      items={[
+        { label: 'Startseite', href: '/' },
+        { label: 'Widerrufs- & Buchungshinweise' },
+      ]}
+    />
 
     <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 shadow-sm sm:p-10">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ocean-900/10 pb-6">
@@ -64,8 +25,12 @@ const sections: { h: string; p: string[]; box?: boolean }[] = [
           <span class="inline-flex items-center rounded-full bg-coral-50 px-3 py-1 text-xs font-extrabold text-coral-600 uppercase">
             Verbraucherinformation · § 312g Abs. 2 Nr. 9 BGB
           </span>
-          <h1 class="mt-2 font-display text-3xl font-extrabold text-ocean-900 sm:text-4xl">Widerrufs- &amp; Buchungshinweise</h1>
-          <p class="mt-1 text-xs font-medium text-ocean-900/60">Wichtige Hinweise vor jeder Buchung über {portalDomain} · Stand: {LEGAL_CONFIG.lastUpdated}</p>
+          <h1 class="mt-2 font-display text-3xl font-extrabold text-ocean-900 sm:text-4xl">
+            Widerrufs- &amp; Buchungshinweise
+          </h1>
+          <p class="mt-1 text-xs font-medium text-ocean-900/60">
+            Wichtige Hinweise vor jeder Reise- oder Ausflugsbuchung über {portalDomain} · Stand: {LEGAL_CONFIG.lastUpdated}
+          </p>
         </div>
 
         <nav class="flex flex-wrap gap-2 text-xs font-bold" aria-label="Rechtliche Seiten">
@@ -77,12 +42,100 @@ const sections: { h: string; p: string[]; box?: boolean }[] = [
       </div>
 
       <div class="mt-8 space-y-8 text-sm leading-relaxed text-ocean-900/85">
-        {sections.map((s) => (
-          <section class={s.box ? 'rounded-2xl border border-coral-500/25 bg-coral-50/50 p-5' : ''}>
-            <h2 class="font-display text-xl font-extrabold text-ocean-900">{s.h}</h2>
-            {s.p.map((t) => <p class="mt-2" set:html={t} />)}
-          </section>
-        ))}
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            1. Kein eigenes Widerrufsrecht gegenüber der {company.name}
+          </h2>
+          <p class="mt-2">
+            Die <strong>{company.name}</strong> betreibt <strong>{portalDomain}</strong> als kostenlos nutzbares Online-Reiseportal. Durch die Nutzung der Website kommt kein entgeltlicher Vertrag zwischen dir und der {company.name} zustande; ein gesondertes Widerrufsrecht gegenüber der {company.name} besteht daher nicht.
+          </p>
+          <p class="mt-2">
+            Dein Vertragspartner bei einer Reisebuchung ist stets der im Buchungsprozess genannte Reiseveranstalter bzw. Leistungsträger; die technische und vertragliche Reisevermittlung erfolgt durch die <strong>{broker.name}</strong> ({broker.street}, {broker.postalCode} {broker.city}, Agentur-ID {broker.agencyId}).
+          </p>
+        </section>
+
+        <section class="rounded-2xl border border-coral-500/25 bg-coral-50/50 p-5">
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            2. Gesetzliche Ausnahme vom 14-tägigen Widerrufsrecht bei Reisebuchungen (§ 312g Abs. 2 Nr. 9 BGB)
+          </h2>
+          <p class="mt-2">
+            Anders als beim Online-Kauf von Waren besteht bei der Online-Buchung von Reisen, Hotels, Ferienhäusern, Flügen, Kreuzfahrten, Mietwagen und termingebundenen Ausflügen <strong>grundsätzlich kein 14-tägiges Widerrufsrecht</strong>.
+          </p>
+          <p class="mt-2">
+            Nach <strong>§ 312g Abs. 2 Nr. 9 BGB</strong> besteht kein Widerrufsrecht bei Verträgen zur Erbringung von Dienstleistungen in den Bereichen:
+          </p>
+          <ul class="mt-2 list-disc space-y-1 pl-5 font-medium text-ocean-900">
+            <li>Beherbergung zu anderen Zwecken als zu Wohnzwecken (Hotel- &amp; Ferienhausbuchungen),</li>
+            <li>Beförderung von Personen (Flug- &amp; Kreuzfahrtbuchungen gemäß § 312 Abs. 2 Nr. 5 BGB),</li>
+            <li>Kraftfahrzeugvermietung (Mietwagen) sowie</li>
+            <li>Erbringung weiterer Dienstleistungen im Zusammenhang mit Freizeitbetätigungen (datierte Ausflüge &amp; Tickets),</li>
+          </ul>
+          <p class="mt-2">
+            wenn der Vertrag für die Erbringung einen spezifischen Termin oder Zeitraum vorsieht. Auch für <strong>Pauschalreiseverträge (§ 651a BGB)</strong> gilt im Fernabsatz gemäß § 312 Abs. 7 BGB kein allgemeines Widerrufsrecht, sondern das gesetzliche Rücktrittsrecht nach § 651h BGB.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            3. Stornierung, Umbuchung &amp; Flex-Tarife der Reiseveranstalter
+          </h2>
+          <p class="mt-2">
+            Viele Reiseveranstalter und Ticketpartner bieten dennoch flexible Storno- oder Umbuchungsoptionen an:
+          </p>
+          <ul class="mt-2 list-disc space-y-1.5 pl-5">
+            <li>
+              <strong>Flex-Tarife:</strong> Viele Veranstalter bieten zubuchbare Flex-Pakete oder kostenlos stornierbare Tarife an. Maßgeblich sind stets die Tarifdetails in der Buchungsstrecke vor Abschluss deiner Buchung.
+            </li>
+            <li>
+              <strong>Gesetzlicher Rücktritt vor Reisebeginn (§ 651h BGB):</strong> Bei Pauschalreisen kannst du jederzeit vor Reisebeginn vom Vertrag zurücktreten; der Reiseveranstalter kann eine angemessene Entschädigung (Stornopauschale gemäß seinen AGB) verlangen.
+            </li>
+            <li>
+              <strong>Ausflüge &amp; Tickets:</strong> Viele Touren und Eintrittskarten ermöglichen eine kostenfreie Stornierung bis 24 Stunden vor Beginn laut Angaben auf der jeweiligen Ticketseite.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            4. Ansprechpartner für Buchungs-, Umbuchungs- &amp; Stornierungsanfragen
+          </h2>
+          <p class="mt-2">
+            Da die {company.name} keinen Zugriff auf deine Buchungsdaten oder Reiseunterlagen hat, richte Anfragen zu bestehenden Buchungen, Umbuchungen oder Stornierungen bitte direkt an den in deiner Buchungsbestätigung genannten Ansprechpartner:
+          </p>
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
+              <h3 class="font-display text-sm font-extrabold text-ocean-900">
+                ✈️ Pauschalreisen, Hotels, Flüge, Kreuzfahrten &amp; Mietwagen
+              </h3>
+              <p class="mt-2 text-xs leading-relaxed text-ocean-900/75">
+                Zuständig ist die <strong>{broker.name}</strong> ({broker.street}, {broker.postalCode} {broker.city}) bzw. der in deiner Buchungsbestätigung genannte Reiseveranstalter. Den Kontakt und Rückruf-Service findest du direkt im{' '}
+                <a href={broker.shopUrl} target="_blank" rel="noopener noreferrer" class="font-bold text-coral-600 hover:underline">
+                  travianet-Reiseshop
+                </a>.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
+              <h3 class="font-display text-sm font-extrabold text-ocean-900">
+                ⛵ Ausflüge &amp; Eintrittskarten
+              </h3>
+              <p class="mt-2 text-xs leading-relaxed text-ocean-900/75">
+                Umbuchungen und Stornierungen von Aktivitäten erfolgen unmittelbar über dein Kundenkonto bzw. den Bestätigungslink des jeweiligen Ausflugspartners (GetYourGuide oder Viator).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
+          <h2 class="font-display text-lg font-extrabold text-ocean-900">
+            5. Kontakt für allgemeine Fragen zum Portal {portalDomain}
+          </h2>
+          <p class="mt-2 text-xs leading-relaxed text-ocean-900/80">
+            Bei technischen Hinweisen oder redaktionellen Rückfragen zu {portalDomain} erreichst du die <strong>{company.name}</strong> ({company.street}, {company.postalCode} {company.city}) per E-Mail unter{' '}
+            <a href={company.emailHref} class="font-bold text-coral-600 hover:underline">{company.email}</a> oder telefonisch unter{' '}
+            <a href={company.phoneHref} class="font-bold text-coral-600 hover:underline">{company.phone}</a> ({company.phoneHours}).
+          </p>
+        </section>
       </div>
     </div>
   </article>
