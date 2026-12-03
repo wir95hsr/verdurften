@@ -564,7 +564,7 @@ import { AIRPORTS } from '../../lib/travel';
             dealsGrid.innerHTML = matchedDeals
               .map((d) => {
                 const totalPrice = d.adjustedPrice * state.travelers;
-                const offerHref = `${d.offerUrl}?${buildOfferQuery(d.board, d.adjustedPrice)}`;
+                const offerHref = d.offerUrl;
                 return `
                   <article class="group flex flex-col overflow-hidden rounded-2xl border border-ocean-900/10 bg-white transition hover:-translate-y-0.5 deal-card-shadow">
                     <a href="${d.url}" class="relative block aspect-[16/10] overflow-hidden bg-ocean-900">
@@ -599,7 +599,7 @@ import { AIRPORTS } from '../../lib/travel';
                         </div>
                         <div class="flex flex-col gap-1.5">
                           <a href="${d.url}" class="rounded-xl bg-coral-500 px-3.5 py-2 text-center font-display text-xs font-bold text-white hover:bg-coral-600">Zum Deal →</a>
-                          <a href="${offerHref}" class="text-center text-[11px] font-bold text-lagoon-600 hover:underline">Partner-Preise</a>
+                          <a href="${offerHref}" target="_blank" rel="noopener noreferrer" class="text-center text-[11px] font-bold text-lagoon-600 hover:underline">Jetzt Reise buchen →</a>
                         </div>
                       </div>
                     </div>
@@ -616,8 +616,7 @@ import { AIRPORTS } from '../../lib/travel';
             hotelsGrid.innerHTML = matchedHotels
               .map((h) => {
                 const totalPrice = h.adjustedPrice * state.travelers;
-                const primaryBoard = state.boards[0] || h.boardTypes[0] || 'Halbpension';
-                const offerHref = `${h.offerUrl}?${buildOfferQuery(primaryBoard, h.adjustedPrice)}`;
+                const offerHref = h.offerUrl;
                 return `
                   <article class="group overflow-hidden rounded-2xl border border-ocean-900/10 bg-white transition hover:border-ocean-900/20 deal-card-shadow">
                     <div class="grid grid-cols-1 md:grid-cols-12">
@@ -662,8 +661,8 @@ import { AIRPORTS } from '../../lib/travel';
                           <a href="${h.url}" class="block w-full rounded-xl bg-ocean-900 px-3 py-2.5 text-center font-display text-xs font-bold text-white transition hover:bg-ocean-800">
                             Hotel &amp; Reiserechner →
                           </a>
-                          <a href="${offerHref}" class="block w-full rounded-xl bg-coral-500 px-3 py-2 text-center font-display text-xs font-bold text-white transition hover:bg-coral-600">
-                            Verfügbarkeit prüfen
+                          <a href="${offerHref}" target="_blank" rel="noopener noreferrer" class="block w-full rounded-xl bg-coral-500 px-3 py-2 text-center font-display text-xs font-bold text-white transition hover:bg-coral-600">
+                            Jetzt Reise buchen →
                           </a>
                         </div>
                       </div>

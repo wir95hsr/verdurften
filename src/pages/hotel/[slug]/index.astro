@@ -4,7 +4,7 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import DealCard from '../../../components/DealCard.astro';
 import HotelCard from '../../../components/HotelCard.astro';
 import NativeBookingBar from '../../../components/NativeBookingBar.astro';
-import { travianetHotelUrl } from '../../../utils/travianet';
+import { TRAVIANET_CLIENT_CONFIG, travianetHotelUrl } from '../../../utils/travianet';
 import {
   formatPrice,
   getCitiesByRegion,
@@ -47,6 +47,11 @@ const boardOptions = getHotelBoardOptionsWithSurcharge(hotel);
 
 const calcBootstrap = {
   slug: hotel.slug,
+  hotelName: hotel.name,
+  baseUrl: TRAVIANET_CLIENT_CONFIG.baseUrl,
+  affiliateId: TRAVIANET_CLIENT_CONFIG.id,
+  cntry: TRAVIANET_CLIENT_CONFIG.countryMap[country.slug] ?? '',
+  rgn: TRAVIANET_CLIENT_CONFIG.regionMap[region.slug]?.rgn ?? '',
   basePriceFrom: hotel.priceFrom,
   rooms: hotel.roomTypes,
   boards: boardOptions,
@@ -405,10 +410,10 @@ const hotelSchema = {
               id="hotel-offer-cta"
               href={travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug })}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="noopener noreferrer"
               class="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-coral-500 font-display text-sm font-extrabold text-white shadow-lg shadow-coral-500/25 transition hover:bg-coral-600"
             >
-              <span>Termine &amp; Zimmer wählen</span>
+              <span>Jetzt Reise buchen</span>
               <span>→</span>
             </a>
 
@@ -622,7 +627,28 @@ const hotelSchema = {
         }
 
         if (ctaEl) {
-          ctaEl.setAttribute('href', cfg.directUrl || '#');
+          const apMap = {
+            frankfurt: 'FRA', münchen: 'MUC', muenchen: 'MUC', düsseldorf: 'DUS', duesseldorf: 'DUS',
+            berlin: 'BER', hamburg: 'HAM', leipzig: 'LEJ', köln: 'CGN', koeln: 'CGN',
+            'köln/bonn': 'CGN', stuttgart: 'STR', hannover: 'HAJ', nürnberg: 'NUE', nuernberg: 'NUE',
+            wien: 'VIE', zürich: 'ZRH',
+          };
+          const apFirst = String(airportName || '').split('(')[0].trim().toLowerCase();
+          const dep = apMap[apFirst] || apMap[apFirst.split(' ')[0]] || (/^[A-Za-z]{3}$/.test(airportName) ? airportName.toUpperCase() : '');
+          const dur = selectedDays <= 4 ? '2,3' : selectedDays === 5 ? '4,5' : selectedDays <= 8 ? '7' : selectedDays <= 12 ? '9,12' : '14';
+          const bLow = String(boardName || '').toLowerCase();
+          const meal = bLow.includes('all inclusive') ? 'AI' : bLow.includes('vollpension') ? 'FB' : bLow.includes('halbpension') ? 'HB' : bLow.includes('frühstück') ? 'BF' : bLow.includes('ohne') ? 'OS' : '';
+          const params = ['ngn=package'];
+          if (cfg.cntry) params.push(`cntry=${encodeURIComponent(cfg.cntry)}`);
+          if (cfg.rgn) params.push(`rgn=${encodeURIComponent(cfg.rgn)}`);
+          if (dep) params.push(`dep=${encodeURIComponent(dep)}`);
+          params.push(`dur=${encodeURIComponent(dur)}`);
+          if (meal) params.push(`meal=${encodeURIComponent(meal)}`);
+          if (cfg.hotelName) params.push(`htln=${encodeURIComponent(cfg.hotelName)}`);
+          params.push(`trvlr=${encodeURIComponent(String(travelers))}`);
+          const base = cfg.baseUrl || 'https://www.travelsystem.de/travelshops/8/';
+          const id = cfg.affiliateId || 'A-30562-0';
+          ctaEl.setAttribute('href', `${base}booking.php?id=${id}&ibe=tbe&cur=#/hotel?${params.join('&')}`);
         }
       }
 
