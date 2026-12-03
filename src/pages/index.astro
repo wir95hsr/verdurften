@@ -3,8 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SearchMask from '../components/SearchMask.astro';
 import DealCard from '../components/DealCard.astro';
 import HotelCard from '../components/HotelCard.astro';
-import SpecialsIbe from '../components/SpecialsIbe.astro';
+import TravianetIbe from '../components/TravianetIbe.astro';
 import LiveHotelCard from '../components/LiveHotelCard.astro';
+import { travianetSiteUrl } from '../utils/travianet';
 import {
   getFeaturedLiveHotels,
   specialsStats,
@@ -340,12 +341,12 @@ const popularExcursionGuides = [
     </div>
   </section>
 
-  <!-- EINGEBETTETE LIVE-BUCHUNGSMASCHINE (Specials.de / Ypsilon.Net IBE) -->
-  <SpecialsIbe
-    params={{ regionId: '133', duration: '7-7', adults: 2 }}
+  <!-- EINGEBETTETE DIREKTBUCHUNGSMASCHINE (travianet A-30562-0) -->
+  <TravianetIbe
+    src={travianetSiteUrl('pauschal')}
     title="Direkt online buchen: Echte Tagespreise aller Veranstalter"
-    subtitle="Filtere oben in der Suchmaske oder direkt hier in der Live-Buchungsmaschine — inkl. Echtzeit-Verfügbarkeit für Pauschalreisen & Nur-Hotel."
-    badge="⚡ Specials.de Live-IBE · Sofort buchbar"
+    subtitle="Filtere oben in der Suchmaske oder wähle direkt hier Termine, Zimmer und Verpflegung für deine Reise."
+    badge="🛎️ Direkt online buchen · travianet A-30562-0"
   />
 
   <!-- ECHTE LIVE-HOTELS AUS SPECIALS.DE (354 synchronisierte Hotels, 600px Bilder, HolidayCheck-%) -->
@@ -362,8 +363,8 @@ const popularExcursionGuides = [
           Echte Veranstalter-Angebote mit Original-Hotelbildern, HolidayCheck-Weiterempfehlung und direkter Hotel-IBE-Anbindung.
         </p>
       </div>
-      <a href="#live-buchungsmaschine" class="text-sm font-bold text-coral-600 hover:underline">
-        Alle {specialsStats.totalApiRegions} Regionen in der Live-Suche prüfen ↑
+      <a href="#buchung" class="text-sm font-bold text-coral-600 hover:underline">
+        Alle {specialsStats.totalApiRegions} Regionen in der Buchungsmaske prüfen ↑
       </a>
     </div>
 

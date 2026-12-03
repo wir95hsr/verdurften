@@ -4,8 +4,9 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../components/HotelCard.astro';
 import DealCard from '../../../components/DealCard.astro';
 import FaqAccordion from '../../../components/FaqAccordion.astro';
-import SpecialsIbe from '../../../components/SpecialsIbe.astro';
+import TravianetIbe from '../../../components/TravianetIbe.astro';
 import LiveHotelCard from '../../../components/LiveHotelCard.astro';
+import { travianetCountryUrl, travianetRegionUrl, travianetThemeOptions } from '../../../utils/travianet';
 import {
   getLiveCountryConfig,
   getLiveHotelsByTheme,
@@ -185,18 +186,15 @@ const pageSchema = {
     </div>
   </section>
 
-  <!-- Live-Buchungsmaschine vorkonfiguriert für Thema × Ziel -->
-  <SpecialsIbe
-    params={{
-      ...themeIbeParams,
-      regionId: destLiveRegion?.regionId || destLiveCountry?.primaryRegionId,
-      countryId: destLiveRegion?.countryId || destLiveCountry?.countryId,
-      duration: themeIbeParams.duration || '7-7',
-      adults: 2,
-    }}
+  <!-- Direktbuchungsmaschine vorkonfiguriert für Thema × Ziel (travianet A-30562-0) -->
+  <TravianetIbe
+    src={dest.type === 'country'
+      ? travianetCountryUrl(dest.slug, travianetThemeOptions(theme.slug))
+      : travianetRegionUrl(dest.slug, travianetThemeOptions(theme.slug))}
     title={`Live-Angebote: ${theme.name} in ${dest.name}`}
     subtitle={`Alle aktuellen ${theme.name}-Angebote für ${dest.name} (${dest.countryName}) mit tagesaktuellen Preisen direkt online buchen.`}
-    badge={`⚡ Live-IBE · ${theme.name} · ${dest.name}`}
+    badge={`🛎️ Direkt online buchen · ${theme.name} · ${dest.name}`}
+    badges={[theme.name, dest.name]}
   />
 
   <!-- Echte Live-Hotels für Thema × Ziel -->

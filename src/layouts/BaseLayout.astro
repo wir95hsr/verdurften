@@ -173,6 +173,36 @@ const escapeDeals = deals
             </div>
           </div>
 
+          <!-- Sparten Mega-Dropdown -->
+          <div class="group relative">
+            <button
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500 xl:px-3"
+            >
+              <span>Reisearten</span>
+              <svg class="h-4 w-4 text-ocean-900/50 transition group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div class="invisible absolute left-0 top-full z-50 w-[440px] translate-y-2 rounded-2xl border border-ocean-900/10 bg-white p-4 opacity-0 shadow-2xl shadow-ocean-950/15 transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+              <div class="mb-2.5 border-b border-ocean-900/10 pb-2">
+                <span class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+                  Alle Reisesparten direkt online buchen
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <a href="/pauschalreisen/" class="rounded-xl px-3 py-2 text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500">✈️ Pauschalreisen</a>
+                <a href="/last-minute/" class="rounded-xl px-3 py-2 text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500">🔥 Last Minute</a>
+                <a href="/hotels/" class="rounded-xl px-3 py-2 text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500">🏨 Nur Hotel</a>
+                <a href="/fluege/" class="rounded-xl px-3 py-2 text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500">🛫 Flüge</a>
+                <a href="/kreuzfahrten/" class="rounded-xl px-3 py-2 text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500">🚢 Kreuzfahrten</a>
+                <a href="/ferienhaeuser/" class="rounded-xl px-3 py-2 text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500">🏡 Ferienhäuser</a>
+                <a href="/mietwagen/" class="rounded-xl px-3 py-2 text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500">🚗 Mietwagen</a>
+                <a href="/parken-am-flughafen/" class="rounded-xl px-3 py-2 text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500">🅿️ Parken am Flughafen</a>
+              </div>
+            </div>
+          </div>
+
           <a
             href="/pauschalreisen/"
             class="whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500 xl:px-3"
@@ -255,6 +285,12 @@ const escapeDeals = deals
           <a href="/suche/" class="rounded-xl px-3 py-2 text-sm font-bold text-ocean-900 hover:bg-sand-100">🔍 Alle Angebote suchen</a>
           <a href="/pauschalreisen/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">✈️ Pauschalreisen</a>
           <a href="/last-minute/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">🔥 Last Minute Deals</a>
+          <a href="/hotels/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">🏨 Hotels &amp; Eigenanreise</a>
+          <a href="/fluege/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">🛫 Flüge</a>
+          <a href="/kreuzfahrten/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">🚢 Kreuzfahrten</a>
+          <a href="/ferienhaeuser/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">🏡 Ferienhäuser</a>
+          <a href="/mietwagen/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">🚗 Mietwagen</a>
+          <a href="/parken-am-flughafen/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">🅿️ Parken am Flughafen</a>
           <a href="/all-inclusive/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">🍹 All Inclusive</a>
           <a href="/familienurlaub/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">👨‍👩‍👧‍👦 Familienurlaub</a>
           <a href="/adults-only/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">🌅 Adults Only</a>
@@ -388,7 +424,7 @@ const escapeDeals = deals
       <slot />
     </main>
 
-    <!-- Global Footer with Legal Links & Affiliate/Broker Disclaimer -->
+    <!-- Global Footer with Legal Links & Broker Disclaimer -->
     <Footer />
 
     <script is:inline>

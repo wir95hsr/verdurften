@@ -4,8 +4,9 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../components/HotelCard.astro';
 import DealCard from '../../../components/DealCard.astro';
 import FaqAccordion from '../../../components/FaqAccordion.astro';
-import SpecialsIbe from '../../../components/SpecialsIbe.astro';
+import TravianetIbe from '../../../components/TravianetIbe.astro';
 import LiveHotelCard from '../../../components/LiveHotelCard.astro';
+import { travianetCountryUrl, travianetRegionUrl } from '../../../utils/travianet';
 import {
   getLiveCountryConfig,
   getLiveHotelsForDestination,
@@ -182,18 +183,15 @@ const destSchema = {
     </div>
   </section>
 
-  <!-- Live-Buchungsmaschine vorkonfiguriert für Abflughafen × Ziel -->
-  <SpecialsIbe
-    params={{
-      departures: airport.code,
-      regionId: destLiveRegion?.regionId || destLiveCountry?.primaryRegionId,
-      countryId: destLiveRegion?.countryId || destLiveCountry?.countryId,
-      duration: '7-7',
-      adults: 2,
-    }}
+  <!-- Direktbuchungsmaschine vorkonfiguriert für Abflughafen × Ziel (travianet A-30562-0) -->
+  <TravianetIbe
+    src={dest.type === 'country'
+      ? travianetCountryUrl(dest.slug, { dep: airport.code })
+      : travianetRegionUrl(dest.slug, { dep: airport.code })}
     title={`Live-Flugpauschalreisen ab ${airport.name} (${airport.code}) nach ${dest.name}`}
     subtitle={`Alle Direkt- & Umsteigeverbindungen ab ${airport.name} (${airport.code}) nach ${dest.name} mit tagesaktuellen Preisen direkt online buchen.`}
-    badge={`⚡ Live-IBE · ✈️ Abflug ${airport.code} → ${dest.name}`}
+    badge={`🛎️ Direkt online buchen · ✈️ Abflug ${airport.code} → ${dest.name}`}
+    badges={[`✈️ Abflug ${airport.code}`, dest.name]}
   />
 
   <!-- Echte Live-Hotels ab diesem Flughafen -->

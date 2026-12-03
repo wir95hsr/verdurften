@@ -5,8 +5,9 @@ import DealCard from '../../../../components/DealCard.astro';
 import HotelCard from '../../../../components/HotelCard.astro';
 import FaqAccordion from '../../../../components/FaqAccordion.astro';
 import DestinationInfoTabs from '../../../../components/DestinationInfoTabs.astro';
-import SpecialsIbe from '../../../../components/SpecialsIbe.astro';
+import TravianetIbe from '../../../../components/TravianetIbe.astro';
 import LiveHotelCard from '../../../../components/LiveHotelCard.astro';
+import { travianetRegionUrl } from '../../../../utils/travianet';
 import { getLiveHotelsByRegion, getLiveRegionConfig } from '../../../../lib/specials';
 import {
   formatPrice,
@@ -130,17 +131,13 @@ const regionSchema = {
     </div>
   </section>
 
-  <!-- Live-Buchungsmaschine vorkonfiguriert für diese Region -->
-  <SpecialsIbe
-    params={{
-      regionId: regionLiveConfig?.regionId,
-      countryId: regionLiveConfig?.countryId,
-      duration: '7-7',
-      adults: 2,
-    }}
+  <!-- Direktbuchungsmaschine vorkonfiguriert für diese Region (travianet A-30562-0) -->
+  <TravianetIbe
+    src={travianetRegionUrl(region.slug)}
     title={`Live-Preise & Verfügbarkeit für ${region.name}`}
     subtitle={`Alle aktuellen Pauschalreisen und Hotels in ${region.name} (${country.name}) live prüfen und direkt online buchen.`}
-    badge={`⚡ Live-IBE · ${region.name}`}
+    badge={`🛎️ Direkt online buchen · ${region.name}`}
+    badges={[`📍 ${region.name}`, `${country.flag} ${country.name}`]}
   />
 
   <!-- Echte Live-Hotels in dieser Region -->

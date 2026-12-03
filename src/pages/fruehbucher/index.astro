@@ -2,8 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import DealCard from '../../components/DealCard.astro';
-import SpecialsIbe from '../../components/SpecialsIbe.astro';
+import TravianetIbe from '../../components/TravianetIbe.astro';
 import LiveHotelCard from '../../components/LiveHotelCard.astro';
+import { travianetBookingUrl } from '../../utils/travianet';
 import { getFeaturedLiveHotels } from '../../lib/specials';
 import { countries, formatPrice, getEarlyBirdDeals } from '../../lib/travel';
 
@@ -44,11 +45,12 @@ const maxDiscount = Math.max(...earlyDeals.map((d) => d.discountPercent));
     </div>
   </section>
 
-  <SpecialsIbe
-    params={{ duration: '7-10', minRecommrate: 85, adults: 2 }}
+  <TravianetIbe
+    src={travianetBookingUrl({ ddate: 90 })}
     title="Frühbucher 2027 – Direkt online buchen"
-    subtitle="Prüfe tagesaktuelle Frühbucher-Kontingente mit mindestens 85 % HolidayCheck-Weiterempfehlung und buche direkt online."
-    badge="⚡ Live-IBE · 📅 Frühbucher 2027"
+    subtitle="Prüfe tagesaktuelle Frühbucher-Kontingente und buche dein Wunschhotel direkt online."
+    badge="🛎️ Direkt online buchen · 📅 Frühbucher 2027"
+    badges={['📅 Frühbucher 2027', '✈️ Pauschalreisen']}
   />
 
   <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">

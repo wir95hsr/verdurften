@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import SpecialsIbe from '../../../components/SpecialsIbe.astro';
+import TravianetIbe from '../../../components/TravianetIbe.astro';
+import { travianetHotelUrl } from '../../../utils/travianet';
 import LiveHotelCard from '../../../components/LiveHotelCard.astro';
 import ExcursionCard from '../../../components/ExcursionCard.astro';
 import {
@@ -174,27 +175,23 @@ const hotelSchema = {
           </div>
 
           <a
-            href="#live-buchungsmaschine"
+            href="#buchung"
             class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-lg shadow-coral-500/25 transition hover:bg-coral-600"
           >
-            <span>Termine &amp; Zimmer live prüfen ↓</span>
+            <span>Termine &amp; Zimmer wählen →</span>
           </a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Preconfigured Embedded Live-IBE for THIS GIATA Hotel -->
-  <SpecialsIbe
-    params={{
-      giataId: hotel.giata_id,
-      regionId: hotel.region_id,
-      duration: `${hotel.duration}-${hotel.duration}`,
-      adults: 2,
-    }}
+  <!-- Preconfigured Embedded Travianet-IBE for THIS Hotel -->
+  <TravianetIbe
+    src={travianetHotelUrl({ name: hotel.hotel_name, regionSlug: region?.slug, countrySlug: country?.slug }, { dur: String(hotel.duration || 7) })}
     title={`Live-Verfügbarkeit & Direktbuchung: ${hotel.hotel_name}`}
-    subtitle={`Wähle deinen Wunschflughafen, Reisedatum, Verpflegung und Zimmerkategorie direkt in der Live-Buchungsmaschine für das ${hotel.hotel_name}.`}
-    badge={`🏨 Live-Hotel-IBE · GIATA #${hotel.giata_id}`}
+    subtitle={`Wähle deinen Wunschflughafen, Reisedatum, Verpflegung und Zimmerkategorie direkt in der Buchungsmaske für das ${hotel.hotel_name}.`}
+    badge={`🏨 Direkt online buchen · ${hotel.region_name}`}
+    badges={[`🏨 ${hotel.hotel_name}`, `📍 ${hotel.region_name}`]}
   />
 
   <!-- Regional Cities & Excursions -->

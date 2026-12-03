@@ -4,8 +4,9 @@ import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../../../components/HotelCard.astro';
 import ExcursionCard from '../../../../../components/ExcursionCard.astro';
 import FaqAccordion from '../../../../../components/FaqAccordion.astro';
-import SpecialsIbe from '../../../../../components/SpecialsIbe.astro';
+import TravianetIbe from '../../../../../components/TravianetIbe.astro';
 import LiveHotelCard from '../../../../../components/LiveHotelCard.astro';
+import { travianetRegionUrl } from '../../../../../utils/travianet';
 import {
   getLiveCityId,
   getLiveHotelsByCity,
@@ -173,17 +174,13 @@ const citySchema = {
     </div>
   </section>
 
-  <!-- Live-Buchungsmaschine vorkonfiguriert für diesen Urlaubsort -->
-  <SpecialsIbe
-    params={{
-      regionId: regionLiveConfig?.regionId,
-      cityId: liveCityId,
-      duration: '7-7',
-      adults: 2,
-    }}
+  <!-- Direktbuchungsmaschine vorkonfiguriert für diesen Urlaubsort (travianet A-30562-0) -->
+  <TravianetIbe
+    src={travianetRegionUrl(region.slug)}
     title={`Live-Angebote & Hotels in ${city.name} (${region.name})`}
     subtitle={`Alle verfügbaren Pauschalreisen und Hotels rund um ${city.name} ab deinem Wunschflughafen direkt online buchen.`}
-    badge={`⚡ Live-IBE · 📍 ${city.name}`}
+    badge={`🛎️ Direkt online buchen · 📍 ${city.name}`}
+    badges={[`📍 ${city.name}`, region.name]}
   />
 
   <!-- Echte Live-Hotels rund um diesen Ort -->

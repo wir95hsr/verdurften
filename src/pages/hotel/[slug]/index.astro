@@ -3,7 +3,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import DealCard from '../../../components/DealCard.astro';
 import HotelCard from '../../../components/HotelCard.astro';
-import SpecialsIbe from '../../../components/SpecialsIbe.astro';
+import TravianetIbe from '../../../components/TravianetIbe.astro';
+import { travianetHotelUrl } from '../../../utils/travianet';
 import { getLiveHotelsByRegion, getLiveRegionConfig } from '../../../lib/specials';
 import {
   formatPrice,
@@ -398,17 +399,19 @@ const hotelSchema = {
                 </span>
               </div>
               <p class="mt-2 text-[11px] font-medium text-ocean-900/60">
-                p. P. inkl. Flug · Weiterleitung zum Veranstalter
+                p. P. inkl. Flug · Direkt online buchen
               </p>
             </div>
 
-            <!-- Real Partner Redirect CTA -->
+            <!-- Direkter travianet Buchungs-CTA -->
             <a
               id="hotel-offer-cta"
-              href={`/angebot/${hotel.slug}/?airport=${encodeURIComponent(departureAirports[0] ?? 'Frankfurt')}&days=7&board=${encodeURIComponent(boardOptions[0]?.label ?? 'Halbpension')}&room=${encodeURIComponent(hotel.roomTypes[0]?.name ?? 'Doppelzimmer')}&travelers=2&price=${hotel.priceFrom}&total=${hotel.priceFrom * 2}`}
+              href={travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug })}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
               class="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-coral-500 font-display text-sm font-extrabold text-white shadow-lg shadow-coral-500/25 transition hover:bg-coral-600"
             >
-              <span>Verfügbarkeit &amp; Preise prüfen</span>
+              <span>Termine &amp; Zimmer wählen</span>
               <span>→</span>
             </a>
 
@@ -440,20 +443,15 @@ const hotelSchema = {
       </aside>
     </div>
 
-    <!-- Live-Buchungsmaschine direkt auf der Hotel-Seite -->
+    <!-- Direktbuchungsmaschine direkt auf der Hotel-Seite -->
     <div class="mt-14">
-      <SpecialsIbe
+      <TravianetIbe
         compact
-        params={{
-          giataId: matchedLiveHotel?.giata_id,
-          regionId: regionLiveConfig?.regionId,
-          category: Math.floor(hotel.stars),
-          duration: '7-7',
-          adults: 2,
-        }}
+        src={travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug })}
         title={`Live-Verfügbarkeit & Direktbuchung: ${hotel.name} & ${region.name}`}
-        subtitle={`Prüfe tagesaktuelle Flug- & Hotelkombinationen für ${hotel.stars}-Sterne-Hotels in ${region.name} live über Specials.de.`}
-        badge={matchedLiveHotel ? `🏨 Live-Hotel-IBE · GIATA #${matchedLiveHotel.giata_id}` : `⚡ Live-IBE · ${region.name}`}
+        subtitle={`Prüfe tagesaktuelle Flug- & Hotelkombinationen für ${hotel.name} in ${region.name} und buche direkt online.`}
+        badge={`🏨 Direkt online buchen · ${region.name}`}
+        badges={[`🏨 ${hotel.name}`, `📍 ${region.name}`]}
       />
     </div>
 

@@ -1,5 +1,6 @@
 ---
 import { AIRPORTS, BOARD_OPTIONS, DURATIONS, TRAVELER_OPTIONS, deals } from '../lib/travel';
+import { SPARTEN, TRAVIANET_CLIENT_CONFIG } from '../utils/travianet';
 
 interface Props {
   variant?: 'hero' | 'compact';
@@ -33,11 +34,30 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
       : 'border-b border-ocean-900/10 bg-white/95 backdrop-blur-md',
   ]}
 >
+  {isHero && (
+    <div class="mb-4 flex flex-wrap items-center gap-1.5 border-b border-ocean-900/10 pb-3" role="navigation" aria-label="Reise-Sparten">
+      {SPARTEN.map((s, idx) => (
+        <a
+          href={s.path}
+          class:list={[
+            'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition',
+            idx === 0
+              ? 'bg-coral-500 text-white shadow-sm'
+              : 'bg-sand-100 text-ocean-900 hover:bg-ocean-900 hover:text-white',
+          ]}
+        >
+          <span aria-hidden="true">{s.icon}</span>
+          <span>{s.label}</span>
+        </a>
+      ))}
+    </div>
+  )}
   <form
     action="/suche/"
     method="get"
     data-search-form
     data-hero-ibe={isHero ? '1' : '0'}
+    data-travianet-cfg={isHero ? JSON.stringify(TRAVIANET_CLIENT_CONFIG) : undefined}
     class:list={[
       isHero
         ? 'grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end'
@@ -324,11 +344,11 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
 
         const BOARD_MAP = {
           'all inclusive': 'AI',
-          vollpension: 'VP',
-          halbpension: 'HP',
-          frühstück: 'UF',
-          fruehstueck: 'UF',
-          ohne: 'OV',
+          vollpension: 'FB',
+          halbpension: 'HB',
+          frühstück: 'BF',
+          fruehstueck: 'BF',
+          ohne: 'OS',
         };
 
         function normKey(s) {
@@ -345,19 +365,22 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
         }
 
         function mapDuration(daysVal) {
-          if (!daysVal) return '7-7';
+          if (!daysVal) return '7';
           const n = Number(daysVal);
-          if (n <= 4) return '3-5';
-          if (n === 5) return '5-7';
-          if (n === 7) return '7-7';
-          if (n === 10) return '9-11';
-          if (n >= 14) return '14-14';
-          return '7-7';
+          if (n <= 4) return '2,3';
+          if (n === 5) return '4,5';
+          if (n <= 8) return '7';
+          if (n <= 12) return '9,12';
+          return '14';
         }
 
+        let travianetCfg = { countryMap: {}, regionMap: {} };
+        try {
+          travianetCfg = JSON.parse(heroForm.getAttribute('data-travianet-cfg') || '{}');
+        } catch {}
+
         heroForm.addEventListener('submit', async (e) => {
-          if (typeof window.verduftenUpdateSpecialsIbe !== 'function') return;
-          if (!document.getElementById('ypsnet-ibe')) return;
+          if (typeof window.verduftenUpdateIbe !== 'function') return;
 
           e.preventDefault();
           const fd = new FormData(heroForm);
@@ -369,7 +392,8 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
           const maxPriceRaw = String(fd.get('maxPrice') || '').trim();
 
           const params = {
-            duration: mapDuration(daysRaw),
+            ngn: 'package',
+            dur: mapDuration(daysRaw),
             adults: Math.max(1, Number(travelersRaw) || 2),
           };
           const badges = [];
@@ -377,57 +401,48 @@ const surpriseDealUrls = deals.filter((d) => d.price < 450).map((d) => `/deal/${
           if (airportRaw) {
             const iata = AIRPORT_IATA[airportRaw.toLowerCase()] || '';
             if (iata) {
-              params.departures = iata;
+              params.dep = iata;
               badges.push('✈️ Abflug ' + airportRaw + ' (' + iata + ')');
             }
           }
           if (boardRaw) {
             const bKey = Object.keys(BOARD_MAP).find((k) => boardRaw.toLowerCase().includes(k));
             if (bKey) {
-              params.boardCode = BOARD_MAP[bKey];
+              params.meal = BOARD_MAP[bKey];
               badges.push('🍽️ ' + boardRaw);
             }
           }
           if (maxPriceRaw && Number(maxPriceRaw) > 0) {
-            params.maxPrice = Number(maxPriceRaw);
+            params.price = '0,' + Number(maxPriceRaw);
             badges.push('💶 bis ' + maxPriceRaw + ' € p. P.');
           }
-          badges.push('🌙 ' + params.duration + ' Tage · 👥 ' + params.adults + ' Pers.');
+          badges.push('🌙 ' + (daysRaw || '7') + ' Tage · 👥 ' + params.adults + ' Pers.');
 
           if (qRaw) {
-            try {
-              const idx = typeof window.getVerduftenSearchIndex === 'function'
-                ? await window.getVerduftenSearchIndex()
-                : {};
-              const lookup = idx.specialsLookup || {};
-              const k = normKey(qRaw);
-              let match = lookup[k];
-              if (!match) {
-                const fuzzyKey = Object.keys(lookup).find((lk) => lk.includes(k) || k.includes(lk));
-                if (fuzzyKey) match = lookup[fuzzyKey];
+            const k = normKey(qRaw);
+            const rMap = travianetCfg.regionMap || {};
+            const cMap = travianetCfg.countryMap || {};
+            let rKey = rMap[k] ? k : Object.keys(rMap).find((rk) => rk.includes(k) || k.includes(rk));
+            let cKey = cMap[k] ? k : Object.keys(cMap).find((ck) => ck.includes(k) || k.includes(ck));
+            if (rKey && rMap[rKey]) {
+              params.cntry = rMap[rKey].cntry;
+              if (rMap[rKey].rgn) {
+                params.rgn = rMap[rKey].rgn;
+                params.view = 'hotel';
               }
-              if (match) {
-                if (match.regionId) params.regionId = match.regionId;
-                else if (match.countryId) params.countryId = match.countryId;
-                badges.unshift('📍 ' + qRaw);
-              } else {
-                const hotelHit = (idx.liveHotels || []).find((h) =>
-                  (h.name + ' ' + h.cityName + ' ' + h.regionName).toLowerCase().includes(qRaw.toLowerCase())
-                );
-                if (hotelHit) {
-                  params.giataId = hotelHit.giataId;
-                  params.regionId = hotelHit.regionId;
-                  badges.unshift('🏨 ' + hotelHit.name);
-                } else {
-                  badges.unshift('🌍 ' + qRaw);
-                }
-              }
-            } catch {
               badges.unshift('📍 ' + qRaw);
+            } else if (cKey && cMap[cKey]) {
+              params.cntry = cMap[cKey];
+              params.view = 'region';
+              badges.unshift('📍 ' + qRaw);
+            } else {
+              params.view = 'hotel';
+              params.htln = qRaw;
+              badges.unshift('🏨 ' + qRaw);
             }
           }
 
-          window.verduftenUpdateSpecialsIbe(params, badges, true);
+          window.verduftenUpdateIbe(params, badges, true);
         });
       })();
     </script>
