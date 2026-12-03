@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DealCard from '../../components/DealCard.astro';
+import HotelCard from '../../components/HotelCard.astro';
+import { formatPrice, getAllInclusiveDeals, hotels } from '../../lib/travel';
+
+const aiDeals = getAllInclusiveDeals();
+const aiHotels = hotels.filter((h) => h.boardTypes.some((b) => b.toLowerCase().includes('all inclusive')));
+const lowestAi = Math.min(...aiDeals.map((d) => d.price));
+---
+
+<BaseLayout
+  title="All Inclusive Urlaub: 5* Ultra-AI Deals & Resorts | verduften.de"
+  description="Rundum-sorglos genießen: Handverlesene All-Inclusive- und Ultra-All-Inclusive-Deals für Türkei, Ägypten, Mallorca & Griechenland auf verduften.de."
+  searchInitialBoard="All Inclusive"
+  searchPlaceholder="All Inclusive Reiseziel suchen (z. B. Belek, Hurghada, Rhodos)…"
+>
+  <section class="relative overflow-hidden bg-ocean-950 text-white">
+    <img
+      src="/images/turkey.jpg"
+      alt="5-Sterne All Inclusive Resort mit Poollandschaft"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+    />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/65 to-ocean-950/50" />
+    <div class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        dark
+        items={[
+          { label: 'Startseite', href: '/' },
+          { label: 'All Inclusive Urlaub' },
+        ]}
+      />
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-lagoon-500 px-3.5 py-1 text-xs font-extrabold text-white">
+        🍹 Rundum-Sorglos · ab {formatPrice(lowestAi)} p. P.
+      </span>
+      <h1 class="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+        All Inclusive &amp; 5* Ultra-AI Deals
+      </h1>
+      <p class="mt-3 max-w-2xl text-base text-white/85">
+        Kein Blick auf die Urlaubskasse vor Ort: Alle hier gelisteten Pauschalreisen und Resorts bieten vollen All-Inclusive-Genuss inklusive Flug &amp; Transfer.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+          Geprüfte All-Inclusive-Deals ({aiDeals.length})
+        </h2>
+        <p class="mt-1 text-sm text-ocean-900/65">Von 4*-Familienresorts bis 5* Ultra All Inclusive am Privatstrand.</p>
+      </div>
+      <a href="/suche/?board=All%20Inclusive" class="text-sm font-bold text-coral-600 hover:underline">
+        Alle AI-Angebote mit Filtern durchsuchen →
+      </a>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {aiDeals.map((deal) => (
+        <DealCard deal={deal} />
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+    <h2 class="font-display text-2xl font-extrabold text-ocean-900">
+      Top All-Inclusive-Hotels ({aiHotels.length})
+    </h2>
+    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {aiHotels.map((hotel) => (
+        <HotelCard hotel={hotel} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

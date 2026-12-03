@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="Datenschutz | verduften.de"
+  description="Informationen zum Datenschutz und zur Verarbeitung personenbezogener Daten auf verduften.de gemäß DSGVO."
+>
+  <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Startseite', href: '/' },
+        { label: 'Datenschutz' },
+      ]}
+    />
+
+    <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-10">
+      <h1 class="font-display text-3xl font-extrabold text-ocean-900">Datenschutzerklärung</h1>
+      <p class="mt-2 text-sm text-ocean-900/65">Transparenz-Informationen gemäß Art. 13 DSGVO</p>
+
+      <div class="mt-6 space-y-6 text-sm leading-relaxed text-ocean-900/80">
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">1. Allgemeine Hinweise &amp; Hosting</h2>
+          <p class="mt-2">
+            Diese Website wird als rein statische Webanwendung über Cloudflare Workers Static Assets bereitgestellt. Beim Aufruf unserer Seiten werden aus technischen Gründen Server-Zugriffsdaten (z. B. IP-Adresse in gekürzter Form, Zeitstempel, aufgerufene URL, Browsertyp) zur sicheren Auslieferung verarbeitet (Art. 6 Abs. 1 lit. f DSGVO).
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">2. Suche &amp; Reiserechner (lokal im Browser)</h2>
+          <p class="mt-2">
+            Die Reisesuche auf <code>/suche/</code> sowie der interaktive Reiserechner auf den Hotel- und Deal-Seiten arbeiten vollständig lokal in deinem Browser. Deine Filter-Auswahlen (Reiseziel, Abflughafen, Budget, Reisedauer) werden nicht auf unseren Servern gespeichert.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">3. Partner-Weiterleitungen (Affiliate-Links)</h2>
+          <p class="mt-2">
+            Wenn du auf einer Angebots-Weiterleitungsseite (<code>/angebot/...</code>) einen Reisepartner anklickst, wirst du zu dem externen Anbieter weitergeleitet. Dabei können Partner-Parameter (z. B. Affiliate-ID und gewünschte Suchkriterien wie Hotel, Abflughafen und Reisedauer) übergeben werden, um das passende Angebot direkt vorzubelegen. Ab dem Verlassen von verduften.de gelten die Datenschutzbestimmungen des jeweiligen Reiseanbieters.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">4. Deine Rechte</h2>
+          <p class="mt-2">
+            Du hast jederzeit das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung sowie Widerspruch gegen die Verarbeitung deiner personenbezogenen Daten gemäß DSGVO. Anfragen richtest du einfach an kontakt@verduften.de.
+          </p>
+        </section>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-3 border-t border-ocean-900/10 pt-6 text-xs font-bold">
+        <a href="/impressum/" class="text-coral-600 hover:underline">Zum Impressum →</a>
+        <a href="/" class="text-ocean-900 hover:underline">Zur Startseite</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

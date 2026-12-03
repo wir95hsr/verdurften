@@ -38,6 +38,19 @@ const similarDeals = deals
   })
   .slice(0, 3);
 
+const firstSlot = deal.exampleDates[0];
+
+const dealCalcBootstrap = {
+  slug: deal.slug,
+  basePrice: deal.price,
+  originalPrice: deal.originalPrice,
+  defaultNights: deal.nights,
+  board: deal.board,
+  defaultAirport: firstSlot?.airport ?? deal.departureAirports[0] ?? 'Frankfurt',
+  defaultDate: firstSlot?.date ?? deal.travelWindow,
+  defaultRoom: hotel.roomTypes[0]?.name ?? 'Doppelzimmer',
+};
+
 const offerSchema = {
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -118,9 +131,12 @@ const offerSchema = {
               >
                 📍 {region.name}
               </a>
-              <span class="rounded-full bg-lagoon-500/80 px-3 py-1 backdrop-blur-sm">
+              <a
+                href={`/suche/?category=${encodeURIComponent(deal.category)}`}
+                class="rounded-full bg-lagoon-500/80 px-3 py-1 backdrop-blur-sm hover:bg-lagoon-500"
+              >
                 {deal.category}
-              </span>
+              </a>
             </div>
           </div>
         </div>
@@ -200,7 +216,7 @@ const offerSchema = {
                 Beispieltermine &amp; Abflughäfen
               </h2>
               <p class="mt-1 text-sm text-ocean-900/65">
-                Klicke auf einen Wunschtermin, um den Preis rechts in der Buchungsbox zu übernehmen.
+                Klicke auf einen Wunschtermin, um Preis und Abflughafen direkt in den Buchungsrechner zu übernehmen.
               </p>
             </div>
             <span class="text-xs font-bold text-emerald-700">Alle Preise p. P. inkl. Flug</span>
@@ -270,7 +286,7 @@ const offerSchema = {
                     href={`/hotel/${hotel.slug}/`}
                     class="inline-flex items-center gap-1.5 rounded-xl bg-ocean-900 px-4 py-2.5 font-display text-xs font-bold text-white transition hover:bg-ocean-800"
                   >
-                    Alle Hotel-Details &amp; Zimmer ansehen →
+                    Hotel-Details &amp; Reiserechner öffnen →
                   </a>
                 </div>
               </div>
@@ -279,11 +295,11 @@ const offerSchema = {
         )}
       </div>
 
-      <!-- Right Sticky Conversion Box -->
+      <!-- Right Sticky Conversion & Deal Calculator Box -->
       <aside class="lg:col-span-4">
         <div class="sticky top-24 space-y-5">
           <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 shadow-xl shadow-ocean-950/10">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="rounded-full bg-coral-100 px-3 py-1 text-xs font-extrabold text-coral-600">
                 -{deal.discountPercent} % Dealpreis
               </span>
@@ -307,16 +323,50 @@ const offerSchema = {
                 </span>
                 <span class="text-sm font-medium text-ocean-900/60">p. P.</span>
               </div>
+              <div id="deal-total-summary" class="mt-1 text-xs font-bold text-coral-600">
+                Gesamtpreis (2 Personen): {formatPrice(deal.price * 2)}
+              </div>
             </div>
 
-            <!-- Selected Date Summary -->
-            <div class="mt-5 rounded-2xl bg-sand-50 p-4 text-xs">
-              <div class="font-bold tracking-wide text-ocean-900/55 uppercase">Gewählter Beispieltermin</div>
-              <div id="selected-date-text" class="mt-1 font-display text-sm font-extrabold text-ocean-900">
-                {deal.exampleDates[0]?.date} ab {deal.exampleDates[0]?.airport}
+            <!-- Interactive Deal Configurator -->
+            <div class="mt-5 space-y-3 rounded-2xl bg-sand-50 p-4">
+              <div class="text-xs">
+                <span class="font-bold tracking-wide text-ocean-900/55 uppercase">Gewählter Termin</span>
+                <div id="selected-date-text" class="mt-0.5 font-display text-sm font-extrabold text-ocean-900">
+                  {firstSlot?.date} ab {firstSlot?.airport}
+                </div>
               </div>
-              <div class="mt-1 text-ocean-900/70">
-                {deal.nights} Nächte · {deal.board} · {deal.flightIncluded ? 'Flug & Transfer inkl.' : 'Nur Hotel'}
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="deal-calc-days" class="block text-[11px] font-bold text-ocean-900/65 uppercase">
+                    Reisedauer
+                  </label>
+                  <select
+                    id="deal-calc-days"
+                    class="mt-1 h-9 w-full rounded-xl border border-ocean-900/15 bg-white px-2 text-xs font-bold text-ocean-900"
+                  >
+                    <option value="5" selected={deal.nights === 5}>5 Tage</option>
+                    <option value="7" selected={deal.nights === 7}>7 Tage</option>
+                    <option value="10" selected={deal.nights >= 8 && deal.nights <= 10}>10 Tage</option>
+                    <option value="14" selected={deal.nights === 14}>14 Tage</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="deal-calc-travelers" class="block text-[11px] font-bold text-ocean-900/65 uppercase">
+                    Reisende
+                  </label>
+                  <select
+                    id="deal-calc-travelers"
+                    class="mt-1 h-9 w-full rounded-xl border border-ocean-900/15 bg-white px-2 text-xs font-bold text-ocean-900"
+                  >
+                    <option value="1">1 Person</option>
+                    <option value="2" selected>2 Personen</option>
+                    <option value="3">3 Personen</option>
+                    <option value="4">4 Personen</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -325,36 +375,32 @@ const offerSchema = {
               <span class="text-xs font-bold text-ocean-900/65">Mögliche Abflughäfen:</span>
               <div class="mt-2 flex flex-wrap gap-1.5">
                 {deal.departureAirports.map((ap) => (
-                  <span class="rounded-lg bg-sand-100 px-2.5 py-1 text-xs font-semibold text-ocean-900">
+                  <a
+                    href={`/suche/?airport=${encodeURIComponent(ap)}`}
+                    class="rounded-lg bg-sand-100 px-2.5 py-1 text-xs font-semibold text-ocean-900 transition hover:bg-ocean-900 hover:text-white"
+                  >
                     {ap}
-                  </span>
+                  </a>
                 ))}
               </div>
             </div>
 
-            <!-- Primary CTA -->
-            <button
-              type="button"
-              id="deal-cta-btn"
-              class="mt-6 flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-coral-500 font-display text-base font-extrabold text-white shadow-lg shadow-coral-500/30 transition hover:bg-coral-600 active:scale-[0.99]"
+            <!-- Real Partner Redirect CTA -->
+            <a
+              id="deal-offer-cta"
+              href={`/angebot/${deal.slug}/?airport=${encodeURIComponent(firstSlot?.airport ?? deal.departureAirports[0] ?? 'Frankfurt')}&days=${deal.nights}&board=${encodeURIComponent(deal.board)}&travelers=2&price=${deal.price}&total=${deal.price * 2}&date=${encodeURIComponent(firstSlot?.date ?? '')}`}
+              class="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-coral-500 font-display text-sm font-extrabold text-white shadow-lg shadow-coral-500/30 transition hover:bg-coral-600"
             >
-              <span>Zum Angebot beim Partner</span>
+              <span>Verfügbarkeit &amp; Preise prüfen</span>
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path d="M7 17 17 7" />
-                <path d="M7 7h10v10" />
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
               </svg>
-            </button>
-
-            <div
-              id="deal-cta-confirmation"
-              class="mt-3 hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-900"
-            >
-              <strong>✓ Preischeck bereit!</strong> In der Live-Version von <strong>verduften.de</strong> leitet dieser Button mit deinem gewählten Termin direkt zum tagesaktuellen Reiseveranstalter-Angebot weiter.
-            </div>
+            </a>
 
             <ul class="mt-5 space-y-2 border-t border-ocean-900/10 pt-4 text-xs text-ocean-900/70">
               <li>✓ Geprüfter Veranstalter inkl. Reisesicherungsschein</li>
-              <li>✓ Keine Buchungsgebühren durch verduften.de</li>
+              <li>✓ Partner-Preisvergleich aus <code>affiliates.json</code></li>
               {deal.railAndFly && <li>✓ Zug-zum-Flug Ticket bereits inklusive</li>}
             </ul>
           </div>
@@ -368,7 +414,7 @@ const offerSchema = {
         <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
           Weitere heiße Deals für dich
         </h2>
-        <a href="/#deal-feed" class="text-sm font-bold text-coral-600 hover:underline">
+        <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
           Alle Deals ansehen →
         </a>
       </div>
@@ -380,26 +426,66 @@ const offerSchema = {
     </section>
   </article>
 
-  <script is:inline define:vars={{ originalPrice: deal.originalPrice }}>
+  <script id="deal-calc-bootstrap" type="application/json" set:html={JSON.stringify(dealCalcBootstrap)} />
+
+  <script is:inline>
     (function () {
+      const cfgEl = document.getElementById('deal-calc-bootstrap');
+      if (!cfgEl) return;
+      const cfg = JSON.parse(cfgEl.textContent || '{}');
+
       const options = document.querySelectorAll('[data-date-option]');
       const priceEl = document.getElementById('selected-deal-price');
+      const totalEl = document.getElementById('deal-total-summary');
       const savingsEl = document.getElementById('selected-savings');
       const dateTextEl = document.getElementById('selected-date-text');
-      const ctaBtn = document.getElementById('deal-cta-btn');
-      const ctaConfirm = document.getElementById('deal-cta-confirmation');
+      const daysSel = document.getElementById('deal-calc-days');
+      const travelersSel = document.getElementById('deal-calc-travelers');
+      const ctaEl = document.getElementById('deal-offer-cta');
 
-      const fmt = (n) => new Intl.NumberFormat('de-DE').format(n) + ' €';
+      let activeBasePrice = Number(cfg.basePrice) || 449;
+      let activeDate = cfg.defaultDate || '';
+      let activeAirport = cfg.defaultAirport || 'Frankfurt';
+
+      const fmt = (n) => new Intl.NumberFormat('de-DE').format(Math.round(n)) + ' €';
+
+      function updateDealCalc() {
+        const days = daysSel ? Number(daysSel.value) || cfg.defaultNights : cfg.defaultNights;
+        const travelers = travelersSel ? Number(travelersSel.value) || 2 : 2;
+        const ratio = days / (cfg.defaultNights || 7);
+        const adjustedPP = Math.round((activeBasePrice * (0.3 + 0.7 * ratio)) / 5) * 5;
+        const total = adjustedPP * travelers;
+        const savings = Math.max(0, Math.round(cfg.originalPrice * (0.3 + 0.7 * ratio)) - adjustedPP);
+
+        if (priceEl) priceEl.textContent = fmt(adjustedPP);
+        if (savingsEl) savingsEl.textContent = fmt(savings);
+        if (totalEl) {
+          totalEl.textContent = `Gesamtpreis (${travelers} ${travelers === 1 ? 'Person' : 'Personen'}, ${days} Tage): ${fmt(total)}`;
+        }
+        if (dateTextEl) {
+          dateTextEl.textContent = `${activeDate} ab ${activeAirport}`;
+        }
+
+        if (ctaEl) {
+          const qp = new URLSearchParams({
+            airport: activeAirport,
+            days: String(days),
+            board: cfg.board || 'Halbpension',
+            room: cfg.defaultRoom || 'Doppelzimmer',
+            travelers: String(travelers),
+            price: String(adjustedPP),
+            total: String(total),
+            date: activeDate,
+          });
+          ctaEl.setAttribute('href', `/angebot/${cfg.slug}/?${qp.toString()}`);
+        }
+      }
 
       options.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const price = Number(btn.getAttribute('data-date-price') || 0);
-          const dateLabel = btn.getAttribute('data-date-label') || '';
-          const airport = btn.getAttribute('data-date-airport') || '';
-
-          if (priceEl && price) priceEl.textContent = fmt(price);
-          if (savingsEl && price) savingsEl.textContent = fmt(Math.max(0, originalPrice - price));
-          if (dateTextEl) dateTextEl.textContent = `${dateLabel} ab ${airport}`;
+          activeBasePrice = Number(btn.getAttribute('data-date-price') || cfg.basePrice);
+          activeDate = btn.getAttribute('data-date-label') || activeDate;
+          activeAirport = btn.getAttribute('data-date-airport') || activeAirport;
 
           options.forEach((o) => {
             o.classList.remove('border-coral-500', 'bg-coral-50/70', 'ring-2', 'ring-coral-500/20');
@@ -407,14 +493,13 @@ const offerSchema = {
           });
           btn.classList.add('border-coral-500', 'bg-coral-50/70', 'ring-2', 'ring-coral-500/20');
           btn.classList.remove('border-ocean-900/10', 'bg-sand-50/70');
+          updateDealCalc();
         });
       });
 
-      if (ctaBtn && ctaConfirm) {
-        ctaBtn.addEventListener('click', () => {
-          ctaConfirm.classList.remove('hidden');
-        });
-      }
+      if (daysSel) daysSel.addEventListener('change', updateDealCalc);
+      if (travelersSel) travelersSel.addEventListener('change', updateDealCalc);
+      updateDealCalc();
     })();
   </script>
 </BaseLayout>

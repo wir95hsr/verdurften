@@ -6,6 +6,12 @@ export const GET: APIRoute = () => {
   const urls = [
     `${base}/`,
     `${base}/suche/`,
+    `${base}/last-minute/`,
+    `${base}/all-inclusive/`,
+    `${base}/fruehbucher/`,
+    `${base}/deal-alarm/`,
+    `${base}/impressum/`,
+    `${base}/datenschutz/`,
     ...countries.map((c) => `${base}/urlaub/${c.slug}/`),
     ...regions.map((r) => `${base}/urlaub/${r.countrySlug}/${r.slug}/`),
     ...hotels.map((h) => `${base}/hotel/${h.slug}/`),

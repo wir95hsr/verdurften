@@ -1,0 +1,66 @@
+{
+  "defaultAffiliateId": "verduften-de-2026",
+  "trackingParams": {
+    "utm_source": "verduften.de",
+    "utm_medium": "affiliate",
+    "utm_campaign": "pauschalreise_vergleich"
+  },
+  "partners": [
+    {
+      "id": "ab-in-den-urlaub",
+      "name": "ab-in-den-urlaub.de",
+      "badge": "Bestpreis-Partner",
+      "tagline": "Tagesaktuelle Pauschalreisen mit Tiefpreis-Garantie",
+      "rating": "4,7 / 5",
+      "priceFactor": 1.0,
+      "perks": [
+        "Reisesicherungsschein inklusive",
+        "Große Auswahl an Direktflügen",
+        "Flex-Tarif optional zubuchbar"
+      ],
+      "urlTemplate": "https://www.ab-in-den-urlaub.de/suche?destination={destination}&hotel={hotel}&airport={airport}&duration={days}&board={board}&adults={travelers}&ref={affiliateId}"
+    },
+    {
+      "id": "holidaycheck",
+      "name": "HolidayCheck Reisen",
+      "badge": "Top-Bewertet",
+      "tagline": "Geprüfte Hotelbewertungen & kostenlose Storno-Optionen",
+      "rating": "4,8 / 5",
+      "priceFactor": 1.03,
+      "perks": [
+        "Echte Urlauber-Bewertungen & Fotos",
+        "24/7 deutsches Service-Team",
+        "Viele Angebote bis 14 Tage vor Abreise stornierbar"
+      ],
+      "urlTemplate": "https://www.holidaycheck.de/suche?q={hotel}&departure={airport}&duration={days}&board={board}&adults={travelers}&partner={affiliateId}"
+    },
+    {
+      "id": "check24",
+      "name": "CHECK24 Reisen",
+      "badge": "Cashback-Tipp",
+      "tagline": "Transparente Veranstalter-Übersicht inkl. Preisvergleich",
+      "rating": "4,8 / 5",
+      "priceFactor": 1.02,
+      "perks": [
+        "Direkter Vergleich von über 60 Veranstaltern",
+        "Sofortige Buchungsbestätigung",
+        "Oft inkl. Zug-zum-Flug Ticket"
+      ],
+      "urlTemplate": "https://urlaub.check24.de/suche?destination={destination}&hotel={hotel}&airport={airport}&duration={days}&board={board}&adults={travelers}&wpset={affiliateId}"
+    },
+    {
+      "id": "tui",
+      "name": "TUI.com",
+      "badge": "Veranstalter Direkt",
+      "tagline": "Direkt beim Marktführer inkl. TUI-Service vor Ort",
+      "rating": "4,6 / 5",
+      "priceFactor": 1.06,
+      "perks": [
+        "Direktbuchung beim Reiseveranstalter",
+        "Deutschsprachige Reiseleitung am Zielort",
+        "TUI Flex-Tarif verfügbar"
+      ],
+      "urlTemplate": "https://www.tui.com/pauschalreisen/suchen/?q={hotel}&airport={airport}&duration={days}&board={board}&adults={travelers}&aff={affiliateId}"
+    }
+  ]
+}

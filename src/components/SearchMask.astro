@@ -1,22 +1,24 @@
 ---
-import { categories } from '../lib/travel';
+import { AIRPORTS, BOARD_OPTIONS, DURATIONS, TRAVELER_OPTIONS } from '../lib/travel';
 
 interface Props {
   variant?: 'hero' | 'compact';
   initialQuery?: string;
-  initialCategory?: string;
+  initialAirport?: string;
+  initialDays?: string;
   initialBoard?: string;
-  initialMaxPrice?: string;
+  initialTravelers?: string;
   placeholder?: string;
 }
 
 const {
   variant = 'compact',
   initialQuery = '',
-  initialCategory = '',
+  initialAirport = '',
+  initialDays = '',
   initialBoard = '',
-  initialMaxPrice = '',
-  placeholder = 'Wohin willst du verduften? z. B. Mallorca, Kreta, 5* All Inclusive…',
+  initialTravelers = '2',
+  placeholder = 'Alle Ziele, Land, Region oder Hotel (z. B. Mallorca, Kreta, Belek)…',
 } = Astro.props;
 
 const isHero = variant === 'hero';
@@ -26,7 +28,7 @@ const isHero = variant === 'hero';
   class:list={[
     'search-mask-root relative z-30',
     isHero
-      ? 'rounded-3xl bg-white/95 p-4 sm:p-5 shadow-2xl shadow-ocean-950/25 ring-1 ring-ocean-900/10 backdrop-blur-md'
+      ? 'rounded-3xl bg-white/95 p-4 sm:p-6 shadow-2xl shadow-ocean-950/30 ring-1 ring-ocean-900/10 backdrop-blur-md'
       : 'border-b border-ocean-900/10 bg-white/95 backdrop-blur-md',
   ]}
 >
@@ -36,21 +38,21 @@ const isHero = variant === 'hero';
     class:list={[
       isHero
         ? 'grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end'
-        : 'mx-auto grid max-w-7xl grid-cols-1 gap-2.5 px-4 py-3 sm:px-6 md:grid-cols-12 md:items-center lg:px-8',
+        : 'mx-auto grid max-w-7xl grid-cols-1 gap-2 px-4 py-3 sm:px-6 md:grid-cols-12 md:items-center lg:px-8',
     ]}
     role="search"
-    aria-label="Reise- und Dealsuche auf verduften.de"
+    aria-label="Reise- und Angebots-Suchmaske"
   >
-    <!-- Destination / Keyword Input with Live Autocomplete -->
-    <div class:list={['relative', isHero ? 'md:col-span-5' : 'md:col-span-5']}>
+    <!-- 1. Reiseziel (Land, Region, Hotel oder Alle Ziele) -->
+    <div class:list={['relative', isHero ? 'md:col-span-4' : 'md:col-span-3']}>
       {isHero && (
-        <label class="mb-1.5 block text-xs font-semibold tracking-wide text-ocean-900/70 uppercase">
-          Reiseziel, Region, Hotel oder Deal
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Reiseziel (Land, Region, Hotel)
         </label>
       )}
       <div class="relative flex items-center">
         <svg
-          class="pointer-events-none absolute left-3.5 h-5 w-5 text-ocean-900/45"
+          class="pointer-events-none absolute left-3 h-4 w-4 text-ocean-900/50"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -59,8 +61,8 @@ const isHero = variant === 'hero';
           stroke-linejoin="round"
           aria-hidden="true"
         >
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.3-4.3" />
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
         </svg>
         <input
           type="search"
@@ -70,50 +72,76 @@ const isHero = variant === 'hero';
           autocomplete="off"
           data-search-input
           class:list={[
-            'w-full rounded-xl border border-ocean-900/15 bg-sand-50/80 pl-10 pr-4 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
+            'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 pl-9 pr-3 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
             isHero ? 'h-12' : 'h-10',
           ]}
         />
       </div>
 
-      <!-- Autocomplete Dropdown -->
+      <!-- Live Autocomplete Dropdown -->
       <div
         data-search-dropdown
-        class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-96 overflow-y-auto rounded-2xl border border-ocean-900/10 bg-white p-2 shadow-2xl shadow-ocean-950/20"
+        class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-96 min-w-[290px] overflow-y-auto rounded-2xl border border-ocean-900/10 bg-white p-2 shadow-2xl shadow-ocean-950/20"
       >
       </div>
     </div>
 
-    <!-- Category -->
+    <!-- 2. Abflughafen -->
     <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-2']}>
       {isHero && (
-        <label class="mb-1.5 block text-xs font-semibold tracking-wide text-ocean-900/70 uppercase">
-          Urlaubsart
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Abflughafen
         </label>
       )}
       <select
-        name="category"
-        aria-label="Urlaubsart"
+        name="airport"
+        aria-label="Abflughafen"
         class:list={[
-          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/80 px-3 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
-          isHero ? 'h-12' : 'h-10',
+          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
+          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
         ]}
       >
-        <option value="">Alle Urlaubsarten</option>
-        {categories
-          .filter((c) => c.id !== 'alle')
-          .map((cat) => (
-            <option value={cat.id} selected={initialCategory === cat.id}>
-              {cat.label}
+        {AIRPORTS.map((ap) => {
+          const val = ap === 'Alle Flughäfen' ? '' : ap.split(' ')[0];
+          return (
+            <option value={val} selected={initialAirport === val}>
+              {ap}
             </option>
-          ))}
+          );
+        })}
       </select>
     </div>
 
-    <!-- Verpflegung -->
+    <!-- 3. Reisedauer -->
     <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-2']}>
       {isHero && (
-        <label class="mb-1.5 block text-xs font-semibold tracking-wide text-ocean-900/70 uppercase">
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Reisedauer
+        </label>
+      )}
+      <select
+        name="days"
+        aria-label="Reisedauer"
+        class:list={[
+          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
+          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
+        ]}
+      >
+        {DURATIONS.map((dur) => {
+          const val = dur.value === 'alle' ? '' : dur.value;
+          return (
+            <option value={val} selected={initialDays === val}>
+              {dur.label}
+            </option>
+          );
+        })}
+      </select>
+    </div>
+
+    <!-- 4. Verpflegung -->
+    <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-2']}>
+      {isHero && (
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
           Verpflegung
         </label>
       )}
@@ -121,51 +149,73 @@ const isHero = variant === 'hero';
         name="board"
         aria-label="Verpflegung"
         class:list={[
-          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/80 px-3 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
-          isHero ? 'h-12' : 'h-10',
+          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
+          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
         ]}
       >
         <option value="">Verpflegung egal</option>
-        <option value="All Inclusive" selected={initialBoard === 'All Inclusive'}>All Inclusive</option>
-        <option value="Ultra All Inclusive" selected={initialBoard === 'Ultra All Inclusive'}>Ultra All Inclusive</option>
-        <option value="Halbpension" selected={initialBoard === 'Halbpension'}>Halbpension</option>
-        <option value="Frühstück" selected={initialBoard === 'Frühstück'}>Frühstück</option>
+        {BOARD_OPTIONS.map((b) => (
+          <option value={b.value} selected={initialBoard === b.value}>
+            {b.label}
+          </option>
+        ))}
       </select>
     </div>
 
-    <!-- Budget -->
-    <div class:list={[isHero ? 'md:col-span-1' : 'md:col-span-1']}>
+    <!-- 5. Reisende -->
+    <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-1']}>
       {isHero && (
-        <label class="mb-1.5 block text-xs font-semibold tracking-wide text-ocean-900/70 uppercase">
-          Budget
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Reisende
         </label>
       )}
       <select
-        name="maxPrice"
-        aria-label="Maximales Budget"
+        name="travelers"
+        aria-label="Reisende"
         class:list={[
-          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/80 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
-          isHero ? 'h-12' : 'h-10',
+          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
+          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
         ]}
       >
-        <option value="">Alle €</option>
-        <option value="400" selected={initialMaxPrice === '400'}>≤ 400 €</option>
-        <option value="500" selected={initialMaxPrice === '500'}>≤ 500 €</option>
-        <option value="700" selected={initialMaxPrice === '700'}>≤ 700 €</option>
-        <option value="1000" selected={initialMaxPrice === '1000'}>≤ 1.000 €</option>
+        {TRAVELER_OPTIONS.map((tr) => (
+          <option value={tr.value} selected={initialTravelers === tr.value}>
+            {isHero ? tr.label : `${tr.value} Pers.`}
+          </option>
+        ))}
       </select>
     </div>
 
-    <!-- Submit Button -->
-    <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-2']}>
+    <!-- Submit CTA -->
+    <div class:list={[isHero ? 'md:col-span-12 flex flex-col justify-between gap-3 pt-1 sm:flex-row sm:items-center' : 'md:col-span-2']}>
+      {isHero && (
+        <div class="flex flex-wrap items-center gap-2 text-xs text-ocean-900/65">
+          <span class="font-bold text-ocean-900/80">Schnellwahl:</span>
+          <a href="/suche/" class="rounded-full bg-sand-100 px-3 py-1 font-semibold text-ocean-900 transition hover:bg-ocean-900 hover:text-white">
+            Alle Ziele
+          </a>
+          <a href="/urlaub/spanien/mallorca/" class="rounded-full bg-sand-100 px-3 py-1 font-semibold text-ocean-900 transition hover:bg-lagoon-100">
+            Mallorca ab 329 €
+          </a>
+          <a href="/all-inclusive/" class="rounded-full bg-sand-100 px-3 py-1 font-semibold text-ocean-900 transition hover:bg-lagoon-100">
+            5* All Inclusive
+          </a>
+          <a href="/last-minute/" class="rounded-full bg-sand-100 px-3 py-1 font-semibold text-ocean-900 transition hover:bg-coral-100 hover:text-coral-600">
+            🔥 Last Minute
+          </a>
+          <a href="/fruehbucher/" class="rounded-full bg-sand-100 px-3 py-1 font-semibold text-ocean-900 transition hover:bg-lagoon-100">
+            Frühbucher 2027
+          </a>
+        </div>
+      )}
+
       <button
         type="submit"
         class:list={[
-          'flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-coral-500 px-4 font-display text-sm font-bold text-white shadow-md shadow-coral-500/25 transition hover:bg-coral-600 active:scale-[0.99]',
-          isHero ? 'h-12' : 'h-10',
+          'flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-md shadow-coral-500/25 transition hover:bg-coral-600 active:scale-[0.99]',
+          isHero ? 'h-12 w-full sm:w-auto sm:min-w-[210px]' : 'h-10 w-full px-3',
         ]}
       >
-        <span>Deals finden</span>
+        <span>Angebote finden</span>
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M5 12h14" />
           <path d="m12 5 7 7-7 7" />
@@ -173,25 +223,4 @@ const isHero = variant === 'hero';
       </button>
     </div>
   </form>
-
-  {isHero && (
-    <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-ocean-900/8 pt-3 text-xs text-ocean-900/65">
-      <span class="font-semibold text-ocean-900/80">Beliebt gerade:</span>
-      <a href="/urlaub/spanien/mallorca/" class="rounded-full bg-sand-100 px-3 py-1 font-medium text-ocean-900 transition hover:bg-lagoon-100 hover:text-ocean-950">
-        Mallorca ab 329 €
-      </a>
-      <a href="/urlaub/tuerkei/tuerkische-riviera/" class="rounded-full bg-sand-100 px-3 py-1 font-medium text-ocean-900 transition hover:bg-lagoon-100 hover:text-ocean-950">
-        5* Belek Ultra AI
-      </a>
-      <a href="/urlaub/griechenland/kreta/" class="rounded-full bg-sand-100 px-3 py-1 font-medium text-ocean-900 transition hover:bg-lagoon-100 hover:text-ocean-950">
-        Kreta Swim-Up
-      </a>
-      <a href="/urlaub/aegypten/hurghada/" class="rounded-full bg-sand-100 px-3 py-1 font-medium text-ocean-900 transition hover:bg-lagoon-100 hover:text-ocean-950">
-        Hurghada Winterflucht
-      </a>
-      <a href="/urlaub/thailand/phuket/" class="rounded-full bg-sand-100 px-3 py-1 font-medium text-ocean-900 transition hover:bg-lagoon-100 hover:text-ocean-950">
-        Thailand unter 950 €
-      </a>
-    </div>
-  )}
 </div>

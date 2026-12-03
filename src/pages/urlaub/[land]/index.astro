@@ -91,10 +91,10 @@ const destinationSchema = {
             <span class="text-xs font-medium text-white/75"> p. P.</span>
           </div>
           <a
-            href="#land-deals"
+            href={`/suche/?q=${encodeURIComponent(country.name)}`}
             class="mt-2 inline-block text-xs font-bold text-lagoon-400 hover:underline"
           >
-            Zu den {countryDeals.length} Deals springen ↓
+            Alle {countryDeals.length} {country.name}-Deals filtern →
           </a>
         </div>
       </div>

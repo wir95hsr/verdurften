@@ -1,4 +1,5 @@
 import rawData from '../data/travelData.json';
+import rawAffiliates from '../config/affiliates.json';
 
 export interface FAQItem {
   q: string;
@@ -120,7 +121,20 @@ export interface Category {
   icon: string;
 }
 
+export interface AffiliatePartner {
+  id: string;
+  name: string;
+  badge: string;
+  tagline: string;
+  rating: string;
+  priceFactor: number;
+  perks: string[];
+  urlTemplate: string;
+}
+
 export const travelData = rawData;
+export const affiliateConfig = rawAffiliates;
+export const affiliatePartners: AffiliatePartner[] = rawAffiliates.partners;
 
 export const countries: Country[] = rawData.countries;
 export const regions: Region[] = rawData.regions;
@@ -128,6 +142,40 @@ export const hotels: Hotel[] = rawData.hotels;
 export const deals: Deal[] = rawData.deals;
 export const categories: Category[] = rawData.categories;
 export const siteInfo = rawData.site;
+
+export const AIRPORTS = [
+  'Alle Flughäfen',
+  'Frankfurt (FRA)',
+  'Düsseldorf (DUS)',
+  'München (MUC)',
+  'Berlin (BER)',
+  'Hamburg (HAM)',
+  'Köln/Bonn (CGN)',
+  'Stuttgart (STR)',
+  'Leipzig (LEJ)',
+] as const;
+
+export const DURATIONS = [
+  { value: 'alle', label: 'Beliebig', days: 7 },
+  { value: '5', label: '5 Tage (Kurztrip)', days: 5 },
+  { value: '7', label: '7 Tage (1 Woche)', days: 7 },
+  { value: '10', label: '10 Tage', days: 10 },
+  { value: '14', label: '14 Tage (2 Wochen)', days: 14 },
+] as const;
+
+export const BOARD_OPTIONS = [
+  { value: 'All Inclusive', label: 'All Inclusive' },
+  { value: 'Halbpension', label: 'Halbpension' },
+  { value: 'Frühstück', label: 'Frühstück' },
+  { value: 'Ohne', label: 'Ohne Verpflegung' },
+] as const;
+
+export const TRAVELER_OPTIONS = [
+  { value: '1', label: '1 Erwachsener' },
+  { value: '2', label: '2 Erwachsene' },
+  { value: '3', label: '2 Erw. + 1 Kind (3 Pers.)' },
+  { value: '4', label: '2 Erw. + 2 Kinder (4 Pers.)' },
+] as const;
 
 export function formatPrice(price: number): string {
   return new Intl.NumberFormat('de-DE', {
@@ -187,8 +235,73 @@ export function renderStarsText(stars: number): string {
   return `${'★'.repeat(full)}${half ? '½' : ''}`;
 }
 
+export function getHotelDepartureAirports(hotel: Hotel): string[] {
+  const linkedDeals = getDealsByHotel(hotel.slug);
+  const set = new Set<string>();
+  linkedDeals.forEach((d) => d.departureAirports.forEach((a) => set.add(a)));
+  if (set.size === 0) {
+    return ['Frankfurt', 'Düsseldorf', 'München', 'Berlin', 'Hamburg'];
+  }
+  return Array.from(set);
+}
+
+export function getHotelBoardOptionsWithSurcharge(hotel: Hotel): { label: string; value: string; surchargePerDay: number }[] {
+  // Always offer standard options supported by the hotel plus "Ohne Verpflegung" discount option if Breakfast/HP available
+  const baseBoard = hotel.boardTypes[0] ?? 'Frühstück';
+  const boardRank: Record<string, number> = {
+    'Ohne': -12,
+    'Ohne Verpflegung': -12,
+    'Frühstück': 0,
+    'Halbpension': 18,
+    'All Inclusive': 36,
+    'All Inclusive Plus': 46,
+    'Ultra All Inclusive': 48,
+  };
+  const baseRank = boardRank[baseBoard] ?? 0;
+
+  const uniqueBoards = new Set<string>(hotel.boardTypes);
+  if (!uniqueBoards.has('Ohne Verpflegung') && (uniqueBoards.has('Frühstück') || uniqueBoards.has('Halbpension'))) {
+    uniqueBoards.add('Ohne Verpflegung');
+  }
+
+  return Array.from(uniqueBoards).map((b) => ({
+    label: b,
+    value: b === 'Ohne Verpflegung' ? 'Ohne' : b,
+    surchargePerDay: Math.max(-15, (boardRank[b] ?? 0) - baseRank),
+  }));
+}
+
+export function getLastMinuteDeals(): Deal[] {
+  return deals
+    .filter(
+      (d) =>
+        d.category === 'Last Minute' ||
+        d.price <= 450 ||
+        d.travelWindow.toLowerCase().includes('dezember') ||
+        d.travelWindow.toLowerCase().includes('januar')
+    )
+    .sort((a, b) => a.price - b.price);
+}
+
+export function getAllInclusiveDeals(): Deal[] {
+  return deals
+    .filter((d) => d.board.toLowerCase().includes('all inclusive'))
+    .sort((a, b) => b.hotScore - a.hotScore);
+}
+
+export function getEarlyBirdDeals(): Deal[] {
+  return deals
+    .filter(
+      (d) =>
+        d.discountPercent >= 38 ||
+        d.validUntil.toLowerCase().includes('frühbucher') ||
+        d.travelWindow.toLowerCase().includes('2027')
+    )
+    .sort((a, b) => b.discountPercent - a.discountPercent);
+}
+
 /**
- * Compact search index payload serialized for client-side live autocomplete & /suche/ filtering.
+ * Full search index payload serialized for client-side live autocomplete & /suche/ filtering.
  */
 export function getSearchIndexPayload() {
   return {
@@ -199,6 +312,8 @@ export function getSearchIndexPayload() {
       flag: c.flag,
       subtitle: c.subtitle,
       startingPrice: c.startingPrice,
+      avgTemp: c.avgTemp,
+      flightTime: c.flightTime,
       image: c.heroImage,
       url: `/urlaub/${c.slug}/`,
     })),
@@ -213,6 +328,7 @@ export function getSearchIndexPayload() {
         tagline: r.tagline,
         bestMonths: r.bestMonths,
         avgTemp: r.avgTemp,
+        flightTime: r.flightTime,
         image: r.heroImage,
         url: `/urlaub/${r.countrySlug}/${r.slug}/`,
       };
@@ -220,23 +336,36 @@ export function getSearchIndexPayload() {
     hotels: hotels.map((h) => {
       const country = getCountryBySlug(h.countrySlug);
       const region = getRegionOnlyBySlug(h.regionSlug);
+      const hotelDeals = getDealsByHotel(h.slug);
+      const airports = getHotelDepartureAirports(h);
+      const boards = [...h.boardTypes];
+      if (!boards.includes('Ohne Verpflegung') && (boards.includes('Frühstück') || boards.includes('Halbpension'))) {
+        boards.push('Ohne Verpflegung');
+      }
       return {
         type: 'hotel' as const,
         slug: h.slug,
         name: h.name,
         stars: h.stars,
         rating: h.rating,
+        reviewCount: h.reviewCount,
         recommendationRate: h.recommendationRate,
         location: h.location,
+        beachDistance: h.beachDistance,
+        airportTransfer: h.airportTransfer,
         countrySlug: h.countrySlug,
         countryName: country?.name ?? h.countrySlug,
         regionSlug: h.regionSlug,
         regionName: region?.name ?? h.regionSlug,
-        boardTypes: h.boardTypes,
+        boardTypes: boards,
+        departureAirports: airports,
         priceFrom: h.priceFrom,
+        activeDealCount: hotelDeals.length,
+        bestDealSlug: hotelDeals[0]?.slug ?? '',
         tags: h.tags,
         image: h.image,
         url: `/hotel/${h.slug}/`,
+        offerUrl: `/angebot/${h.slug}/`,
       };
     }),
     deals: deals.map((d) => {
@@ -256,8 +385,11 @@ export function getSearchIndexPayload() {
         countryName: country?.name ?? d.countrySlug,
         regionSlug: d.regionSlug,
         regionName: region?.name ?? d.regionSlug,
+        hotelSlug: d.hotelSlug,
         hotelName: hotel?.name ?? '',
         hotelStars: hotel?.stars ?? 4,
+        hotelRating: hotel?.rating ?? 9.0,
+        recommendationRate: hotel?.recommendationRate ?? 93,
         price: d.price,
         originalPrice: d.originalPrice,
         discountPercent: d.discountPercent,
@@ -265,10 +397,12 @@ export function getSearchIndexPayload() {
         board: d.board,
         flightIncluded: d.flightIncluded,
         transferIncluded: d.transferIncluded,
+        departureAirports: d.departureAirports,
         travelWindow: d.travelWindow,
         publishedAgo: d.publishedAgo,
         image: d.image,
         url: `/deal/${d.slug}/`,
+        offerUrl: `/angebot/${d.slug}/`,
       };
     }),
   };
