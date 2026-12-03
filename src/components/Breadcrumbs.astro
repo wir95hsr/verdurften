@@ -1,0 +1,51 @@
+---
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+  dark?: boolean;
+}
+
+const { items, dark = false } = Astro.props;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, 'https://verduften.de').toString() } : {}),
+  })),
+};
+---
+
+<nav aria-label="Breadcrumb" class="mb-4">
+  <ol class:list={['flex flex-wrap items-center gap-1.5 text-xs font-medium', dark ? 'text-white/75' : 'text-ocean-900/60']}>
+    {items.map((item, idx) => (
+      <li class="inline-flex items-center gap-1.5">
+        {idx > 0 && <span aria-hidden="true" class="opacity-50">/</span>}
+        {item.href && idx < items.length - 1 ? (
+          <a
+            href={item.href}
+            class:list={[
+              'transition hover:underline',
+              dark ? 'hover:text-white' : 'hover:text-ocean-900',
+            ]}
+          >
+            {item.label}
+          </a>
+        ) : (
+          <span class:list={['font-semibold', dark ? 'text-white' : 'text-ocean-900']}>
+            {item.label}
+          </span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

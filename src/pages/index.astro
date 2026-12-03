@@ -1,0 +1,496 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchMask from '../components/SearchMask.astro';
+import DealCard from '../components/DealCard.astro';
+import HotelCard from '../components/HotelCard.astro';
+import {
+  categories,
+  countries,
+  deals,
+  formatPrice,
+  getDealsByCountry,
+  getRegionsByCountry,
+  hotels,
+  regions,
+  siteInfo,
+} from '../lib/travel';
+
+const topDeal = deals[0];
+const sortedDeals = [...deals].sort((a, b) => b.hotScore - a.hotScore);
+const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 6);
+---
+
+<BaseLayout
+  title="verduften.de — Handverlesene Reisedeals, Pauschalreisen & Urlaubsschnäppchen"
+  description={siteInfo.description}
+  showCompactSearch={false}
+>
+  <!-- HERO SECTION with Prominent SearchMask + Top Deal Spotlight -->
+  <section class="relative overflow-hidden bg-ocean-950 text-white">
+    <img
+      src="/images/mallorca.jpg"
+      alt="Türkise Traumküste im Mittelmeer"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+    />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-ocean-950/80 via-ocean-950/65 to-ocean-950/95" />
+
+    <div class="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:px-8 lg:pb-20 lg:pt-16">
+      <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <!-- Hero Left Copy -->
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-amber-300 backdrop-blur-sm">
+            <span>🔥 Täglich frisch aus der Deal-Redaktion</span>
+            <span class="h-1 w-1 rounded-full bg-white/40"></span>
+            <span class="text-white/90">Ø {siteInfo.trustStats.avgSavings} Ersparnis</span>
+          </div>
+
+          <h1 class="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+            Einfach mal <span class="bg-gradient-to-r from-coral-400 via-amber-300 to-lagoon-400 bg-clip-text text-transparent">verduften</span> — zu echten Piraten-Preisen.
+          </h1>
+
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
+            Wir durchsuchen täglich tausende Pauschalreisen, 5*-All-Inclusive-Resorts und Fernreisen nach echten Preiskrachern – inklusive Direktflug, Transfer &amp; geprüften Top-Hotels.
+          </p>
+
+          <!-- Trust Pills -->
+          <div class="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-white/85">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+              ⭐ {siteInfo.trustStats.rating} Bewertung
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+              ✈️ {deals.length} Live-Deals
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+              🌍 {countries.length} Länder &amp; {regions.length} Regionen
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+              🏨 {hotels.length} Handverlesene Hotels
+            </span>
+          </div>
+        </div>
+
+        <!-- Hero Right: Spotlight Top-Deal Card -->
+        <div class="lg:col-span-5">
+          <a
+            href={`/deal/${topDeal.slug}/`}
+            class="group block overflow-hidden rounded-3xl border border-white/15 bg-white/10 p-3 backdrop-blur-md transition hover:bg-white/15"
+          >
+            <div class="relative aspect-[16/10] overflow-hidden rounded-2xl">
+              <img
+                src={topDeal.image}
+                alt={topDeal.shortTitle}
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/85 via-transparent to-transparent" />
+              <div class="absolute left-3 right-3 top-3 flex items-center justify-between">
+                <span class="rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold text-white shadow">
+                  🏆 {topDeal.badge}
+                </span>
+                <span class="rounded-full bg-ocean-950/90 px-2.5 py-1 text-xs font-extrabold text-amber-300">
+                  -{topDeal.discountPercent} %
+                </span>
+              </div>
+              <div class="absolute bottom-3 left-3 right-3">
+                <span class="text-xs font-semibold text-lagoon-400">
+                  🔥 {topDeal.hotScore}° Hot Deal · {topDeal.nights} Nächte · {topDeal.board}
+                </span>
+                <h2 class="mt-0.5 font-display text-lg font-extrabold leading-snug text-white">
+                  {topDeal.shortTitle}
+                </h2>
+              </div>
+            </div>
+            <div class="mt-3 flex items-center justify-between px-2 pb-1">
+              <div>
+                <span class="text-xs text-white/60 line-through">{formatPrice(topDeal.originalPrice)}</span>
+                <div class="font-display text-2xl font-extrabold text-white tabular-price">
+                  ab {formatPrice(topDeal.price)} <span class="text-xs font-medium text-white/70">p. P.</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1 rounded-xl bg-coral-500 px-4 py-2.5 font-display text-sm font-bold text-white transition group-hover:bg-coral-400">
+                Deal ansehen →
+              </span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Global Hero SearchMask -->
+      <div class="mt-10">
+        <SearchMask variant="hero" />
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE URLAUBSPIRATEN DEAL-FEED -->
+  <section id="deal-feed" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <div>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-100 px-3 py-1 text-xs font-extrabold tracking-wide text-coral-600 uppercase">
+          🔥 Deal-Feed
+        </span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
+          Aktuelle Urlaubsschnäppchen
+        </h2>
+        <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
+          Alle Deals sind handgeprüft – filtere direkt nach Urlaubsart, Land oder sortiere nach Bestpreis.
+        </p>
+      </div>
+
+      <!-- Feed Sort & Country Quick Filter -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select
+          id="feed-country-filter"
+          aria-label="Nach Land filtern"
+          class="h-10 rounded-xl border border-ocean-900/15 bg-white px-3 text-sm font-semibold text-ocean-900 focus:border-lagoon-500 focus:outline-none"
+        >
+          <option value="alle">Alle Länder</option>
+          {countries.map((c) => (
+            <option value={c.slug}>{c.flag} {c.name}</option>
+          ))}
+        </select>
+
+        <select
+          id="feed-sort"
+          aria-label="Deals sortieren"
+          class="h-10 rounded-xl border border-ocean-900/15 bg-white px-3 text-sm font-semibold text-ocean-900 focus:border-lagoon-500 focus:outline-none"
+        >
+          <option value="hot">Sortieren: 🔥 Beliebteste</option>
+          <option value="price-asc">Preis: Günstigste zuerst</option>
+          <option value="discount-desc">Rabatt: Höchste Ersparnis</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Category Filter Chips -->
+    <div class="no-scrollbar mt-6 flex items-center gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Deal-Kategorien">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          data-feed-category={cat.id}
+          class:list={[
+            'feed-cat-btn shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition',
+            idx === 0
+              ? 'bg-ocean-900 text-white shadow-sm'
+              : 'border border-ocean-900/10 bg-white text-ocean-900/80 hover:border-ocean-900/30 hover:bg-sand-100',
+          ]}
+        >
+          {cat.label}
+        </button>
+      ))}
+    </div>
+
+    <!-- Live Counter -->
+    <div class="mt-3 flex items-center justify-between text-xs font-semibold text-ocean-900/60">
+      <span id="feed-count">{sortedDeals.length} aktive Deals angezeigt</span>
+      <button
+        type="button"
+        id="feed-reset"
+        class="hidden cursor-pointer text-coral-600 hover:underline"
+      >
+        Filter zurücksetzen
+      </button>
+    </div>
+
+    <!-- Deal Grid -->
+    <div id="deal-feed-grid" class="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {sortedDeals.map((deal, idx) => (
+        <DealCard deal={deal} priority={idx < 3} />
+      ))}
+    </div>
+
+    <!-- Empty State -->
+    <div
+      id="deal-feed-empty"
+      class="mt-8 hidden rounded-3xl border border-dashed border-ocean-900/20 bg-white p-10 text-center"
+    >
+      <p class="font-display text-lg font-bold text-ocean-900">Keine Deals für diese Filterkombination gefunden.</p>
+      <p class="mt-1 text-sm text-ocean-900/65">Setze die Filter zurück oder nutze die globale Suche für alle Regionen &amp; Hotels.</p>
+      <button
+        type="button"
+        id="feed-empty-reset"
+        class="mt-4 cursor-pointer rounded-xl bg-coral-500 px-5 py-2.5 font-display text-sm font-bold text-white hover:bg-coral-600"
+      >
+        Alle {sortedDeals.length} Deals anzeigen
+      </button>
+    </div>
+  </section>
+
+  <!-- PROGRAMMATIC SEO DESTINATIONS HUB (Countries & Regions) -->
+  <section class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-lagoon-100 px-3 py-1 text-xs font-extrabold tracking-wide text-lagoon-600 uppercase">
+          🌍 Reiseziele entdecken
+        </span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
+          Beliebte Urlaubsländer &amp; Regionen
+        </h2>
+        <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
+          Klima-Infos, die schönsten Buchten, handverlesene Hotels und alle aktuellen Deals pro Zielgebiet.
+        </p>
+      </div>
+      <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
+        Alle Regionen &amp; Hotels durchsuchen →
+      </a>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {countries.map((country) => {
+        const cRegions = getRegionsByCountry(country.slug);
+        const cDeals = getDealsByCountry(country.slug);
+        return (
+          <div class="group overflow-hidden rounded-3xl border border-ocean-900/10 bg-white transition duration-300 hover:-translate-y-1 deal-card-shadow">
+            <a href={`/urlaub/${country.slug}/`} class="relative block aspect-[16/10] overflow-hidden bg-ocean-900">
+              <img
+                src={country.heroImage}
+                alt={`Urlaub in ${country.name}`}
+                loading="lazy"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/85 via-ocean-950/20 to-transparent" />
+              <div class="absolute left-4 top-4 flex items-center gap-2">
+                <span class="rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-ocean-900 shadow">
+                  {cDeals.length} {cDeals.length === 1 ? 'Deal' : 'Deals'}
+                </span>
+                <span class="rounded-full bg-ocean-950/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                  ☀️ {country.avgTemp}
+                </span>
+              </div>
+              <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between">
+                <div>
+                  <h3 class="font-display text-2xl font-extrabold text-white">
+                    {country.flag} {country.name}
+                  </h3>
+                  <p class="text-xs text-white/80">Flugzeit {country.flightTime}</p>
+                </div>
+                <div class="text-right">
+                  <span class="block text-[11px] text-white/75">ab</span>
+                  <span class="font-display text-xl font-extrabold text-amber-300 tabular-price">
+                    {formatPrice(country.startingPrice)}
+                  </span>
+                </div>
+              </div>
+            </a>
+
+            <div class="p-5">
+              <p class="line-clamp-2 text-sm text-ocean-900/70">{country.subtitle}</p>
+              <div class="mt-4 flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold tracking-wide text-ocean-900/45 uppercase">Regionen:</span>
+                {cRegions.map((reg) => (
+                  <a
+                    href={`/urlaub/${country.slug}/${reg.slug}/`}
+                    class="rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-ocean-900 transition hover:bg-lagoon-500 hover:text-white"
+                  >
+                    {reg.name} →
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- TOP RATED HOTELS SECTION -->
+  <section class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold tracking-wide text-amber-800 uppercase">
+          🏨 Geprüfte Qualität
+        </span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
+          Top-bewertete Traumhotels
+        </h2>
+        <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
+          Nur Hotels mit über 90 % Weiterempfehlung, top Strandlage und starkem Preis-Leistungs-Verhältnis.
+        </p>
+      </div>
+      <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
+        Alle {hotels.length} Hotels ansehen →
+      </a>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {featuredHotels.map((hotel) => (
+        <HotelCard hotel={hotel} />
+      ))}
+    </div>
+  </section>
+
+  <!-- TRUST & DEAL-ALARM SECTION -->
+  <section id="deal-alarm" class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
+    <div class="relative overflow-hidden rounded-3xl bg-ocean-900 px-6 py-12 text-white shadow-2xl sm:px-12 lg:py-16">
+      <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-coral-500/25 blur-3xl" />
+      <div class="pointer-events-none absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-lagoon-500/25 blur-3xl" />
+
+      <div class="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-amber-300">
+            🔔 Kostenloser Deal-Alarm
+          </span>
+          <h2 class="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Nie wieder einen Preiskracher verpassen!
+          </h2>
+          <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
+            Über <strong>{siteInfo.trustStats.subscribers} Urlaubsfans</strong> erhalten unsere heißesten Error-Fares, 5*-All-Inclusive-Deals und Frühbucher-Schnäppchen zuerst direkt ins Postfach.
+          </p>
+          <div class="mt-6 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
+            <div>
+              <div class="font-display text-2xl font-extrabold text-coral-400">{siteInfo.trustStats.avgSavings}</div>
+              <div class="text-xs text-white/70">Ø Ersparnis pro Deal</div>
+            </div>
+            <div>
+              <div class="font-display text-2xl font-extrabold text-lagoon-400">100 %</div>
+              <div class="text-xs text-white/70">Manuell geprüft</div>
+            </div>
+            <div>
+              <div class="font-display text-2xl font-extrabold text-amber-300">0 €</div>
+              <div class="text-xs text-white/70">Kostenlos &amp; abbestellbar</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <form
+            id="deal-alarm-form"
+            class="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md"
+          >
+            <label for="alarm-email" class="block text-xs font-bold tracking-wide text-white/80 uppercase">
+              Deine E-Mail-Adresse
+            </label>
+            <input
+              id="alarm-email"
+              type="email"
+              required
+              placeholder="name@beispiel.de"
+              class="mt-2 h-12 w-full rounded-xl border border-white/20 bg-white px-4 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 focus:border-coral-500 focus:outline-none"
+            />
+            <label for="alarm-region" class="mt-3 block text-xs font-bold tracking-wide text-white/80 uppercase">
+              Wunsch-Abflughafen (optional)
+            </label>
+            <select
+              id="alarm-region"
+              class="mt-1.5 h-11 w-full rounded-xl border border-white/20 bg-white px-3 text-sm font-medium text-ocean-900 focus:border-coral-500 focus:outline-none"
+            >
+              <option value="alle">Alle deutschen Flughäfen</option>
+              <option value="FRA">Frankfurt (FRA)</option>
+              <option value="DUS">Düsseldorf (DUS) / Köln (CGN)</option>
+              <option value="MUC">München (MUC)</option>
+              <option value="BER">Berlin (BER)</option>
+              <option value="HAM">Hamburg (HAM)</option>
+            </select>
+            <button
+              type="submit"
+              class="mt-4 h-12 w-full cursor-pointer rounded-xl bg-coral-500 font-display text-sm font-extrabold text-white shadow-lg shadow-coral-500/30 transition hover:bg-coral-400"
+            >
+              Deal-Alarm kostenlos aktivieren →
+            </button>
+            <p id="deal-alarm-feedback" class="mt-3 hidden rounded-xl bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-200">
+              ✓ Perfekt! Dein verduften.de Deal-Alarm ist vorgemerkt – viel Spaß beim Sparen!
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Client-side Deal-Feed Filter & Sort Script -->
+  <script is:inline>
+    (function () {
+      const grid = document.getElementById('deal-feed-grid');
+      const countEl = document.getElementById('feed-count');
+      const emptyEl = document.getElementById('deal-feed-empty');
+      const resetBtn = document.getElementById('feed-reset');
+      const emptyResetBtn = document.getElementById('feed-empty-reset');
+      const countrySelect = document.getElementById('feed-country-filter');
+      const sortSelect = document.getElementById('feed-sort');
+      const catButtons = Array.from(document.querySelectorAll('[data-feed-category]'));
+
+      if (!grid) return;
+
+      let activeCategory = 'alle';
+
+      function updateFeed() {
+        const selectedCountry = countrySelect ? countrySelect.value : 'alle';
+        const sortBy = sortSelect ? sortSelect.value : 'hot';
+        const cards = Array.from(grid.querySelectorAll('[data-deal-card]'));
+
+        // Sort DOM cards
+        cards.sort((a, b) => {
+          if (sortBy === 'price-asc') {
+            return Number(a.dataset.price) - Number(b.dataset.price);
+          }
+          if (sortBy === 'discount-desc') {
+            return Number(b.dataset.discount) - Number(a.dataset.discount);
+          }
+          return Number(b.dataset.hot) - Number(a.dataset.hot);
+        });
+
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const matchCat = activeCategory === 'alle' || card.dataset.category === activeCategory;
+          const matchCountry = selectedCountry === 'alle' || card.dataset.country === selectedCountry;
+          const isVisible = matchCat && matchCountry;
+
+          card.classList.toggle('hidden', !isVisible);
+          grid.appendChild(card);
+          if (isVisible) visibleCount++;
+        });
+
+        if (countEl) {
+          countEl.textContent = `${visibleCount} ${visibleCount === 1 ? 'aktiver Deal' : 'aktive Deals'} angezeigt`;
+        }
+        if (emptyEl) {
+          emptyEl.classList.toggle('hidden', visibleCount > 0);
+        }
+        const hasFilter = activeCategory !== 'alle' || selectedCountry !== 'alle';
+        if (resetBtn) {
+          resetBtn.classList.toggle('hidden', !hasFilter);
+        }
+      }
+
+      function resetFilters() {
+        activeCategory = 'alle';
+        if (countrySelect) countrySelect.value = 'alle';
+        if (sortSelect) sortSelect.value = 'hot';
+        catButtons.forEach((b) => {
+          const isAll = b.dataset.feedCategory === 'alle';
+          b.className = isAll
+            ? 'feed-cat-btn shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition bg-ocean-900 text-white shadow-sm'
+            : 'feed-cat-btn shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition border border-ocean-900/10 bg-white text-ocean-900/80 hover:border-ocean-900/30 hover:bg-sand-100';
+        });
+        updateFeed();
+      }
+
+      catButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.feedCategory || 'alle';
+          catButtons.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'feed-cat-btn shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition bg-ocean-900 text-white shadow-sm'
+              : 'feed-cat-btn shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition border border-ocean-900/10 bg-white text-ocean-900/80 hover:border-ocean-900/30 hover:bg-sand-100';
+          });
+          updateFeed();
+        });
+      });
+
+      if (countrySelect) countrySelect.addEventListener('change', updateFeed);
+      if (sortSelect) sortSelect.addEventListener('change', updateFeed);
+      if (resetBtn) resetBtn.addEventListener('click', resetFilters);
+      if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetFilters);
+
+      // Deal-Alarm Demo Form
+      const alarmForm = document.getElementById('deal-alarm-form');
+      const alarmFeedback = document.getElementById('deal-alarm-feedback');
+      if (alarmForm && alarmFeedback) {
+        alarmForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          alarmFeedback.classList.remove('hidden');
+          alarmForm.reset();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

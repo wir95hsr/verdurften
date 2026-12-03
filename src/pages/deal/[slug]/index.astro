@@ -1,0 +1,420 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import DealCard from '../../../components/DealCard.astro';
+import {
+  deals,
+  formatPrice,
+  getCountryBySlug,
+  getHotelBySlug,
+  getRegionOnlyBySlug,
+  renderStarsText,
+  type Deal,
+} from '../../../lib/travel';
+
+export function getStaticPaths() {
+  return deals.map((deal) => ({
+    params: { slug: deal.slug },
+    props: { deal },
+  }));
+}
+
+interface Props {
+  deal: Deal;
+}
+
+const { deal } = Astro.props;
+const country = getCountryBySlug(deal.countrySlug)!;
+const region = getRegionOnlyBySlug(deal.regionSlug)!;
+const hotel = getHotelBySlug(deal.hotelSlug)!;
+
+const similarDeals = deals
+  .filter((d) => d.slug !== deal.slug)
+  .sort((a, b) => {
+    const sameCountryA = a.countrySlug === deal.countrySlug ? 1 : 0;
+    const sameCountryB = b.countrySlug === deal.countrySlug ? 1 : 0;
+    if (sameCountryB !== sameCountryA) return sameCountryB - sameCountryA;
+    return b.hotScore - a.hotScore;
+  })
+  .slice(0, 3);
+
+const offerSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: deal.title,
+  description: deal.subtitle,
+  image: `https://verduften.de${deal.image}`,
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'EUR',
+    price: deal.price,
+    availability: 'https://schema.org/InStock',
+    url: `https://verduften.de/deal/${deal.slug}/`,
+  },
+};
+---
+
+<BaseLayout
+  title={`${deal.shortTitle} ab ${formatPrice(deal.price)} (-${deal.discountPercent} %) | verduften.de`}
+  description={deal.subtitle}
+  ogImage={deal.image}
+  searchPlaceholder={`Ähnliche Deals für ${region.name} oder ${country.name} suchen…`}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(offerSchema)} />
+  </Fragment>
+
+  <article class="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Startseite', href: '/' },
+        { label: country.name, href: `/urlaub/${country.slug}/` },
+        { label: region.name, href: `/urlaub/${country.slug}/${region.slug}/` },
+        { label: deal.shortTitle },
+      ]}
+    />
+
+    <!-- Deal Header Meta -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-full bg-coral-500 px-3.5 py-1 text-xs font-extrabold text-white shadow-sm">
+        🔥 {deal.badge}
+      </span>
+      <span class="rounded-full bg-ocean-900 px-3 py-1 text-xs font-extrabold text-amber-300">
+        -{deal.discountPercent} % Ersparnis
+      </span>
+      <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
+        🔥 {deal.hotScore}° Hot Deal
+      </span>
+      <span class="rounded-full bg-sand-100 px-3 py-1 text-xs font-semibold text-ocean-900/75">
+        ✓ {deal.publishedAgo}
+      </span>
+    </div>
+
+    <h1 class="mt-3 max-w-4xl font-display text-3xl font-extrabold leading-tight tracking-tight text-ocean-900 sm:text-4xl lg:text-[42px]">
+      {deal.title}
+    </h1>
+    <p class="mt-3 max-w-3xl text-base leading-relaxed text-ocean-900/75 sm:text-lg">
+      {deal.subtitle}
+    </p>
+
+    <!-- Main 2-Column Deal Layout -->
+    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- Left Editorial Deal Breakdown -->
+      <div class="space-y-8 lg:col-span-8">
+        <!-- Hero Photo -->
+        <div class="relative aspect-[16/9] overflow-hidden rounded-3xl border border-ocean-900/10 bg-ocean-900 shadow-lg">
+          <img src={deal.image} alt={deal.title} class="h-full w-full object-cover" />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ocean-950/85 via-ocean-950/25 to-transparent p-5">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-white">
+              <a
+                href={`/urlaub/${country.slug}/`}
+                class="rounded-full bg-white/15 px-3 py-1 backdrop-blur-sm hover:bg-white/25"
+              >
+                {country.flag} {country.name}
+              </a>
+              <a
+                href={`/urlaub/${country.slug}/${region.slug}/`}
+                class="rounded-full bg-white/15 px-3 py-1 backdrop-blur-sm hover:bg-white/25"
+              >
+                📍 {region.name}
+              </a>
+              <span class="rounded-full bg-lagoon-500/80 px-3 py-1 backdrop-blur-sm">
+                {deal.category}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Facts Grid -->
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-2xl border border-ocean-900/10 bg-white p-4">
+            <span class="text-[11px] font-bold tracking-wide text-ocean-900/50 uppercase">Reisedauer</span>
+            <div class="mt-1 font-display text-base font-extrabold text-ocean-900">🌙 {deal.nights} Nächte</div>
+          </div>
+          <div class="rounded-2xl border border-ocean-900/10 bg-white p-4">
+            <span class="text-[11px] font-bold tracking-wide text-ocean-900/50 uppercase">Verpflegung</span>
+            <div class="mt-1 font-display text-base font-extrabold text-ocean-900">🍽️ {deal.board}</div>
+          </div>
+          <div class="rounded-2xl border border-ocean-900/10 bg-white p-4">
+            <span class="text-[11px] font-bold tracking-wide text-ocean-900/50 uppercase">Anreise</span>
+            <div class="mt-1 font-display text-base font-extrabold text-ocean-900">
+              ✈️ {deal.flightIncluded ? 'Flug inkl.' : 'Eigenanreise'}
+            </div>
+          </div>
+          <div class="rounded-2xl border border-ocean-900/10 bg-white p-4">
+            <span class="text-[11px] font-bold tracking-wide text-ocean-900/50 uppercase">Reisezeitraum</span>
+            <div class="mt-1 font-display text-sm font-extrabold text-ocean-900">📅 {deal.travelWindow}</div>
+          </div>
+        </div>
+
+        <!-- Editor Tip Box -->
+        <div class="rounded-3xl border border-lagoon-500/25 bg-lagoon-50 p-6">
+          <div class="flex items-start gap-3.5">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-lagoon-500 text-lg text-white">
+              💡
+            </span>
+            <div>
+              <h2 class="font-display text-base font-extrabold text-ocean-900">
+                Insider-Tipp der verduften-Redaktion
+              </h2>
+              <p class="mt-1 text-sm leading-relaxed text-ocean-900/80">
+                {deal.editorTip}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Included Services & Highlights -->
+        <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">
+          <h2 class="font-display text-2xl font-extrabold text-ocean-900">
+            Was ist in diesem Deal enthalten?
+          </h2>
+          <ul class="mt-4 space-y-3">
+            {deal.includedItems.map((item) => (
+              <li class="flex items-start gap-3 text-sm font-medium text-ocean-900/85">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-extrabold text-emerald-700">
+                  ✓
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="mt-8 font-display text-lg font-extrabold text-ocean-900">
+            Deal-Highlights auf einen Blick
+          </h3>
+          <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {deal.highlights.map((hl) => (
+              <div class="rounded-2xl bg-sand-50 p-4 text-sm font-medium text-ocean-900/80">
+                ✨ {hl}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Interactive Example Dates Table -->
+        <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 class="font-display text-2xl font-extrabold text-ocean-900">
+                Beispieltermine &amp; Abflughäfen
+              </h2>
+              <p class="mt-1 text-sm text-ocean-900/65">
+                Klicke auf einen Wunschtermin, um den Preis rechts in der Buchungsbox zu übernehmen.
+              </p>
+            </div>
+            <span class="text-xs font-bold text-emerald-700">Alle Preise p. P. inkl. Flug</span>
+          </div>
+
+          <div class="mt-5 space-y-2.5">
+            {deal.exampleDates.map((slot, idx) => (
+              <button
+                type="button"
+                data-date-option
+                data-date-label={slot.date}
+                data-date-airport={slot.airport}
+                data-date-price={slot.price}
+                class:list={[
+                  'flex w-full cursor-pointer flex-col justify-between gap-2 rounded-2xl border p-4 text-left transition sm:flex-row sm:items-center',
+                  idx === 0
+                    ? 'border-coral-500 bg-coral-50/70 ring-2 ring-coral-500/20'
+                    : 'border-ocean-900/10 bg-sand-50/70 hover:border-ocean-900/25 hover:bg-white',
+                ]}
+              >
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="font-display text-sm font-extrabold text-ocean-900">📅 {slot.date}</span>
+                  <span class="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-ocean-900/80 shadow-xs">
+                    ✈️ {slot.airport}
+                  </span>
+                  <span class="rounded-full bg-lagoon-100 px-2.5 py-0.5 text-[11px] font-bold text-lagoon-600">
+                    {slot.tag}
+                  </span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="font-display text-xl font-extrabold text-ocean-900 tabular-price">
+                    {formatPrice(slot.price)}
+                  </span>
+                  <span class="text-xs font-bold text-coral-600">Auswählen →</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Linked Hotel Preview Card -->
+        {hotel && (
+          <div class="overflow-hidden rounded-3xl border border-ocean-900/10 bg-white">
+            <div class="grid grid-cols-1 sm:grid-cols-12">
+              <div class="sm:col-span-5">
+                <img src={hotel.image} alt={hotel.name} class="h-full min-h-52 w-full object-cover" />
+              </div>
+              <div class="p-6 sm:col-span-7">
+                <span class="text-xs font-extrabold tracking-wider text-lagoon-600 uppercase">
+                  Dein Hotel in diesem Deal
+                </span>
+                <h2 class="mt-1 font-display text-2xl font-extrabold text-ocean-900">
+                  {hotel.name}
+                </h2>
+                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs font-bold">
+                  <span class="text-amber-600">{renderStarsText(hotel.stars)} {hotel.stars} Sterne</span>
+                  <span class="text-ocean-900/30">•</span>
+                  <span class="text-emerald-700">
+                    ⭐ {hotel.rating.toFixed(1).replace('.', ',')}/10 ({hotel.recommendationRate} % Empfehlung)
+                  </span>
+                </div>
+                <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-ocean-900/75">
+                  {hotel.description}
+                </p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <a
+                    href={`/hotel/${hotel.slug}/`}
+                    class="inline-flex items-center gap-1.5 rounded-xl bg-ocean-900 px-4 py-2.5 font-display text-xs font-bold text-white transition hover:bg-ocean-800"
+                  >
+                    Alle Hotel-Details &amp; Zimmer ansehen →
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <!-- Right Sticky Conversion Box -->
+      <aside class="lg:col-span-4">
+        <div class="sticky top-24 space-y-5">
+          <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 shadow-xl shadow-ocean-950/10">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-coral-100 px-3 py-1 text-xs font-extrabold text-coral-600">
+                -{deal.discountPercent} % Dealpreis
+              </span>
+              <span class="text-xs font-semibold text-ocean-900/55">{deal.validUntil}</span>
+            </div>
+
+            <div class="mt-4">
+              <div class="flex items-center gap-2 text-sm text-ocean-900/50">
+                <span class="line-through tabular-price">{formatPrice(deal.originalPrice)}</span>
+                <span class="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                  Du sparst <span id="selected-savings">{formatPrice(deal.originalPrice - deal.price)}</span>
+                </span>
+              </div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-sm font-medium text-ocean-900/65">ab</span>
+                <span
+                  id="selected-deal-price"
+                  class="font-display text-4xl font-extrabold tracking-tight text-ocean-900 tabular-price"
+                >
+                  {formatPrice(deal.price)}
+                </span>
+                <span class="text-sm font-medium text-ocean-900/60">p. P.</span>
+              </div>
+            </div>
+
+            <!-- Selected Date Summary -->
+            <div class="mt-5 rounded-2xl bg-sand-50 p-4 text-xs">
+              <div class="font-bold tracking-wide text-ocean-900/55 uppercase">Gewählter Beispieltermin</div>
+              <div id="selected-date-text" class="mt-1 font-display text-sm font-extrabold text-ocean-900">
+                {deal.exampleDates[0]?.date} ab {deal.exampleDates[0]?.airport}
+              </div>
+              <div class="mt-1 text-ocean-900/70">
+                {deal.nights} Nächte · {deal.board} · {deal.flightIncluded ? 'Flug & Transfer inkl.' : 'Nur Hotel'}
+              </div>
+            </div>
+
+            <!-- Departure Airports -->
+            <div class="mt-4">
+              <span class="text-xs font-bold text-ocean-900/65">Mögliche Abflughäfen:</span>
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                {deal.departureAirports.map((ap) => (
+                  <span class="rounded-lg bg-sand-100 px-2.5 py-1 text-xs font-semibold text-ocean-900">
+                    {ap}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <!-- Primary CTA -->
+            <button
+              type="button"
+              id="deal-cta-btn"
+              class="mt-6 flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-coral-500 font-display text-base font-extrabold text-white shadow-lg shadow-coral-500/30 transition hover:bg-coral-600 active:scale-[0.99]"
+            >
+              <span>Zum Angebot beim Partner</span>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </button>
+
+            <div
+              id="deal-cta-confirmation"
+              class="mt-3 hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-900"
+            >
+              <strong>✓ Preischeck bereit!</strong> In der Live-Version von <strong>verduften.de</strong> leitet dieser Button mit deinem gewählten Termin direkt zum tagesaktuellen Reiseveranstalter-Angebot weiter.
+            </div>
+
+            <ul class="mt-5 space-y-2 border-t border-ocean-900/10 pt-4 text-xs text-ocean-900/70">
+              <li>✓ Geprüfter Veranstalter inkl. Reisesicherungsschein</li>
+              <li>✓ Keine Buchungsgebühren durch verduften.de</li>
+              {deal.railAndFly && <li>✓ Zug-zum-Flug Ticket bereits inklusive</li>}
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Similar Deals -->
+    <section class="mt-16">
+      <div class="flex items-end justify-between gap-4">
+        <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+          Weitere heiße Deals für dich
+        </h2>
+        <a href="/#deal-feed" class="text-sm font-bold text-coral-600 hover:underline">
+          Alle Deals ansehen →
+        </a>
+      </div>
+      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {similarDeals.map((d) => (
+          <DealCard deal={d} />
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <script is:inline define:vars={{ originalPrice: deal.originalPrice }}>
+    (function () {
+      const options = document.querySelectorAll('[data-date-option]');
+      const priceEl = document.getElementById('selected-deal-price');
+      const savingsEl = document.getElementById('selected-savings');
+      const dateTextEl = document.getElementById('selected-date-text');
+      const ctaBtn = document.getElementById('deal-cta-btn');
+      const ctaConfirm = document.getElementById('deal-cta-confirmation');
+
+      const fmt = (n) => new Intl.NumberFormat('de-DE').format(n) + ' €';
+
+      options.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const price = Number(btn.getAttribute('data-date-price') || 0);
+          const dateLabel = btn.getAttribute('data-date-label') || '';
+          const airport = btn.getAttribute('data-date-airport') || '';
+
+          if (priceEl && price) priceEl.textContent = fmt(price);
+          if (savingsEl && price) savingsEl.textContent = fmt(Math.max(0, originalPrice - price));
+          if (dateTextEl) dateTextEl.textContent = `${dateLabel} ab ${airport}`;
+
+          options.forEach((o) => {
+            o.classList.remove('border-coral-500', 'bg-coral-50/70', 'ring-2', 'ring-coral-500/20');
+            o.classList.add('border-ocean-900/10', 'bg-sand-50/70');
+          });
+          btn.classList.add('border-coral-500', 'bg-coral-50/70', 'ring-2', 'ring-coral-500/20');
+          btn.classList.remove('border-ocean-900/10', 'bg-sand-50/70');
+        });
+      });
+
+      if (ctaBtn && ctaConfirm) {
+        ctaBtn.addEventListener('click', () => {
+          ctaConfirm.classList.remove('hidden');
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

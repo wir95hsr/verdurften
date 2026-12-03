@@ -1,0 +1,1573 @@
+{
+  "site": {
+    "name": "verduften.de",
+    "tagline": "Handverlesene Reisedeals, Pauschalreisen & Urlaubsschnäppchen",
+    "description": "Entdecke täglich geprüfte Urlaubsdeals, All-Inclusive-Schnäppchen und die schönsten Reiseziele Europas und weltweit auf verduften.de.",
+    "trustStats": {
+      "subscribers": "148.000+",
+      "avgSavings": "38 %",
+      "checkedDaily": "Täglich geprüft",
+      "rating": "4,9 / 5"
+    }
+  },
+  "categories": [
+    { "id": "alle", "label": "Alle Deals", "icon": "sparkles" },
+    { "id": "All Inclusive", "label": "All Inclusive", "icon": "cocktail" },
+    { "id": "Pauschalreise", "label": "Pauschalreisen", "icon": "plane" },
+    { "id": "Luxus-Deal", "label": "Luxus-Deals", "icon": "crown" },
+    { "id": "Adults Only", "label": "Adults Only", "icon": "sun" },
+    { "id": "Familienurlaub", "label": "Familienurlaub", "icon": "family" },
+    { "id": "Fernreise", "label": "Fernreisen", "icon": "globe" },
+    { "id": "Last Minute", "label": "Last Minute", "icon": "flame" }
+  ],
+  "countries": [
+    {
+      "slug": "spanien",
+      "name": "Spanien",
+      "flag": "🇪🇸",
+      "subtitle": "Balearen-Buchten, ewiger Frühling auf den Kanaren & mediterrane Lebensfreude",
+      "heroImage": "/images/mallorca.jpg",
+      "flightTime": "ca. 2,5 – 4,5 Std.",
+      "bestTime": "April – Oktober (Kanaren ganzjährig)",
+      "avgTemp": "26 °C",
+      "currency": "Euro (EUR)",
+      "startingPrice": 329,
+      "seoTitle": "Spanien Urlaub 2026/2027: Top Deals, Inseln & Hotels | verduften.de",
+      "seoDescription": "Die besten Spanien Urlaubsdeals auf Mallorca & Teneriffa. Vergleiche handverlesene Pauschalreisen, All-Inclusive-Hotels und spare bis zu 45 %.",
+      "intro": "Spanien bleibt das beliebteste Urlaubsland für Reisende aus Deutschland – und das aus gutem Grund: In knapp zweieinhalb Flugstunden warten die türkisblauen Calas von Mallorca, während die Kanarischen Inseln rund um Teneriffa selbst im Winter mit 23 °C und Sonnenschein locken.",
+      "highlights": [
+        "Kurze Direktflüge ab fast allen deutschen Flughäfen",
+        "Traumhafte Sandstrände & versteckte Felsbuchten",
+        "Hervorragendes Preis-Leistungs-Verhältnis in der Nebensaison",
+        "Ganzjährige Sonnengarantie auf den Kanaren"
+      ],
+      "faqs": [
+        {
+          "q": "Wann ist Spanien Urlaub am günstigsten?",
+          "a": "Die besten Preise für Mallorca und das spanische Festland findest du im April, Mai sowie im Oktober. Für Teneriffa bieten Mai, Juni und November starke Frühbucher- und Nebensaison-Rabatte."
+        },
+        {
+          "q": "Lohnt sich All Inclusive in Spanien?",
+          "a": "Auf den Kanaren und in Familienresorts auf Mallorca lohnt sich All Inclusive besonders durch hohe Restaurantpreise vor Ort. Wer viel mit dem Mietwagen unterwegs ist, fährt oft mit Halbpension ideal."
+        },
+        {
+          "q": "Welche spanische Insel passt zu mir?",
+          "a": "Mallorca begeistert mit Abwechslung aus Buchten, Bergen und Palma. Teneriffa punktet mit Vulkanlandschaften, ganzjährig mildem Klima und hochwertigen 5-Sterne-Resorts."
+        }
+      ]
+    },
+    {
+      "slug": "griechenland",
+      "name": "Griechenland",
+      "flag": "🇬🇷",
+      "subtitle": "Ägäis-Türkis, weiß getünchte Boutique-Hotels & echte Gastfreundschaft",
+      "heroImage": "/images/crete.jpg",
+      "flightTime": "ca. 3 – 3,5 Std.",
+      "bestTime": "Mai – Oktober",
+      "avgTemp": "28 °C",
+      "currency": "Euro (EUR)",
+      "startingPrice": 389,
+      "seoTitle": "Griechenland Urlaub: Kreta & Rhodos Deals + Top Hotels | verduften.de",
+      "seoDescription": "Handverlesene Griechenland Reisedeals für Kreta & Rhodos. Boutique-Hotels mit Swim-Up-Pool, Direktflüge & geprüfte Pauschalreisen.",
+      "intro": "Kaum ein Reiseziel vereint entspannten Insel-Luxus, glasklares Wasser und kulinarische Highlights so mühelos wie Griechenland. Von modernen Swim-Up-Suiten auf Kreta bis zur sonnenverwöhnten Bucht von Lindos auf Rhodos findest du hier täglich geprüfte Insel-Schnäppchen.",
+      "highlights": [
+        "Über 300 Sonnentage auf Rhodos und Kreta",
+        "Moderne Boutique- & Designhotels mit direktem Poolzugang",
+        "Hervorragende mediterrane Küche & Tavernen-Kultur",
+        "Kristallklares Wasser mit Blauer Flagge"
+      ],
+      "faqs": [
+        {
+          "q": "Welche griechische Insel hat die längste Badesaison?",
+          "a": "Kreta und Rhodos liegen am weitesten südlich und bieten oft bis Ende Oktober angenehme Wassertemperaturen um 23–24 °C."
+        },
+        {
+          "q": "Sind Direktflüge bei den Griechenland-Deals inklusive?",
+          "a": "Ja, bei fast allen Pauschalreise-Deals auf verduften.de sind Hin- und Rückflug sowie der Hoteltransfer bereits im Reisepreis enthalten."
+        }
+      ]
+    },
+    {
+      "slug": "tuerkei",
+      "name": "Türkei",
+      "flag": "🇹🇷",
+      "subtitle": "5-Sterne Ultra All Inclusive, endlose Sandstrände & unschlagbares Preis-Leistungs-Verhältnis",
+      "heroImage": "/images/turkey.jpg",
+      "flightTime": "ca. 3,5 Std.",
+      "bestTime": "April – November",
+      "avgTemp": "29 °C",
+      "currency": "Türkische Lira (TRY)",
+      "startingPrice": 349,
+      "seoTitle": "Türkei Urlaub: 5* All-Inclusive Deals an Riviera & Ägäis | verduften.de",
+      "seoDescription": "Unschlagbare Türkei All-Inclusive-Deals für die Türkische Riviera & Ägäis. Geprüfte 5-Sterne-Resorts inklusive Flug & Transfer.",
+      "intro": "Nirgendwo sonst bekommst du so viel 5-Sterne-Komfort fürs Budget wie in der Türkei. Riesige Poollandschaften, erstklassige Buffets, eigene Aquaparks und direkter Strandzugang machen die Türkische Riviera rund um Belek, Side und Lara sowie die stylische Ägäis zu echten Deal-Favoriten.",
+      "highlights": [
+        "Weltklasse Ultra-All-Inclusive-Resorts zu Top-Preisen",
+        "Perfekt für Familien dank Aquaparks & Kinderclubs",
+        "Lange Badesaison von April bis tief in den November",
+        "Stylische Beachclubs an der Türkischen Ägäis"
+      ],
+      "faqs": [
+        {
+          "q": "Was ist der Unterschied zwischen Türkischer Riviera und Ägäis?",
+          "a": "Die Riviera (Antalya, Belek, Side) ist berühmt für flach abfallende Sandstrände und große 5*-All-Inclusive-Resorts. Die Ägäis (Bodrum, Marmaris) punktet mit grünen Pinienbuchten und mediterranem Boutique-Flair."
+        },
+        {
+          "q": "Brauche ich ein Visum für die Türkei?",
+          "a": "Für deutsche Staatsbürger ist die Einreise zu touristischen Zwecken bis 90 Tage visumfrei – ein gültiger Personalausweis oder Reisepass genügt."
+        }
+      ]
+    },
+    {
+      "slug": "aegypten",
+      "name": "Ägypten",
+      "flag": "🇪🇬",
+      "subtitle": "Ganzjährige Sonne am Roten Meer, bunte Hausriffe & 5-Sterne-Strandresorts",
+      "heroImage": "/images/egypt.jpg",
+      "flightTime": "ca. 4,5 – 5 Std.",
+      "bestTime": "Ganzjährig (ideal Okt – Mai)",
+      "avgTemp": "28 °C",
+      "currency": "Ägyptisches Pfund (EGP)",
+      "startingPrice": 369,
+      "seoTitle": "Ägypten Urlaub am Roten Meer: Hurghada & Marsa Alam Deals | verduften.de",
+      "seoDescription": "Sonne tanken im Winter & Sommer: Ägypten All-Inclusive-Deals für Hurghada und Marsa Alam mit Hausriff, Flug & Transfer.",
+      "intro": "Wenn es in Deutschland grau wird, liefert Ägypten verlässliche 26–30 °C, sonnenverwöhnte Strandresorts und eine der farbenprächtigsten Unterwasserwelten der Erde. Ob belebte Buchten rund um Hurghada und Makadi Bay oder ruhige Schnorchel-Paradiese in Marsa Alam – hier warten Top-Deals das ganze Jahr.",
+      "highlights": [
+        "Sonnengarantie selbst im deutschen Winter",
+        "Schnorcheln & Tauchen direkt am hoteleigenen Hausriff",
+        "Großzügige 5-Sterne-Resorts mit All Inclusive",
+        "Kurze Mittelstrecke ohne großen Zeitunterschied"
+      ],
+      "faqs": [
+        {
+          "q": "Wann ist die beste Reisezeit für Ägypten?",
+          "a": "Von Oktober bis Mai herrschen perfekte 24 bis 30 °C. Im Hochsommer ist es sehr warm, dafür locken besonders günstige 5-Sterne-Preise und stetiger Meereswind."
+        },
+        {
+          "q": "Hurghada oder Marsa Alam – was ist besser?",
+          "a": "Hurghada bietet kurze Transfers und große Vielfalt für Familien. Marsa Alam ist deutlich ruhiger und ein Traum für Schnorchler, die Schildkröten und intakte Korallenriffe lieben."
+        }
+      ]
+    },
+    {
+      "slug": "italien",
+      "name": "Italien",
+      "flag": "🇮🇹",
+      "subtitle": "Karibik-Strände auf Sardinien, Dolce Vita auf Sizilien & erstklassige Kulinarik",
+      "heroImage": "/images/sardinia.jpg",
+      "flightTime": "ca. 2 – 2,5 Std.",
+      "bestTime": "Mai – Oktober",
+      "avgTemp": "27 °C",
+      "currency": "Euro (EUR)",
+      "startingPrice": 379,
+      "seoTitle": "Italien Urlaub: Sardinien & Sizilien Deals + Strandhotels | verduften.de",
+      "seoDescription": "Entdecke traumhafte Italien Pauschalreisen für Sardinien und Sizilien. Smaragdgrüne Buchten, charmante Hotels & tagesaktuelle Deals.",
+      "intro": "Puderzuckerweißer Sand, smaragdgrünes Meer und abends Pasta mit Meerblick: Italien verzaubert besonders auf seinen Inseln Sardinien und Sizilien. Unsere Deal-Redaktion fischt regelmäßig starke Flug+Hotel-Kombis heraus, die sonst deutlich teurer wären.",
+      "highlights": [
+        "Karibisches Wasser an Sardiniens Costa Smeralda",
+        "Authentische italienische Küche & Weinregionen",
+        "Nur rund 2 Flugstunden ab Deutschland",
+        "Ideal kombinierbar mit Mietwagen-Roadtrips"
+      ],
+      "faqs": [
+        {
+          "q": "Wann ist Sardinien nicht überlaufen und günstig?",
+          "a": "Im Mai, Anfang Juni sowie Ende September und Oktober genießt du leere Traumstrände, warmes Wasser und bis zu 40 % niedrigere Hotelpreise als im August."
+        }
+      ]
+    },
+    {
+      "slug": "thailand",
+      "name": "Thailand",
+      "flag": "🇹🇭",
+      "subtitle": "Tropische Traumstrände, exotische Resorts & unvergessliche Fernreise-Schnäppchen",
+      "heroImage": "/images/thailand.jpg",
+      "flightTime": "ca. 11 – 12 Std.",
+      "bestTime": "November – April",
+      "avgTemp": "31 °C",
+      "currency": "Thailändischer Baht (THB)",
+      "startingPrice": 899,
+      "seoTitle": "Thailand Urlaub: Phuket & Khao Lak Fernreise-Deals | verduften.de",
+      "seoDescription": "Exotische Thailand Pauschalreisen für Phuket und Khao Lak inklusive Flug, Transfer & 5-Sterne-Resort zu Piraten-Preisen.",
+      "intro": "Palmengesäumte Traumstrände, warmes Andamanen-Meer, legendäres Streetfood und herzliche Gastfreundschaft: Thailand ist der Sehnsuchtsort für den Winterurlaub. Dank starker Airline-Deals schnappst du dir auf verduften.de 5-Sterne-Strandresorts oft schon unter 1.000 € inkl. Flug.",
+      "highlights": [
+        "Luxusresorts am Strand zu erstaunlich fairen Preisen",
+        "Perfektes Winterflucht-Ziel von November bis April",
+        "Traumhafte Inselhopping-Touren ab Phuket & Khao Lak",
+        "Weltberühmte thailändische Küche & Wellness-Spas"
+      ],
+      "faqs": [
+        {
+          "q": "Wie lange sollte man mindestens nach Thailand reisen?",
+          "a": "Wegen der Flugzeit von rund 11 Stunden empfehlen wir mindestens 9 bis 14 Nächte, damit sich Anreise und Erholung optimal lohnen."
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "slug": "mallorca",
+      "countrySlug": "spanien",
+      "name": "Mallorca",
+      "tagline": "Türkise Calas, Tramuntana-Berge & stilvolle Strandhotels",
+      "heroImage": "/images/mallorca.jpg",
+      "avgTemp": "26 °C",
+      "bestMonths": "Mai – Okt",
+      "flightTime": "2,5 Std.",
+      "idealFor": ["Paare", "Familien", "Aktivurlaub", "Kurztrips"],
+      "seoTitle": "Mallorca Urlaub 2026/2027: Beste Deals & Hotels | verduften.de",
+      "seoDescription": "Alle Mallorca Reisedeals, Boutique- & Familienhotels im Überblick. Spare bei Pauschalreisen inkl. Flug & Transfer.",
+      "description": "Mallorca begeistert weit abseits des Ballermanns mit versteckten Felsbuchten im Südosten, feinen Familienstränden in Alcúdia und erstklassigen Adults-Only-Boutiquehotels. Durch das riesige Flugangebot ab Deutschland entstehen hier Woche für Woche echte Preiskracher.",
+      "highlights": [
+        "Cala Mondragó & Cala Llombards mit karibischem Wasser",
+        "Playa de Muro – kilometerlanger, flacher Sandstrand",
+        "Altstadt & Kathedrale von Palma für Tagesausflüge",
+        "Serra de Tramuntana für Panoramafahrten"
+      ],
+      "faqs": [
+        {
+          "q": "Welche Ecke auf Mallorca ist am schönsten für Badeurlaub?",
+          "a": "Für Familien sind Alcúdia und Playa de Muro im Norden ideal. Paare lieben die malerischen Buchten rund um Cala d'Or, Santanyí und Cala Ratjada."
+        }
+      ]
+    },
+    {
+      "slug": "teneriffa",
+      "countrySlug": "spanien",
+      "name": "Teneriffa",
+      "tagline": "Insel des ewigen Frühlings zwischen Atlantik & Vulkan Teide",
+      "heroImage": "/images/tenerife.jpg",
+      "avgTemp": "24 °C",
+      "bestMonths": "Ganzjährig",
+      "flightTime": "4,5 Std.",
+      "idealFor": ["Winterflucht", "Paare", "Naturfans", "Luxus"],
+      "seoTitle": "Teneriffa Urlaub: Ganzjährige Sonnen-Deals & 5* Hotels | verduften.de",
+      "seoDescription": "Teneriffa Pauschalreisen & Luxushotels an der Costa Adeje. Jetzt günstige Kanaren-Deals mit Flug sichern.",
+      "description": "Im sonnenverwöhnten Süden rund um Costa Adeje und Playa de las Américas genießt du selbst im Januar 23 °C und erstklassige Oceanfront-Resorts. Nur eine Stunde landeinwärts wartet der majestätische Nationalpark Teide.",
+      "highlights": [
+        "Ganzjährig mildes Klima mit minimalem Regen im Süden",
+        "Exklusive 5*-Resorts an der Costa Adeje",
+        "Nationalpark Teide & malerisches Anaga-Gebirge",
+        "Wal- und Delfinbeobachtung direkt vor der Küste"
+      ],
+      "faqs": [
+        {
+          "q": "Nord- oder Süd-Teneriffa für Badeurlaub?",
+          "a": "Für maximale Sonnengarantie und warme Strandtage ist der Süden (Costa Adeje, Los Cristianos) die klare Empfehlung."
+        }
+      ]
+    },
+    {
+      "slug": "kreta",
+      "countrySlug": "griechenland",
+      "name": "Kreta",
+      "tagline": "Größte Insel Griechenlands mit Traumlagunen & Design-Resorts",
+      "heroImage": "/images/crete.jpg",
+      "avgTemp": "28 °C",
+      "bestMonths": "Mai – Okt",
+      "flightTime": "3,2 Std.",
+      "idealFor": ["Paare", "Boutique-Fans", "Familien", "Genießer"],
+      "seoTitle": "Kreta Urlaub: Boutique-Hotels & Pauschalreise-Deals | verduften.de",
+      "seoDescription": "Finde die besten Kreta Urlaubsdeals inkl. Flug & Swim-Up-Hotels. Entdecke Elafonissi, Balos & Chania.",
+      "description": "Kreta ist ein eigener kleiner Kontinent im Mittelmeer: Im Westen locken die rosafarbene Lagune von Elafonissi und das venezianische Chania, im Osten schicke 5-Sterne-Boutiquehotels rund um Elounda und Rethymno.",
+      "highlights": [
+        "Lagune von Balos & rosafarbener Strand Elafonissi",
+        "Stylische neue 5-Sterne-Resorts mit Swim-Up-Suiten",
+        "Charmante Altstädte von Chania & Rethymno",
+        "Legendäre kretische Küche mit lokalem Olivenöl"
+      ],
+      "faqs": [
+        {
+          "q": "Welcher Flughafen auf Kreta ist besser?",
+          "a": "Heraklion bedient den zentralen und östlichen Teil der Insel mit vielen Direktflügen. Chania ist ideal für den Westen Kretas."
+        }
+      ]
+    },
+    {
+      "slug": "rhodos",
+      "countrySlug": "griechenland",
+      "name": "Rhodos",
+      "tagline": "Sonneninsel der Ägäis mit Bilderbuch-Buchten & antikem Flair",
+      "heroImage": "/images/rhodes.jpg",
+      "avgTemp": "28 °C",
+      "bestMonths": "Mai – Okt",
+      "flightTime": "3,3 Std.",
+      "idealFor": ["Paare", "Familien", "Kultur & Strand"],
+      "seoTitle": "Rhodos Urlaub: Top Deals, Lindos & Strandhotels | verduften.de",
+      "seoDescription": "Sonnenverwöhnte Rhodos Urlaubsdeals mit Flug & Hotel. Entdecke Lindos, Kolymbia und top bewertete Strandresorts.",
+      "description": "Rhodos zählt zu den sonnenreichsten Regionen Europas. Die geschützte Ostküste rund um Lindos, Kolymbia und Faliraki bietet windstille Badebuchten mit glasklarem Wasser und hervorragend bewertete All-Inclusive-Hotels.",
+      "highlights": [
+        "Weiße Häuser & Akropolis über der Bucht von Lindos",
+        "UNESCO-Weltkulturerbe Altstadt von Rhodos-Stadt",
+        "Anthony-Quinn-Bucht mit smaragdgrünem Wasser",
+        "Ideal kombinierbar mit Ausflug nach Symi"
+      ],
+      "faqs": [
+        {
+          "q": "Ost- oder Westküste auf Rhodos?",
+          "a": "Die Ostküste (Lindos, Kolymbia, Kallithea) ist ruhiger, sandiger und windgeschützt – perfekt zum Baden. Die Westküste ist beliebter bei Surfern."
+        }
+      ]
+    },
+    {
+      "slug": "tuerkische-riviera",
+      "countrySlug": "tuerkei",
+      "name": "Türkische Riviera",
+      "tagline": "Antalya, Belek & Side – Europas Nr. 1 für 5-Sterne All Inclusive",
+      "heroImage": "/images/turkey.jpg",
+      "avgTemp": "29 °C",
+      "bestMonths": "April – Nov",
+      "flightTime": "3,5 Std.",
+      "idealFor": ["Familien", "All Inclusive", "Luxus zum Bestpreis"],
+      "seoTitle": "Türkische Riviera Urlaub: Antalya, Belek & Side Deals | verduften.de",
+      "seoDescription": "Geprüfte 5-Sterne Ultra All Inclusive Deals an der Türkischen Riviera. Jetzt Belek, Side & Lara zum Bestpreis buchen.",
+      "description": "Entlang der goldenen Küste zwischen Antalya, Belek, Side und Alanya reihen sich einige der bestbewerteten All-Inclusive-Resorts am Mittelmeer. Kurze Transfers ab Flughafen Antalya und riesige Strand- und Poolanlagen sorgen für Rundum-Sorglos-Urlaub.",
+      "highlights": [
+        "Direkte Strandlage mit hoteleigenen Badestegen",
+        "24h Ultra All Inclusive inkl. À-la-carte & Patisserie",
+        "Antike Ruinen direkt am Meer in Side",
+        "Beheizte Pools für Frühling und Herbst"
+      ],
+      "faqs": [
+        {
+          "q": "Wie lang ist der Transfer vom Flughafen Antalya?",
+          "a": "Nach Lara sind es nur ca. 20 Minuten, nach Belek ca. 35 Minuten und nach Side rund 55–65 Minuten."
+        }
+      ]
+    },
+    {
+      "slug": "aegaeis",
+      "countrySlug": "tuerkei",
+      "name": "Türkische Ägäis",
+      "tagline": "Bodrum & piniengrüne Buchten mit modernem Beachclub-Flair",
+      "heroImage": "/images/turkey.jpg",
+      "avgTemp": "28 °C",
+      "bestMonths": "Mai – Okt",
+      "flightTime": "3,3 Std.",
+      "idealFor": ["Paare", "Design-Liebhaber", "Adults Only"],
+      "seoTitle": "Türkische Ägäis Urlaub: Bodrum Deals & Design-Resorts | verduften.de",
+      "seoDescription": "Erlebe das St. Tropez der Türkei: Handverlesene Bodrum & Ägäis Urlaubsdeals mit Flug und 5*-Clubhotels.",
+      "description": "Die Türkische Ägäis rund um Bodrum überrascht mit tiefblauen, von Pinien gesäumten Buchten, niedriger Luftfeuchtigkeit und stylischen Boutique-Resorts, die mediterranes Flair mit türkischer Gastfreundschaft verbinden.",
+      "highlights": [
+        "Elegante Buchten & Marina-Flair in Bodrum",
+        "Angenehme Meeresbrise auch im Hochsommer",
+        "Glasklares Wasser perfekt zum Schwimmen & Bootfahren",
+        "Hochwertige Design- & Clubhotels"
+      ],
+      "faqs": [
+        {
+          "q": "Wann ist die Ägäis am schönsten?",
+          "a": "Juni bis September bieten herrliches Badewetter bei deutlich trockenerer Luft als an der Riviera."
+        }
+      ]
+    },
+    {
+      "slug": "hurghada",
+      "countrySlug": "aegypten",
+      "name": "Hurghada",
+      "tagline": "Makadi Bay, Soma Bay & sonnige Strandresorts am Roten Meer",
+      "heroImage": "/images/egypt.jpg",
+      "avgTemp": "28 °C",
+      "bestMonths": "Ganzjährig",
+      "flightTime": "4,5 Std.",
+      "idealFor": ["Winterflucht", "Familien", "Schnorchler", "All Inclusive"],
+      "seoTitle": "Hurghada Urlaub: Top All-Inclusive Deals & Makadi Bay | verduften.de",
+      "seoDescription": "Sonnen-Deals für Hurghada, Makadi Bay & Sahl Hasheesh. Geprüfte 5*-Resorts mit Hausriff, Flug & Transfer.",
+      "description": "Rund um Hurghada – insbesondere in den exklusiven Buchten Makadi Bay, Sahl Hasheesh und Soma Bay – findest du weitläufige Sandstrände, traumhafte Korallenriffe und sonnige 5-Sterne-Resorts zu echten Schnäppchenpreisen.",
+      "highlights": [
+        "Kurze Transfers ab Flughafen Hurghada (15–40 Min.)",
+        "Traumhafte Inselausflüge nach Giftun & Orange Bay",
+        "Beheizte Pools & große Aquaparks für den Winter",
+        "Direkter Zugang zu bunten Korallenriffen"
+      ],
+      "faqs": [
+        {
+          "q": "Welcher Stadtteil von Hurghada ist am schönsten?",
+          "a": "Makadi Bay, Sahl Hasheesh und Soma Bay gelten als die gepflegtesten und schönsten Badebuchten der Region."
+        }
+      ]
+    },
+    {
+      "slug": "marsa-alam",
+      "countrySlug": "aegypten",
+      "name": "Marsa Alam",
+      "tagline": "Unberührte Korallenriffe, Meeresschildkröten & pure Ruhe",
+      "heroImage": "/images/egypt.jpg",
+      "avgTemp": "29 °C",
+      "bestMonths": "Ganzjährig",
+      "flightTime": "5 Std.",
+      "idealFor": ["Schnorchler", "Taucher", "Ruhesuchende", "Paare"],
+      "seoTitle": "Marsa Alam Urlaub: Schnorchel-Deals & Strandhotels | verduften.de",
+      "seoDescription": "Marsa Alam Pauschalreisen für Schnorchler & Sonnenhungrige. Resorts mit intaktem Hausriff direkt am Roten Meer.",
+      "description": "Südlich von Hurghada liegt Marsa Alam – ein echtes Paradies für Unterwasserfans. In geschützten Naturbuchten wie Abu Dabbab oder Port Ghalib schnorchelst du direkt vom Strand aus mit bunten Rifffischen und Meeresschildkröten.",
+      "highlights": [
+        "Bucht von Abu Dabbab bekannt für Meeresschildkröten",
+        "Deutlich ruhiger und naturbelassener als Hurghada",
+        "Direktflüge zum eigenen Flughafen Marsa Alam",
+        "Warmes Wasser selbst im Dezember und Januar"
+      ],
+      "faqs": [
+        {
+          "q": "Lohnt sich ein Direktflug nach Marsa Alam?",
+          "a": "Unbedingt! So sparst du dir den langen Landtransfer ab Hurghada und bist in 15 bis 45 Minuten im Hotel."
+        }
+      ]
+    },
+    {
+      "slug": "sardinien",
+      "countrySlug": "italien",
+      "name": "Sardinien",
+      "tagline": "Die Karibik Europas mit smaragdgrünen Traumstränden",
+      "heroImage": "/images/sardinia.jpg",
+      "avgTemp": "27 °C",
+      "bestMonths": "Mai – Okt",
+      "flightTime": "2,2 Std.",
+      "idealFor": ["Strandliebhaber", "Paare", "Roadtrips", "Genießer"],
+      "seoTitle": "Sardinien Urlaub: Costa Smeralda Deals & Strandhotels | verduften.de",
+      "seoDescription": "Karibik-Feeling nur 2 Flugstunden entfernt: Sardinien Urlaubsdeals inkl. Flug & Top-Hotels auf verduften.de.",
+      "description": "Wer einmal das durchscheinende Smaragdgrün an Sardiniens Nordostküste oder rund um Villasimius gesehen hat, kommt immer wieder. Feinster weißer Sand, Granitfelsen und erstklassige italienische Küche prägen die Insel.",
+      "highlights": [
+        "Maddalena-Archipel per Boot entdecken",
+        "Costa Smeralda & San Teodoro mit weißem Puderzuckersand",
+        "Authentische Agriturismos & frische Meeresfrüchte",
+        "Entspanntes Inselflair ohne Hochhaus-Bettenburgen"
+      ],
+      "faqs": [
+        {
+          "q": "Olbia oder Cagliari anfliegen?",
+          "a": "Olbia ist ideal für die Costa Smeralda, San Teodoro und das Maddalena-Archipel. Cagliari liegt perfekt für die Traumstrände im Süden."
+        }
+      ]
+    },
+    {
+      "slug": "sizilien",
+      "countrySlug": "italien",
+      "name": "Sizilien",
+      "tagline": "Taormina, Ätna-Panorama & mediterrane Geschichte am Meer",
+      "heroImage": "/images/sardinia.jpg",
+      "avgTemp": "27 °C",
+      "bestMonths": "April – Okt",
+      "flightTime": "2,5 Std.",
+      "idealFor": ["Kultur & Strand", "Genießer", "Paare"],
+      "seoTitle": "Sizilien Urlaub: Taormina, Strandhotels & Deals | verduften.de",
+      "seoDescription": "Entdecke Sizilien Reisedeals ab Deutschland. Strandurlaub kombiniert mit Taormina, Ätna und sizilianischer Küche.",
+      "description": "Sizilien vereint goldene Strände rund um Cefalù und Taormina mit imposanter Natur am Ätna und einigen der besten Streetfood- und Restaurant-Adressen ganz Italiens.",
+      "highlights": [
+        "Malerisches Taormina & Isola Bella",
+        "Ausflüge zum beeindruckenden Vulkan Ätna",
+        "Hervorragende sizilianische Küche & Cannoli",
+        "Milde Temperaturen schon ab April"
+      ],
+      "faqs": [
+        {
+          "q": "Ist Sizilien gut für eine Woche Pauschalurlaub?",
+          "a": "Ja! Mit Flug nach Catania oder Palermo erreichst du schöne Strandhotels in unter einer Stunde und kannst Strandtage perfekt mit Kultur verbinden."
+        }
+      ]
+    },
+    {
+      "slug": "phuket",
+      "countrySlug": "thailand",
+      "name": "Phuket",
+      "tagline": "Andamanen-Traumstrände, Infinity-Pools & Inselhopping",
+      "heroImage": "/images/thailand.jpg",
+      "avgTemp": "31 °C",
+      "bestMonths": "Nov – Apr",
+      "flightTime": "11,5 Std.",
+      "idealFor": ["Fernreise", "Paare", "Luxus-Schnäppchen", "Inselhopping"],
+      "seoTitle": "Phuket Urlaub: 5* Fernreise-Deals inkl. Flug | verduften.de",
+      "seoDescription": "Top Phuket Pauschalreisen und Luxusresorts in Thailand. Flüge, Transfers & Traumstrände zum Deal-Preis.",
+      "description": "Phuket bietet die perfekte Mischung aus entspannten Traumstränden im Norden und Westen (wie Bang Tao, Kata Noi & Mai Khao), spektakulären Sonnenuntergängen und leichten Tagesausflügen zu den Phi Phi Islands.",
+      "highlights": [
+        "Feinsandige Traumstrände wie Kata Noi & Bang Tao",
+        "Ausflüge zu den Phi Phi Islands & Phang Nga Bucht",
+        "5-Sterne-Luxusresorts mit Infinity-Pools",
+        "Lebendige Nachtmärkte & thailändische Massage-Spas"
+      ],
+      "faqs": [
+        {
+          "q": "Welche Strände auf Phuket sind ruhiger?",
+          "a": "Mai Khao, Bang Tao, Kamala und Kata Noi bieten deutlich mehr Ruhe und Erholung als das lebhafte Patong."
+        }
+      ]
+    },
+    {
+      "slug": "khao-lak",
+      "countrySlug": "thailand",
+      "name": "Khao Lak",
+      "tagline": "Endlose Palmenstrände, Dschungel & Similan Islands",
+      "heroImage": "/images/thailand.jpg",
+      "avgTemp": "31 °C",
+      "bestMonths": "Nov – Apr",
+      "flightTime": "11,5 Std.",
+      "idealFor": ["Ruhesuchende", "Paare", "Familien", "Natur"],
+      "seoTitle": "Khao Lak Urlaub: Entspannte Strandresorts & Thailand Deals | verduften.de",
+      "seoDescription": "Khao Lak Pauschalreisen inkl. Flug nach Phuket & Transfer. Kilometerlange Strände und traumhafte Resorts.",
+      "description": "Nur rund 75 Minuten nördlich des Flughafens Phuket wartet Khao Lak mit endlos langen, unverbauten Sandstränden, üppigem Regenwald im Khao-Sok-Nationalpark und entspannten Beachfront-Resorts.",
+      "highlights": [
+        "Startpunkt für Ausflüge zu den Similan Islands",
+        "Kilometerlange, ruhige Palmenstrände",
+        "Khao-Sok-Nationalpark direkt im Hinterland",
+        "Traumhafte Resorts mit direktem Strandzugang"
+      ],
+      "faqs": [
+        {
+          "q": "Wie kommt man nach Khao Lak?",
+          "a": "Man fliegt bequem nach Phuket (HKT) und erreicht Khao Lak per inklusive Privat- oder Sammeltransfer in ca. 75 Minuten."
+        }
+      ]
+    }
+  ],
+  "hotels": [
+    {
+      "slug": "cala-serena-adults-only-mallorca",
+      "name": "Cala Serena Boutique & Spa",
+      "stars": 4.5,
+      "rating": 9.4,
+      "reviewCount": 1482,
+      "recommendationRate": 97,
+      "countrySlug": "spanien",
+      "regionSlug": "mallorca",
+      "location": "Cala d'Or, Südost-Mallorca",
+      "boardTypes": ["Frühstück", "Halbpension", "All Inclusive"],
+      "priceFrom": 449,
+      "image": "/images/mallorca.jpg",
+      "gallery": ["/images/mallorca.jpg", "/images/tenerife.jpg", "/images/sardinia.jpg"],
+      "tags": ["Adults Only 16+", "Direkt an der Bucht", "Rooftop Infinity-Pool", "Top-Bewertet"],
+      "beachDistance": "Direkt an der türkisen Felsbucht (30 m)",
+      "airportTransfer": "ca. 55 Min. ab Palma (PMI)",
+      "description": "Hoch über einer der malerischsten türkisblauen Buchten Südost-Mallorcas gelegen, verbindet das frisch renovierte Cala Serena Boutique & Spa entspanntes Boho-Design mit erstklassiger mediterraner Küche und einem beheizten Rooftop-Infinity-Pool.",
+      "highlights": [
+        "Panoramablick auf die türkise Cala vom Infinity-Pool",
+        "Frisch renovierte Design-Zimmer mit Balkon & Walk-in-Dusche",
+        "Show-Cooking mit fangfrischem Fisch & Tapas-Abenden",
+        "Kostenloses Stand-Up-Paddling & Yoga bei Sonnenaufgang"
+      ],
+      "amenities": ["Infinity-Pool", "Direkte Strandlage", "Adults Only", "Wellness & Sauna", "Kostenloses WLAN", "Fitnessstudio", "À-la-carte-Restaurant", "Strandliegen inkl."],
+      "roomTypes": [
+        { "name": "Doppelzimmer Design Gartenseite", "size": "28 m²", "guests": "2 Erw.", "priceFrom": 449 },
+        { "name": "Doppelzimmer Meerblick", "size": "30 m²", "guests": "2 Erw.", "priceFrom": 519 },
+        { "name": "Junior Suite Swim-Up", "size": "42 m²", "guests": "2 Erw.", "priceFrom": 649 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Lage & Bucht", "score": 9.8 },
+        { "label": "Zimmer & Design", "score": 9.4 },
+        { "label": "Gastronomie", "score": 9.3 },
+        { "label": "Service & Personal", "score": 9.5 }
+      ]
+    },
+    {
+      "slug": "playa-esperanza-family-resort-mallorca",
+      "name": "Playa Esperanza Sun Resort",
+      "stars": 4,
+      "rating": 8.9,
+      "reviewCount": 2190,
+      "recommendationRate": 93,
+      "countrySlug": "spanien",
+      "regionSlug": "mallorca",
+      "location": "Playa de Muro, Nord-Mallorca",
+      "boardTypes": ["Halbpension", "All Inclusive"],
+      "priceFrom": 329,
+      "image": "/images/mallorca.jpg",
+      "gallery": ["/images/mallorca.jpg", "/images/sardinia.jpg"],
+      "tags": ["Familien-Tipp", "Flacher Sandstrand", "Splash-Pool", "Direkte Strandlage"],
+      "beachDistance": "Direkt am feinen Sandstrand (0 m)",
+      "airportTransfer": "ca. 50 Min. ab Palma (PMI)",
+      "description": "Direkt am preisgekrönten, flach abfallenden Sandstrand der Playa de Muro begeistert das Playa Esperanza Sun Resort Familien und Sonnenanbeter mit weitläufigen Palmengärten, eigenem Kinder-Splashpark und entspannter Urlaubsatmosphäre.",
+      "highlights": [
+        "Direkt an einem der schönsten Sandstrände Mallorcas",
+        "Großzügige Familien-Apartments mit separatem Schlafzimmer",
+        "Separater Splash-Park & Kinderclub in deutscher Sprache",
+        "Große Gartenanlage mit 3 Pools und Sonnenterrasse"
+      ],
+      "amenities": ["Direkt am Strand", "Kinderpool & Rutschen", "Familienzimmer", "All Inclusive", "Fahrradverleih", "WLAN inkl.", "Abendprogramm"],
+      "roomTypes": [
+        { "name": "Doppelzimmer Standard", "size": "26 m²", "guests": "2 Erw.", "priceFrom": 329 },
+        { "name": "Familien-Suite 2 Räume", "size": "44 m²", "guests": "2 Erw. + 2 Kinder", "priceFrom": 459 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Strand & Lage", "score": 9.6 },
+        { "label": "Familienfreundlichkeit", "score": 9.2 },
+        { "label": "Gastronomie", "score": 8.6 },
+        { "label": "Preis-Leistung", "score": 9.1 }
+      ]
+    },
+    {
+      "slug": "bahia-del-teide-ocean-suites-teneriffa",
+      "name": "Bahía del Teide Ocean Suites",
+      "stars": 5,
+      "rating": 9.5,
+      "reviewCount": 1340,
+      "recommendationRate": 98,
+      "countrySlug": "spanien",
+      "regionSlug": "teneriffa",
+      "location": "Costa Adeje, Süd-Teneriffa",
+      "boardTypes": ["Frühstück", "Halbpension", "All Inclusive Plus"],
+      "priceFrom": 629,
+      "image": "/images/tenerife.jpg",
+      "gallery": ["/images/tenerife.jpg", "/images/mallorca.jpg"],
+      "tags": ["5-Sterne Luxus", "Beheizte Pools", "Atlantikblick", "Winter-Sonne"],
+      "beachDistance": "Direkt an der Promenade & Strand (80 m)",
+      "airportTransfer": "ca. 25 Min. ab Teneriffa Süd (TFS)",
+      "description": "Sonnenverwöhntes 5-Sterne-Refugium an der exklusiven Costa Adeje: Genießen Sie beheizte Salzwasser-Infinity-Pools, weitläufige Junior Suiten mit Meerblick und erstklassige kanarische und internationale Gastronomie das ganze Jahr über.",
+      "highlights": [
+        "Alle Pools ganzjährig auf angenehme 27 °C beheizt",
+        "Nur 25 Minuten Transfer vom Flughafen Teneriffa Süd",
+        "Spektakuläre Sonnenuntergänge über La Gomera",
+        "Großzügiger Thalasso-Spa-Bereich & 4 Restaurants"
+      ],
+      "amenities": ["5-Sterne Resort", "Beheizter Infinity-Pool", "Meerblick-Suiten", "Spa & Thalasso", "4 Restaurants", "WLAN inkl.", "Fitness & Tennis"],
+      "roomTypes": [
+        { "name": "Junior Suite Gartenblick", "size": "45 m²", "guests": "2–3 Pers.", "priceFrom": 629 },
+        { "name": "Oceanfront Suite", "size": "52 m²", "guests": "2–3 Pers.", "priceFrom": 749 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Lage & Aussicht", "score": 9.7 },
+        { "label": "Pool & Wellness", "score": 9.6 },
+        { "label": "Gastronomie", "score": 9.4 },
+        { "label": "Service", "score": 9.5 }
+      ]
+    },
+    {
+      "slug": "blue-lagoon-boutique-suites-kreta",
+      "name": "Aegean Blue Lagoon Suites",
+      "stars": 5,
+      "rating": 9.6,
+      "reviewCount": 984,
+      "recommendationRate": 98,
+      "countrySlug": "griechenland",
+      "regionSlug": "kreta",
+      "location": "Elounda / Agios Nikolaos, Kreta",
+      "boardTypes": ["Frühstück", "Halbpension", "All Inclusive"],
+      "priceFrom": 549,
+      "image": "/images/crete.jpg",
+      "gallery": ["/images/crete.jpg", "/images/rhodes.jpg"],
+      "tags": ["Swim-Up Suiten", "5-Sterne Design", "Privatbucht", "Paare-Favorit"],
+      "beachDistance": "Direkt an hoteleigener Badebucht (0 m)",
+      "airportTransfer": "ca. 60 Min. ab Heraklion (HER)",
+      "description": "Weiß getünchte Kykladen-Ästhetik trifft auf kretischen 5-Sterne-Luxus: Im Aegean Blue Lagoon Suites wohnst du in lichtdurchfluteten Suiten – viele davon mit eigenem Swim-Up- oder Privatpool direkt über der glitzernden Ägäis.",
+      "highlights": [
+        "Über 60 % der Suiten mit Swim-Up- oder Privatpool",
+        "Geschützte hoteleigene Sand-/Kiesbucht mit Cabanas",
+        "Kretisches Gourmet-Frühstück & Beach-Taverna",
+        "Perfekt für romantische Auszeiten und Honeymooner"
+      ],
+      "amenities": ["Swim-Up-Suiten", "Privatstrand", "5-Sterne Boutique", "Gourmet-Küche", "Spa-Pavillon", "WLAN inkl.", "Strandbar"],
+      "roomTypes": [
+        { "name": "Deluxe Zimmer Meerblick", "size": "34 m²", "guests": "2 Erw.", "priceFrom": 549 },
+        { "name": "Swim-Up Junior Suite", "size": "42 m²", "guests": "2 Erw.", "priceFrom": 679 },
+        { "name": "Private Pool Villa", "size": "58 m²", "guests": "2–3 Erw.", "priceFrom": 849 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Design & Zimmer", "score": 9.8 },
+        { "label": "Bucht & Meer", "score": 9.6 },
+        { "label": "Küche", "score": 9.5 },
+        { "label": "Service", "score": 9.6 }
+      ]
+    },
+    {
+      "slug": "lindos-breeze-bay-resort-rhodos",
+      "name": "Lindos Breeze Bay Resort",
+      "stars": 4.5,
+      "rating": 9.2,
+      "reviewCount": 1620,
+      "recommendationRate": 95,
+      "countrySlug": "griechenland",
+      "regionSlug": "rhodos",
+      "location": "Lindos / Pefkos, Ostküste Rhodos",
+      "boardTypes": ["Halbpension", "All Inclusive"],
+      "priceFrom": 389,
+      "image": "/images/rhodes.jpg",
+      "gallery": ["/images/rhodes.jpg", "/images/crete.jpg"],
+      "tags": ["Traumbucht", "All Inclusive", "Top Preis-Leistung", "Strandnähe"],
+      "beachDistance": "Direkt oberhalb der Sandbucht (100 m)",
+      "airportTransfer": "ca. 55 Min. ab Rhodos (RHO)",
+      "description": "Nur wenige Minuten vom ikonischen weißen Dorf Lindos entfernt thront das Lindos Breeze Bay Resort über einer smaragdgrünen Badebucht. Ideal für alle, die griechisches Inselflair mit entspanntem All-Inclusive-Komfort verbinden möchten.",
+      "highlights": [
+        "Traumhafte Panoramaterrasse mit Blick über die Bucht",
+        "Nur 10 Fahrminuten zur berühmten Akropolis von Lindos",
+        "Beliebtes griechisches À-la-carte-Restaurant inklusive",
+        "Große Poollandschaft mit separatem Ruhebereich"
+      ],
+      "amenities": ["All Inclusive", "Meerblick-Pool", "Strandzugang", "Griechische Taverne", "WLAN inkl.", "Fitness & Wellness"],
+      "roomTypes": [
+        { "name": "Doppelzimmer Landseite", "size": "27 m²", "guests": "2 Erw.", "priceFrom": 389 },
+        { "name": "Superior Meerblick", "size": "32 m²", "guests": "2–3 Pers.", "priceFrom": 459 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Aussicht & Lage", "score": 9.5 },
+        { "label": "Sauberkeit", "score": 9.3 },
+        { "label": "Essen & Trinken", "score": 9.0 },
+        { "label": "Preis-Leistung", "score": 9.4 }
+      ]
+    },
+    {
+      "slug": "voyage-belek-palace-riviera",
+      "name": "Solaria Grand Palace Belek",
+      "stars": 5,
+      "rating": 9.5,
+      "reviewCount": 3420,
+      "recommendationRate": 97,
+      "countrySlug": "tuerkei",
+      "regionSlug": "tuerkische-riviera",
+      "location": "Belek, Türkische Riviera",
+      "boardTypes": ["Ultra All Inclusive"],
+      "priceFrom": 449,
+      "image": "/images/turkey.jpg",
+      "gallery": ["/images/turkey.jpg", "/images/egypt.jpg"],
+      "tags": ["Ultra All Inclusive 24h", "5-Sterne Flaggschiff", "Aquapark", "Privatsteg"],
+      "beachDistance": "Direkt am 300 m langen Privatstrand (0 m)",
+      "airportTransfer": "ca. 35 Min. ab Antalya (AYT)",
+      "description": "Das Solaria Grand Palace Belek setzt Maßstäbe für 5-Sterne-Ultra-All-Inclusive an der Türkischen Riviera: Eine riesige Lagunen-Poollandschaft, ein eigener Holz-Badesteg mit Cabanas, 6 À-la-carte-Restaurants, Patisserie und ein großer Aquapark lassen keine Wünsche offen.",
+      "highlights": [
+        "24h Ultra All Inclusive inkl. Markengetränken & Patisserie",
+        "Eigener 300 m feiner Sandstrand mit Pier & Beachbar",
+        "Großer Aquapark mit 9 Rutschen & separater Adults-Only-Pool",
+        "Beheizte Außenpools in der Vor- und Nachsaison"
+      ],
+      "amenities": ["24h Ultra All Inclusive", "Direkt am Strand", "Aquapark", "6 Restaurants", "Türkisches Hamam & Spa", "Kids Club", "Adults-Only-Zone"],
+      "roomTypes": [
+        { "name": "Deluxe Doppelzimmer", "size": "38 m²", "guests": "2–3 Pers.", "priceFrom": 449 },
+        { "name": "Lagoon Swim-Up Zimmer", "size": "42 m²", "guests": "2–3 Pers.", "priceFrom": 569 },
+        { "name": "Familien-Duplex-Suite", "size": "64 m²", "guests": "2 Erw. + 2 Kinder", "priceFrom": 619 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Gastronomie & AI", "score": 9.7 },
+        { "label": "Pool & Strand", "score": 9.6 },
+        { "label": "Service", "score": 9.5 },
+        { "label": "Preis-Leistung", "score": 9.6 }
+      ]
+    },
+    {
+      "slug": "bodrum-azure-bay-club-aegaeis",
+      "name": "Azure Bay Design Club Bodrum",
+      "stars": 5,
+      "rating": 9.3,
+      "reviewCount": 1105,
+      "recommendationRate": 96,
+      "countrySlug": "tuerkei",
+      "regionSlug": "aegaeis",
+      "location": "Torba-Bucht, Bodrum",
+      "boardTypes": ["Ultra All Inclusive"],
+      "priceFrom": 499,
+      "image": "/images/turkey.jpg",
+      "gallery": ["/images/turkey.jpg", "/images/crete.jpg"],
+      "tags": ["Beachclub-Flair", "Pinienbucht", "Design-Resort", "Ultra All Inclusive"],
+      "beachDistance": "Direkt an privater Pinienbucht (0 m)",
+      "airportTransfer": "ca. 30 Min. ab Bodrum (BJV)",
+      "description": "Eingebettet in eine grüne Pinienbucht nahe Bodrum verbindet der Azure Bay Design Club lässigen Beachclub-Lifestyle mit einem großzügigen Ultra-All-Inclusive-Konzept, Sundowner-DJs am Pier und moderner Architektur.",
+      "highlights": [
+        "Nur 30 Min. Transfer ab Flughafen Bodrum",
+        "Stylischer Beach-Pier mit Sonnenbetten direkt über dem Meer",
+        "Hervorragende mediterrane & ägäische À-la-carte-Küche",
+        "Kostenloses Wassersport-Angebot (Kajak, SUP)"
+      ],
+      "amenities": ["Ultra All Inclusive", "Privater Steg", "Beachclub", "Spa & Sauna", "Wassersport", "WLAN inkl."],
+      "roomTypes": [
+        { "name": "Club Design Zimmer", "size": "34 m²", "guests": "2 Erw.", "priceFrom": 499 },
+        { "name": "Sea View Terrace Suite", "size": "48 m²", "guests": "2–3 Pers.", "priceFrom": 629 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Ambiente & Design", "score": 9.6 },
+        { "label": "Bucht & Wasser", "score": 9.5 },
+        { "label": "Gastronomie", "score": 9.2 },
+        { "label": "Service", "score": 9.1 }
+      ]
+    },
+    {
+      "slug": "makadi-coral-palace-hurghada",
+      "name": "Makadi Coral Palace & Reef",
+      "stars": 5,
+      "rating": 9.2,
+      "reviewCount": 2840,
+      "recommendationRate": 95,
+      "countrySlug": "aegypten",
+      "regionSlug": "hurghada",
+      "location": "Makadi Bay, Hurghada",
+      "boardTypes": ["All Inclusive"],
+      "priceFrom": 369,
+      "image": "/images/egypt.jpg",
+      "gallery": ["/images/egypt.jpg", "/images/turkey.jpg"],
+      "tags": ["Hausriff direkt am Strand", "Winter-Bestseller", "All Inclusive", "Beheizte Pools"],
+      "beachDistance": "Direkt am hoteleigenen Sandstrand & Riff (0 m)",
+      "airportTransfer": "ca. 35 Min. ab Hurghada (HRG)",
+      "description": "In der geschützten Makadi Bay erwartet dich das Makadi Coral Palace mit einer türkisen Lagune, direktem Zugang zu einem farbenprächtigen Hausriff, beheizten Pools für den Winter und herzlichem Service.",
+      "highlights": [
+        "Direktes Hausriff zum Schnorcheln ab Hotelsteg",
+        "Mehrere im Winter angenehm beheizte Süßwasserpools",
+        "5 Themenrestaurants (Italienisch, Orientalisch, Fisch u.v.m.)",
+        "Hervorragendes Preis-Leistungs-Verhältnis ganzjährig"
+      ],
+      "amenities": ["Direkt am Strand", "Hausriff", "All Inclusive", "Beheizte Pools", "Tauchbasis", "Spa", "WLAN inkl."],
+      "roomTypes": [
+        { "name": "Superior Doppelzimmer", "size": "36 m²", "guests": "2–3 Pers.", "priceFrom": 369 },
+        { "name": "Lagoon Meerblick Zimmer", "size": "40 m²", "guests": "2–3 Pers.", "priceFrom": 429 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Strand & Hausriff", "score": 9.6 },
+        { "label": "Service & Herzlichkeit", "score": 9.4 },
+        { "label": "Poolanlage", "score": 9.1 },
+        { "label": "Preis-Leistung", "score": 9.5 }
+      ]
+    },
+    {
+      "slug": "port-ghalib-lagoon-resort-marsa-alam",
+      "name": "Port Ghalib Reef Lagoon Resort",
+      "stars": 4.5,
+      "rating": 9.1,
+      "reviewCount": 1410,
+      "recommendationRate": 94,
+      "countrySlug": "aegypten",
+      "regionSlug": "marsa-alam",
+      "location": "Port Ghalib, Marsa Alam",
+      "boardTypes": ["All Inclusive"],
+      "priceFrom": 429,
+      "image": "/images/egypt.jpg",
+      "gallery": ["/images/egypt.jpg", "/images/mallorca.jpg"],
+      "tags": ["Schnorchel-Paradies", "Salzwasser-Lagune", "Nur 15 Min. Transfer", "All Inclusive"],
+      "beachDistance": "Direkt am Korallenstrand & Lagune (0 m)",
+      "airportTransfer": "ca. 15 Min. ab Marsa Alam (RMF)",
+      "description": "Traumhaftes Resort mit riesiger Salzwasser-Badelaune, direktem Zugang zum intakten Korallenriff und unmittelbarer Nähe zur charmanten Marina von Port Ghalib – in nur 15 Minuten ab Flughafen erreichbar.",
+      "highlights": [
+        "Nur 15 Minuten Transfer ab Flughafen Marsa Alam",
+        "Intaktes Korallenriff mit Schildkröten & bunten Fischen",
+        "Große geschützte Salzwasser-Lagune ideal zum Schwimmen",
+        "Spaziergang zur beliebten Promenade von Port Ghalib"
+      ],
+      "amenities": ["Hausriff", "Salzwasser-Lagune", "All Inclusive", "Tauchcenter", "Lazy River", "WLAN inkl."],
+      "roomTypes": [
+        { "name": "Standard Lagunenblick", "size": "32 m²", "guests": "2 Pers.", "priceFrom": 429 },
+        { "name": "Deluxe Meerblick", "size": "36 m²", "guests": "2–3 Pers.", "priceFrom": 489 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Schnorcheln & Riff", "score": 9.7 },
+        { "label": "Transfer & Lage", "score": 9.4 },
+        { "label": "Anlage & Lagune", "score": 9.2 },
+        { "label": "Gastronomie", "score": 8.7 }
+      ]
+    },
+    {
+      "slug": "costa-smeralda-grand-cove-sardinien",
+      "name": "Grand Cove Resort Costa Smeralda",
+      "stars": 5,
+      "rating": 9.4,
+      "reviewCount": 890,
+      "recommendationRate": 96,
+      "countrySlug": "italien",
+      "regionSlug": "sardinien",
+      "location": "Baja Sardinia / Costa Smeralda",
+      "boardTypes": ["Frühstück", "Halbpension"],
+      "priceFrom": 549,
+      "image": "/images/sardinia.jpg",
+      "gallery": ["/images/sardinia.jpg", "/images/mallorca.jpg"],
+      "tags": ["Karibik-Bucht", "Dolce Vita", "Italienische Küche", "Privatstrand"],
+      "beachDistance": "Direkt an weißer Sandbucht (0 m)",
+      "airportTransfer": "ca. 40 Min. ab Olbia (OLB)",
+      "description": "Zwischen duftenden Macchia-Gärten und einer der schönsten smaragdgrünen Buchten Sardiniens genießt du italienischen 5-Sterne-Charme, feine sardische Küche und einen privaten Strandabschnitt mit glasklarem Wasser.",
+      "highlights": [
+        "Privatstrand mit puderzuckerweißem Sand & Liegen inkl.",
+        "Hervorragende sardische & italienische Halbpension",
+        "Bootsausflüge ins Maddalena-Archipel direkt ab Steg",
+        "Ruhige Panoramalage mit Blick auf das smaragdgrüne Meer"
+      ],
+      "amenities": ["Privatstrand", "Meerwasser-Pool", "Gourmet-Restaurant", "Strandbar", "Bootsverleih", "WLAN inkl."],
+      "roomTypes": [
+        { "name": "Classic Zimmer Garten", "size": "28 m²", "guests": "2 Erw.", "priceFrom": 549 },
+        { "name": "Deluxe Meerblick Balkon", "size": "34 m²", "guests": "2 Erw.", "priceFrom": 649 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Strand & Meer", "score": 9.9 },
+        { "label": "Italienische Küche", "score": 9.5 },
+        { "label": "Ruhe & Flair", "score": 9.4 },
+        { "label": "Service", "score": 9.2 }
+      ]
+    },
+    {
+      "slug": "taormina-sole-mare-sizilien",
+      "name": "Hotel Sole Mare Taormina",
+      "stars": 4,
+      "rating": 9.0,
+      "reviewCount": 1125,
+      "recommendationRate": 93,
+      "countrySlug": "italien",
+      "regionSlug": "sizilien",
+      "location": "Giardini Naxos / Taormina, Sizilien",
+      "boardTypes": ["Frühstück", "Halbpension"],
+      "priceFrom": 379,
+      "image": "/images/sardinia.jpg",
+      "gallery": ["/images/sardinia.jpg", "/images/rhodes.jpg"],
+      "tags": ["Ätna-Panorama", "Strand & Kultur", "Charme-Hotel", "Halbpension-Tipp"],
+      "beachDistance": "Direkt an der Uferpromenade & Strand (50 m)",
+      "airportTransfer": "ca. 55 Min. ab Catania (CTA)",
+      "description": "Das charmante Hotel Sole Mare verbindet entspannte Strandtage in der Bucht von Giardini Naxos mit traumhafter Nähe zur berühmten Altstadt von Taormina und Blick Richtung Ätna.",
+      "highlights": [
+        "Rooftop-Terrasse mit Meer- und Ätna-Blick",
+        "Nur 15 Minuten bis in die Altstadt von Taormina",
+        "Hausgemachte sizilianische Pasta & Desserts",
+        "Strandabschnitt mit reservierten Schirmen"
+      ],
+      "amenities": ["Strandnähe", "Dachterrasse & Pool", "Halbpension", "Bar & Aperitivo", "WLAN inkl."],
+      "roomTypes": [
+        { "name": "Doppelzimmer Balkon", "size": "24 m²", "guests": "2 Erw.", "priceFrom": 379 },
+        { "name": "Superior Meerblick", "size": "28 m²", "guests": "2 Erw.", "priceFrom": 439 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Lage & Ausflüge", "score": 9.4 },
+        { "label": "Küche", "score": 9.2 },
+        { "label": "Service", "score": 9.1 },
+        { "label": "Preis-Leistung", "score": 9.3 }
+      ]
+    },
+    {
+      "slug": "andaman-pearl-villa-resort-phuket",
+      "name": "Andaman Pearl Beach Resort & Spa",
+      "stars": 5,
+      "rating": 9.5,
+      "reviewCount": 1760,
+      "recommendationRate": 97,
+      "countrySlug": "thailand",
+      "regionSlug": "phuket",
+      "location": "Bang Tao / Kamala Beach, Phuket",
+      "boardTypes": ["Frühstück", "Halbpension", "All Inclusive"],
+      "priceFrom": 949,
+      "image": "/images/thailand.jpg",
+      "gallery": ["/images/thailand.jpg", "/images/crete.jpg"],
+      "tags": ["5-Sterne Tropenluxus", "Infinity-Pool am Meer", "Strandlage", "Fernreise-Hit"],
+      "beachDistance": "Direkt am goldenen Sandstrand (0 m)",
+      "airportTransfer": "ca. 35 Min. ab Phuket (HKT)",
+      "description": "Unter hohen Kokospalmen direkt an einem ruhigen, feinsandigen Strandabschnitt Phukets bietet das Andaman Pearl 5-Sterne-Komfort mit spektakulärem Sonnenuntergangs-Infinity-Pool, preisgekröntem Thai-Spa und traumhaften Pool-Access-Zimmern.",
+      "highlights": [
+        "Direkte Lage am ruhigen, palmengesäumten Sandstrand",
+        "Spektakulärer Beachfront-Infinity-Pool zum Sonnenuntergang",
+        "Authentisches Thai-Restaurant & Beach-Bar direkt im Sand",
+        "Großzügige Deluxe-Zimmer ab 46 m² mit Balkon"
+      ],
+      "amenities": ["Direkt am Strand", "Infinity-Pool", "Thai-Spa", "3 Restaurants", "Pool-Access-Zimmer", "WLAN inkl.", "Fitness & Yoga"],
+      "roomTypes": [
+        { "name": "Deluxe Garden Balcony", "size": "46 m²", "guests": "2 Erw.", "priceFrom": 949 },
+        { "name": "Deluxe Pool Access", "size": "50 m²", "guests": "2 Erw.", "priceFrom": 1099 },
+        { "name": "Beachfront Pool Villa", "size": "85 m²", "guests": "2 Erw.", "priceFrom": 1399 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Strand & Pool", "score": 9.7 },
+        { "label": "Zimmergröße & Komfort", "score": 9.6 },
+        { "label": "Service & Herzlichkeit", "score": 9.8 },
+        { "label": "Frühstück & Küche", "score": 9.4 }
+      ]
+    },
+    {
+      "slug": "khao-lak-emerald-sands",
+      "name": "Emerald Sands Beachfront Khao Lak",
+      "stars": 4.5,
+      "rating": 9.3,
+      "reviewCount": 1245,
+      "recommendationRate": 96,
+      "countrySlug": "thailand",
+      "regionSlug": "khao-lak",
+      "location": "Khuk Khak Beach, Khao Lak",
+      "boardTypes": ["Frühstück", "Halbpension"],
+      "priceFrom": 899,
+      "image": "/images/thailand.jpg",
+      "gallery": ["/images/thailand.jpg", "/images/tenerife.jpg"],
+      "tags": ["Endloser Palmenstrand", "Tropengarten", "Ruhe-Oase", "Preis-Kracher"],
+      "beachDistance": "Direkt am kilometerlangen Sandstrand (0 m)",
+      "airportTransfer": "ca. 75 Min. ab Phuket (HKT)",
+      "description": "Eingebettet in einen üppigen tropischen Palmengarten direkt am kilometerlangen Khuk Khak Beach ist das Emerald Sands ein echtes Paradies für Ruhesuchende, Strandspaziergänger und Thailand-Einsteiger.",
+      "highlights": [
+        "Direkt am naturbelassenen, endlosen Sandstrand",
+        "Große Lagunen-Poolanlage mit Swim-Up-Bar",
+        "Ideal für Ausflüge zu den Similan Islands & Khao Sok",
+        "Authentische lokale Restaurants fußläufig am Strand"
+      ],
+      "amenities": ["Direkt am Strand", "Lagunen-Pool", "Thai-Massage am Strand", "WLAN inkl.", "Restaurant & Bar"],
+      "roomTypes": [
+        { "name": "Deluxe Tropical Garden", "size": "44 m²", "guests": "2 Erw.", "priceFrom": 899 },
+        { "name": "Bungalow Villa Strandnähe", "size": "54 m²", "guests": "2 Erw.", "priceFrom": 1049 }
+      ],
+      "ratingBreakdown": [
+        { "label": "Strand & Ruhe", "score": 9.7 },
+        { "label": "Personal", "score": 9.6 },
+        { "label": "Poolanlage", "score": 9.2 },
+        { "label": "Preis-Leistung", "score": 9.5 }
+      ]
+    }
+  ],
+  "deals": [
+    {
+      "slug": "mallorca-adults-only-cala-serena-kracher",
+      "title": "Mallorca Adults-Only Traum: 1 Woche im 4,5* Boutique-Hotel direkt an der türkisen Bucht",
+      "shortTitle": "Mallorca 4,5* Boutique direkt an der Cala",
+      "subtitle": "Inkl. Direktflug, Transfer & Halbpension im top bewerteten Cala Serena Boutique & Spa (97 % Weiterempfehlung)",
+      "badge": "Top-Deal der Woche",
+      "hotScore": 98,
+      "category": "Adults Only",
+      "countrySlug": "spanien",
+      "regionSlug": "mallorca",
+      "hotelSlug": "cala-serena-adults-only-mallorca",
+      "price": 449,
+      "originalPrice": 749,
+      "discountPercent": 40,
+      "nights": 7,
+      "board": "Halbpension",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": true,
+      "departureAirports": ["Düsseldorf", "Frankfurt", "München", "Berlin", "Hamburg"],
+      "travelWindow": "April – Juni & Oktober 2027",
+      "validUntil": "Nur noch wenige Kontingente zum Dealpreis",
+      "publishedAgo": "Vor 2 Std. geprüft",
+      "featured": true,
+      "image": "/images/mallorca.jpg",
+      "highlights": [
+        "7 Nächte im 4,5* Adults-Only Boutique-Hotel direkt über der Bucht",
+        "Hin- & Rückflug inkl. Aufgabegepäck & Hoteltransfer inklusive",
+        "Tägliches reichhaltiges Frühstück & mediterranes Abendbuffet",
+        "Beheizter Rooftop-Infinity-Pool mit Blick auf die Cala"
+      ],
+      "includedItems": [
+        "7 Übernachtungen im Design-Doppelzimmer",
+        "Halbpension (Frühstück & Abendessen)",
+        "Direktflug ab/bis Deutschland (20 kg Gepäck inkl.)",
+        "Transfer Flughafen Palma – Hotel – Flughafen",
+        "Zug-zum-Flug Ticket (2. Klasse deutschlandweit)"
+      ],
+      "exampleDates": [
+        { "date": "18.04. – 25.04.", "airport": "Düsseldorf (DUS)", "price": 449, "tag": "Bestpreis" },
+        { "date": "04.05. – 11.05.", "airport": "Frankfurt (FRA)", "price": 489, "tag": "Beliebt" },
+        { "date": "12.05. – 19.05.", "airport": "München (MUC)", "price": 509, "tag": "Top-Wetter" },
+        { "date": "10.10. – 17.10.", "airport": "Berlin (BER)", "price": 469, "tag": "Herbstsonne" }
+      ],
+      "editorTip": "Gegen einen kleinen Aufpreis von ca. 70 € p. P. lohnt sich das Upgrade auf ein Meerblick-Zimmer – der Blick auf die türkise Cala am Morgen ist unbezahlbar!"
+    },
+    {
+      "slug": "belek-5-sterne-ultra-all-inclusive-palace",
+      "title": "Türkei 5* Ultra All Inclusive Kracher: 1 Woche im Luxus-Flaggschiff in Belek",
+      "shortTitle": "Belek 5* Ultra All Inclusive am Privatstrand",
+      "subtitle": "24h Ultra All Inclusive, direkter 300 m Sandstrand, Aquapark, Direktflug & Transfer – 97 % Weiterempfehlung!",
+      "badge": "Piraten-Bestseller",
+      "hotScore": 97,
+      "category": "All Inclusive",
+      "countrySlug": "tuerkei",
+      "regionSlug": "tuerkische-riviera",
+      "hotelSlug": "voyage-belek-palace-riviera",
+      "price": 449,
+      "originalPrice": 789,
+      "discountPercent": 43,
+      "nights": 7,
+      "board": "Ultra All Inclusive",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": true,
+      "departureAirports": ["Köln/Bonn", "Düsseldorf", "Frankfurt", "Stuttgart", "München", "Hannover"],
+      "travelWindow": "April – Mai & Oktober – November 2027",
+      "validUntil": "Frühbucher-Kontingent stark limitiert",
+      "publishedAgo": "Vor 3 Std. geprüft",
+      "featured": true,
+      "image": "/images/turkey.jpg",
+      "highlights": [
+        "7 Nächte im gefeierten 5* Solaria Grand Palace Belek",
+        "24h Ultra All Inclusive inkl. Patisserie & Markengetränken",
+        "Beheizte Pools, 9 Wasserrutschen & eigener Holz-Badesteg",
+        "Nur 35 Minuten Transfer vom Flughafen Antalya"
+      ],
+      "includedItems": [
+        "7 Übernachtungen im 38 m² Deluxe-Zimmer",
+        "24h Ultra All Inclusive Verpflegung",
+        "Direktflug nach Antalya inkl. 20 kg Gepäck",
+        "Transfer Flughafen – Hotel – Flughafen",
+        "Nutzung von Hamam, Sauna, Fitness & Aquapark"
+      ],
+      "exampleDates": [
+        { "date": "11.04. – 18.04.", "airport": "Köln/Bonn (CGN)", "price": 449, "tag": "Bestpreis" },
+        { "date": "02.05. – 09.05.", "airport": "Düsseldorf (DUS)", "price": 519, "tag": "26 °C Badewetter" },
+        { "date": "16.10. – 23.10.", "airport": "Frankfurt (FRA)", "price": 499, "tag": "Herbstferien-Tipp" },
+        { "date": "07.11. – 14.11.", "airport": "München (MUC)", "price": 469, "tag": "Spätherbst" }
+      ],
+      "editorTip": "Eines der besten Preis-Leistungs-Verhältnisse am gesamten Mittelmeer. Im April und November sind die Hauptpools angenehm beheizt."
+    },
+    {
+      "slug": "kreta-5-sterne-swim-up-boutique-deal",
+      "title": "Kreta 5* Luxus-Schnäppchen: 1 Woche im Designer-Boutique-Resort mit Privatbucht",
+      "shortTitle": "Kreta 5* Boutique-Resort mit Privatbucht",
+      "subtitle": "Ägäis-Feeling pur im Aegean Blue Lagoon Suites (9,6/10) inkl. Direktflug, Transfer & Halbpension",
+      "badge": "Luxus zum Bestpreis",
+      "hotScore": 96,
+      "category": "Luxus-Deal",
+      "countrySlug": "griechenland",
+      "regionSlug": "kreta",
+      "hotelSlug": "blue-lagoon-boutique-suites-kreta",
+      "price": 549,
+      "originalPrice": 919,
+      "discountPercent": 40,
+      "nights": 7,
+      "board": "Halbpension",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": false,
+      "departureAirports": ["München", "Frankfurt", "Düsseldorf", "Berlin", "Stuttgart"],
+      "travelWindow": "Mai – Juni & September – Oktober 2027",
+      "validUntil": "Deal-Preis aktuell buchbar",
+      "publishedAgo": "Vor 4 Std. geprüft",
+      "featured": true,
+      "image": "/images/crete.jpg",
+      "highlights": [
+        "5-Sterne Boutique-Design in traumhafter Elounda-Bucht",
+        "Option auf Swim-Up-Suite mit direktem Poolzugang",
+        "Kretische Gourmet-Halbpension mit Meerblick-Terrasse",
+        "98 % Weiterempfehlung bei knapp 1.000 Bewertungen"
+      ],
+      "includedItems": [
+        "7 Nächte im Deluxe-Zimmer mit Meerblick",
+        "Halbpension inkl. Show-Cooking & griechischer Spezialitäten",
+        "Hin- & Rückflug nach Heraklion inkl. Gepäck",
+        "Flughafentransfer vor Ort"
+      ],
+      "exampleDates": [
+        { "date": "09.05. – 16.05.", "airport": "München (MUC)", "price": 549, "tag": "Bestpreis" },
+        { "date": "06.06. – 13.06.", "airport": "Frankfurt (FRA)", "price": 619, "tag": "Frühsommer" },
+        { "date": "26.09. – 03.10.", "airport": "Düsseldorf (DUS)", "price": 589, "tag": "Warmes Meer" }
+      ],
+      "editorTip": "Wer sich etwas Besonderes gönnen will, wählt direkt die Swim-Up Junior Suite – morgens von der Terrasse direkt ins kühle Nass zu springen ist traumhaft!"
+    },
+    {
+      "slug": "hurghada-makadi-bay-5-sterne-winter-sonne",
+      "title": "Rotes Meer Winterflucht: 1 Woche 5* All Inclusive am Hausriff in der Makadi Bay",
+      "shortTitle": "Hurghada 5* All Inclusive am Hausriff",
+      "subtitle": "Sonnengarantie bei 26 °C im Makadi Coral Palace & Reef inkl. Direktflug, Transfer & beheizten Pools",
+      "badge": "Last Minute Hit",
+      "hotScore": 95,
+      "category": "Last Minute",
+      "countrySlug": "aegypten",
+      "regionSlug": "hurghada",
+      "hotelSlug": "makadi-coral-palace-hurghada",
+      "price": 369,
+      "originalPrice": 629,
+      "discountPercent": 41,
+      "nights": 7,
+      "board": "All Inclusive",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": true,
+      "departureAirports": ["Leipzig", "Berlin", "Düsseldorf", "Frankfurt", "München", "Nürnberg"],
+      "travelWindow": "Dezember – März & Mai 2027",
+      "validUntil": "Nur für kurze Zeit verfügbar",
+      "publishedAgo": "Vor 1 Std. geprüft",
+      "featured": false,
+      "image": "/images/egypt.jpg",
+      "highlights": [
+        "Perfekte Winterflucht mit 25–28 °C & 9 Sonnenstunden täglich",
+        "Direkt am hoteleigenen bunten Korallen-Hausriff",
+        "All Inclusive inkl. 5 À-la-carte-Themenrestaurants",
+        "Zug-zum-Flug Ticket bereits im Preis enthalten"
+      ],
+      "includedItems": [
+        "7 Nächte im 36 m² Superior Doppelzimmer",
+        "All Inclusive Verpflegung & lokale Getränke",
+        "Direktflug nach Hurghada inkl. Aufgabegepäck",
+        "Transfer & Zug-zum-Flug"
+      ],
+      "exampleDates": [
+        { "date": "12.01. – 19.01.", "airport": "Leipzig (LEJ)", "price": 369, "tag": "Bestpreis" },
+        { "date": "23.01. – 30.01.", "airport": "Düsseldorf (DUS)", "price": 399, "tag": "Winterflucht" },
+        { "date": "13.02. – 20.02.", "airport": "Frankfurt (FRA)", "price": 429, "tag": "Beliebt" }
+      ],
+      "editorTip": "Unbedingt Schnorchelmaske einpacken! Über den hoteleigenen Steg schwebst du in wenigen Sekunden über Clownfischen und bunten Korallengärten."
+    },
+    {
+      "slug": "thailand-phuket-5-sterne-beachfront-fernreise",
+      "title": "Thailand Fernreise-Knaller: 11 Tage im 5* Beachfront-Resort auf Phuket inkl. Flug",
+      "shortTitle": "Phuket 11 Tage 5* Strandresort inkl. Flug",
+      "subtitle": "Tropischer Luxus direkt am Sandstrand im Andaman Pearl Resort & Spa – inkl. Gepäck, Transfer & Frühstück",
+      "badge": "Fernreise-Kracher",
+      "hotScore": 96,
+      "category": "Fernreise",
+      "countrySlug": "thailand",
+      "regionSlug": "phuket",
+      "hotelSlug": "andaman-pearl-villa-resort-phuket",
+      "price": 949,
+      "originalPrice": 1549,
+      "discountPercent": 39,
+      "nights": 9,
+      "board": "Frühstück",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": true,
+      "departureAirports": ["Frankfurt", "München", "Düsseldorf", "Hamburg"],
+      "travelWindow": "Januar – April & November 2027",
+      "validUntil": "Starker Airline-Tarif – schnell sein!",
+      "publishedAgo": "Vor 5 Std. geprüft",
+      "featured": false,
+      "image": "/images/thailand.jpg",
+      "highlights": [
+        "9 Nächte (11 Reisetage) im 5* Resort direkt am Strand",
+        "Top-Flüge inkl. 25 kg Aufgabegepäck & Zug-zum-Flug",
+        "Spektakulärer Sonnenuntergangs-Infinity-Pool am Meer",
+        "Perfekte Trockenzeit mit 31 °C & türkisem Meer"
+      ],
+      "includedItems": [
+        "9 Übernachtungen im 46 m² Deluxe-Zimmer",
+        "Reichhaltiges tropisches Frühstücksbuffet",
+        "Hin- & Rückflug mit Top-Airline inkl. Gepäck",
+        "Flughafentransfer auf Phuket + Zug-zum-Flug"
+      ],
+      "exampleDates": [
+        { "date": "18.01. – 29.01.", "airport": "Frankfurt (FRA)", "price": 949, "tag": "Bestpreis" },
+        { "date": "08.02. – 19.02.", "airport": "München (MUC)", "price": 999, "tag": "Top-Klima" },
+        { "date": "05.03. – 16.03.", "airport": "Düsseldorf (DUS)", "price": 979, "tag": "Trockenzeit" }
+      ],
+      "editorTip": "In Thailand ist Frühstück die smarteste Verpflegung: Direkt am Strand und auf den Nachtmärkten isst du hervorragendes Pad Thai & Curry für 3–6 €!"
+    },
+    {
+      "slug": "sardinien-costa-smeralda-karibik-deal",
+      "title": "Karibik Europas: 1 Woche im 5* Strandresort an Sardiniens Costa Smeralda",
+      "shortTitle": "Sardinien 5* Privatstrand-Deal ab 549 €",
+      "subtitle": "Puderzuckerweißer Sand & Dolce Vita im Grand Cove Resort inkl. Direktflug, Transfer & Halbpension",
+      "badge": "Geheimtipp",
+      "hotScore": 93,
+      "category": "Luxus-Deal",
+      "countrySlug": "italien",
+      "regionSlug": "sardinien",
+      "hotelSlug": "costa-smeralda-grand-cove-sardinien",
+      "price": 549,
+      "originalPrice": 899,
+      "discountPercent": 39,
+      "nights": 7,
+      "board": "Halbpension",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": false,
+      "departureAirports": ["München", "Stuttgart", "Frankfurt", "Düsseldorf", "Berlin"],
+      "travelWindow": "Mai – Juni & Ende September – Oktober 2027",
+      "validUntil": "Nebensaison-Spezialpreis",
+      "publishedAgo": "Vor 6 Std. geprüft",
+      "featured": false,
+      "image": "/images/sardinia.jpg",
+      "highlights": [
+        "Nur 2 Flugstunden bis ins smaragdgrüne Inselparadies",
+        "Privater weißer Sandstrand mit kostenlosen Liegen",
+        "Hochwertige italienische Halbpension inklusive",
+        "40 % günstiger als in den Hochsommer-Monaten"
+      ],
+      "includedItems": [
+        "7 Nächte im Classic Doppelzimmer",
+        "Italienische Halbpension (Frühstück & 4-Gang-Abendessen)",
+        "Direktflug nach Olbia inkl. Gepäck",
+        "Transfer Flughafen Olbia – Hotel"
+      ],
+      "exampleDates": [
+        { "date": "16.05. – 23.05.", "airport": "München (MUC)", "price": 549, "tag": "Bestpreis" },
+        { "date": "05.06. – 12.06.", "airport": "Stuttgart (STR)", "price": 629, "tag": "Warm & ruhig" },
+        { "date": "27.09. – 04.10.", "airport": "Frankfurt (FRA)", "price": 579, "tag": "Spätsommer" }
+      ],
+      "editorTip": "Unbedingt einen Bootsausflug ins Maddalena-Archipel einplanen – das Wasser dort leuchtet noch intensiver als in der Karibik."
+    },
+    {
+      "slug": "rhodos-lindos-breeze-all-inclusive-deal",
+      "title": "Sonneninsel Rhodos: 1 Woche All Inclusive mit Traumblick über die Bucht von Lindos",
+      "shortTitle": "Rhodos 4,5* All Inclusive nahe Lindos",
+      "subtitle": "Direktflug, Transfer & All Inclusive im top bewerteten Lindos Breeze Bay Resort (95 % Weiterempfehlung)",
+      "badge": "Preis-Leistungs-Sieger",
+      "hotScore": 94,
+      "category": "All Inclusive",
+      "countrySlug": "griechenland",
+      "regionSlug": "rhodos",
+      "hotelSlug": "lindos-breeze-bay-resort-rhodos",
+      "price": 389,
+      "originalPrice": 649,
+      "discountPercent": 40,
+      "nights": 7,
+      "board": "All Inclusive",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": false,
+      "departureAirports": ["Düsseldorf", "Frankfurt", "München", "Hamburg", "Berlin"],
+      "travelWindow": "Mai – Juni & Oktober 2027",
+      "validUntil": "Begrenztes Aktionskontingent",
+      "publishedAgo": "Vor 7 Std. geprüft",
+      "featured": false,
+      "image": "/images/rhodes.jpg",
+      "highlights": [
+        "All Inclusive an der windgeschützten Ostküste von Rhodos",
+        "Nur wenige Minuten bis ins berühmte weiße Dorf Lindos",
+        "Griechische À-la-carte-Taverne im AI-Paket enthalten",
+        "Über 300 Sonnentage pro Jahr"
+      ],
+      "includedItems": [
+        "7 Nächte im Doppelzimmer mit Balkon",
+        "All Inclusive Verpflegung & Getränke",
+        "Direktflug nach Rhodos inkl. 20 kg Gepäck",
+        "Hoteltransfer vor Ort"
+      ],
+      "exampleDates": [
+        { "date": "07.05. – 14.05.", "airport": "Düsseldorf (DUS)", "price": 389, "tag": "Bestpreis" },
+        { "date": "21.05. – 28.05.", "airport": "Frankfurt (FRA)", "price": 439, "tag": "Frühsommer" },
+        { "date": "15.10. – 22.10.", "airport": "München (MUC)", "price": 419, "tag": "Goldener Oktober" }
+      ],
+      "editorTip": "Besuche das weiße Dorf Lindos am besten früh morgens oder zum späten Nachmittag – dann sind die Gassen entspannt und das Licht magisch."
+    },
+    {
+      "slug": "teneriffa-5-sterne-ocean-suites-winter",
+      "title": "Kanaren 5* Sonnen-Deal: 1 Woche Bahía del Teide Ocean Suites an der Costa Adeje",
+      "shortTitle": "Teneriffa 5* Costa Adeje mit Atlantikblick",
+      "subtitle": "Ewiger Frühling bei 24 °C: Beheizte Salzwasser-Pools, 45 m² Junior Suite, Flug & Halbpension",
+      "badge": "Winter-Favorit",
+      "hotScore": 92,
+      "category": "Pauschalreise",
+      "countrySlug": "spanien",
+      "regionSlug": "teneriffa",
+      "hotelSlug": "bahia-del-teide-ocean-suites-teneriffa",
+      "price": 629,
+      "originalPrice": 989,
+      "discountPercent": 36,
+      "nights": 7,
+      "board": "Halbpension",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": true,
+      "departureAirports": ["Frankfurt", "Düsseldorf", "München", "Hamburg", "Stuttgart"],
+      "travelWindow": "Januar – März & Mai – Juni 2027",
+      "validUntil": "Gültig solange Vorrat reicht",
+      "publishedAgo": "Vor 8 Std. geprüft",
+      "featured": false,
+      "image": "/images/tenerife.jpg",
+      "highlights": [
+        "Wohnen in großzügigen 45 m² Junior Suiten",
+        "Ganzjährig auf 27 °C beheizte Infinity-Pools",
+        "Top-Lage an der sonnensicheren Costa Adeje",
+        "Nur 25 Minuten Transfer ab Flughafen Teneriffa Süd"
+      ],
+      "includedItems": [
+        "7 Nächte in der Junior Suite",
+        "Hochwertige Halbpension mit Show-Cooking",
+        "Direktflug nach Teneriffa Süd (TFS) inkl. Gepäck",
+        "Flughafentransfer & Zug-zum-Flug"
+      ],
+      "exampleDates": [
+        { "date": "19.01. – 26.01.", "airport": "Frankfurt (FRA)", "price": 629, "tag": "Bestpreis" },
+        { "date": "09.02. – 16.02.", "airport": "Düsseldorf (DUS)", "price": 669, "tag": "Karnevalsflucht" },
+        { "date": "18.05. – 25.05.", "airport": "München (MUC)", "price": 649, "tag": "Frühling" }
+      ],
+      "editorTip": "Ein Mietwagen für 1–2 Tage kostet auf Teneriffa oft unter 25 €/Tag und bringt dich spektakulär hoch in den Vulkan-Nationalpark Teide."
+    },
+    {
+      "slug": "mallorca-playa-de-muro-familien-schnaeppchen",
+      "title": "Mallorca Familien-Kracher: 1 Woche direkt am Sandstrand Playa de Muro ab 329 €",
+      "shortTitle": "Mallorca Familien-Deal direkt am Strand",
+      "subtitle": "Flach abfallender Traumstrand, Kinder-Splashpark & All Inclusive im Playa Esperanza Sun Resort",
+      "badge": "Familien-Tipp",
+      "hotScore": 94,
+      "category": "Familienurlaub",
+      "countrySlug": "spanien",
+      "regionSlug": "mallorca",
+      "hotelSlug": "playa-esperanza-family-resort-mallorca",
+      "price": 329,
+      "originalPrice": 549,
+      "discountPercent": 40,
+      "nights": 7,
+      "board": "All Inclusive",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": false,
+      "departureAirports": ["Köln/Bonn", "Düsseldorf", "Berlin", "Hamburg", "München"],
+      "travelWindow": "April – Juni & Oktober 2027",
+      "validUntil": "Kinderfestpreis buchbar!",
+      "publishedAgo": "Vor 9 Std. geprüft",
+      "featured": false,
+      "image": "/images/mallorca.jpg",
+      "highlights": [
+        "0 Meter zum feinen, flach abfallenden Traumstrand",
+        "Eigener Kinder-Splashpark & deutschsprachiger Mini-Club",
+        "All Inclusive – perfekt kalkulierbares Familienbudget",
+        "Attraktive Kinderfestpreise in der Nebensaison"
+      ],
+      "includedItems": [
+        "7 Nächte im Doppel- oder Familienzimmer",
+        "All Inclusive inkl. Snacks, Eis & Getränken",
+        "Direktflug nach Palma de Mallorca",
+        "Flughafentransfer vor Ort"
+      ],
+      "exampleDates": [
+        { "date": "22.04. – 29.04.", "airport": "Köln/Bonn (CGN)", "price": 329, "tag": "Bestpreis" },
+        { "date": "14.05. – 21.05.", "airport": "Hamburg (HAM)", "price": 379, "tag": "Mai-Deal" },
+        { "date": "12.10. – 19.10.", "airport": "Berlin (BER)", "price": 359, "tag": "Herbstferien" }
+      ],
+      "editorTip": "Die Bucht von Alcúdia / Playa de Muro fällt extrem flach ins Meer ab – ideal für entspanntes Planschen mit kleineren Kindern."
+    },
+    {
+      "slug": "bodrum-azure-bay-5-sterne-design-deal",
+      "title": "Türkische Ägäis Design-Deal: 1 Woche 5* Beachclub-Resort in Bodrum Ultra AI",
+      "shortTitle": "Bodrum 5* Design-Club Ultra All Inclusive",
+      "subtitle": "Pinienbucht statt Massentourismus: Azure Bay Design Club mit Pier, Direktflug & Ultra All Inclusive",
+      "badge": "Style-Tipp",
+      "hotScore": 91,
+      "category": "Adults Only",
+      "countrySlug": "tuerkei",
+      "regionSlug": "aegaeis",
+      "hotelSlug": "bodrum-azure-bay-club-aegaeis",
+      "price": 499,
+      "originalPrice": 799,
+      "discountPercent": 38,
+      "nights": 7,
+      "board": "Ultra All Inclusive",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": false,
+      "departureAirports": ["Düsseldorf", "Frankfurt", "München", "Berlin"],
+      "travelWindow": "Mai – Juni & September – Oktober 2027",
+      "validUntil": "Limitiertes Frühbucher-Special",
+      "publishedAgo": "Vor 11 Std. geprüft",
+      "featured": false,
+      "image": "/images/turkey.jpg",
+      "highlights": [
+        "Stylisches 5*-Designresort in grüner Pinienbucht",
+        "Lässiger Beach-Pier mit Sonnenbetten & Sundowner-Drinks",
+        "Ultra All Inclusive mit hervorragender Ägäis-Küche",
+        "Nur 30 Minuten Transfer ab Flughafen Bodrum"
+      ],
+      "includedItems": [
+        "7 Nächte im Club Design Zimmer",
+        "Ultra All Inclusive",
+        "Direktflug nach Bodrum (BJV) inkl. Gepäck",
+        "Transfer zum Resort"
+      ],
+      "exampleDates": [
+        { "date": "15.05. – 22.05.", "airport": "Düsseldorf (DUS)", "price": 499, "tag": "Bestpreis" },
+        { "date": "12.06. – 19.06.", "airport": "Frankfurt (FRA)", "price": 569, "tag": "Frühsommer" },
+        { "date": "25.09. – 02.10.", "airport": "München (MUC)", "price": 539, "tag": "Spätsommer" }
+      ],
+      "editorTip": "Perfekte Alternative zu Griechenland: gleiches tiefblaues Ägäis-Wasser und weiß-grüne Buchten, aber mit 5* Ultra All Inclusive zum halben Preis!"
+    },
+    {
+      "slug": "marsa-alam-port-ghalib-schnorchel-deal",
+      "title": "Schnorchel-Paradies Marsa Alam: 1 Woche 4,5* All Inclusive am Korallenriff",
+      "shortTitle": "Marsa Alam All Inclusive am Hausriff",
+      "subtitle": "Nur 15 Min. Transfer ab Flughafen, Salzwasser-Lagune & Direktflug ins Port Ghalib Reef Lagoon Resort",
+      "badge": "Schnorchel-Hit",
+      "hotScore": 92,
+      "category": "All Inclusive",
+      "countrySlug": "aegypten",
+      "regionSlug": "marsa-alam",
+      "hotelSlug": "port-ghalib-lagoon-resort-marsa-alam",
+      "price": 429,
+      "originalPrice": 689,
+      "discountPercent": 38,
+      "nights": 7,
+      "board": "All Inclusive",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": true,
+      "departureAirports": ["Frankfurt", "Düsseldorf", "München", "Leipzig"],
+      "travelWindow": "Januar – Mai & Oktober – Dezember 2027",
+      "validUntil": "Solange Flugkontingente reichen",
+      "publishedAgo": "Vor 12 Std. geprüft",
+      "featured": false,
+      "image": "/images/egypt.jpg",
+      "highlights": [
+        "Nur 15 Minuten Transfer vom Flughafen Marsa Alam",
+        "Intaktes Korallenriff direkt vor der Hoteltür",
+        "Riesige Salzwasser-Lagune & Lazy River",
+        "Spaziergang zur schönen Marina von Port Ghalib"
+      ],
+      "includedItems": [
+        "7 Nächte im Doppelzimmer mit Lagunenblick",
+        "All Inclusive Verpflegung",
+        "Direktflug nach Marsa Alam (RMF)",
+        "Transfer & Zug-zum-Flug"
+      ],
+      "exampleDates": [
+        { "date": "20.01. – 27.01.", "airport": "Frankfurt (FRA)", "price": 429, "tag": "Bestpreis" },
+        { "date": "03.03. – 10.03.", "airport": "Düsseldorf (DUS)", "price": 459, "tag": "Frühlingssonne" },
+        { "date": "10.11. – 17.11.", "airport": "München (MUC)", "price": 449, "tag": "November-Sonne" }
+      ],
+      "editorTip": "Ein Tagesausflug in die nahe Bucht Abu Dabbab bietet eine der weltweit höchsten Chancen, frei lebende Meeresschildkröten beim Schnorcheln zu sehen."
+    },
+    {
+      "slug": "sizilien-taormina-dolce-vita-pauschalreise",
+      "title": "Sizilien Dolce Vita: 1 Woche am Strand nahe Taormina inkl. Flug & Halbpension",
+      "shortTitle": "Sizilien 4* Strand & Taormina ab 379 €",
+      "subtitle": "Ätna-Panorama, feine sizilianische Küche und kurze Flugzeit im beliebten Hotel Sole Mare",
+      "badge": "Frühlings-Kracher",
+      "hotScore": 90,
+      "category": "Pauschalreise",
+      "countrySlug": "italien",
+      "regionSlug": "sizilien",
+      "hotelSlug": "taormina-sole-mare-sizilien",
+      "price": 379,
+      "originalPrice": 599,
+      "discountPercent": 37,
+      "nights": 7,
+      "board": "Halbpension",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": false,
+      "departureAirports": ["München", "Stuttgart", "Frankfurt", "Berlin"],
+      "travelWindow": "April – Juni & Oktober 2027",
+      "validUntil": "Starker Saisonstart-Tarif",
+      "publishedAgo": "Gestern geprüft",
+      "featured": false,
+      "image": "/images/sardinia.jpg",
+      "highlights": [
+        "Perfekte Kombination aus Strandurlaub, Kultur & Kulinarik",
+        "Dachterrasse mit Blick auf das Meer und den Vulkan Ätna",
+        "Nur 15 Minuten zur berühmten Altstadt von Taormina",
+        "Halbpension mit sizilianischen Spezialitäten inklusive"
+      ],
+      "includedItems": [
+        "7 Nächte im Doppelzimmer mit Balkon",
+        "Halbpension (Frühstück & Abendessen)",
+        "Direktflug nach Catania (CTA)",
+        "Transfer zum Hotel"
+      ],
+      "exampleDates": [
+        { "date": "14.04. – 21.04.", "airport": "München (MUC)", "price": 379, "tag": "Bestpreis" },
+        { "date": "12.05. – 19.05.", "airport": "Stuttgart (STR)", "price": 419, "tag": "Ideal für Kultur" },
+        { "date": "06.10. – 13.10.", "airport": "Frankfurt (FRA)", "price": 399, "tag": "Goldener Herbst" }
+      ],
+      "editorTip": "Unbedingt mit der Seilbahn hoch nach Taormina fahren, das antike Theater mit Ätna-Kulisse bestaunen und danach frische Pistazien-Cannoli probieren!"
+    },
+    {
+      "slug": "khao-lak-palmenstrand-thailand-schnaeppchen",
+      "title": "Thailand Preis-Hammer: 10 Tage direkt am Palmenstrand von Khao Lak unter 900 €",
+      "shortTitle": "Khao Lak 10 Tage Strandresort ab 899 €",
+      "subtitle": "Entspannung pur im 4,5* Emerald Sands Beachfront inkl. Flug nach Phuket, Transfer & Frühstück",
+      "badge": "Unter 900 €!",
+      "hotScore": 95,
+      "category": "Fernreise",
+      "countrySlug": "thailand",
+      "regionSlug": "khao-lak",
+      "hotelSlug": "khao-lak-emerald-sands",
+      "price": 899,
+      "originalPrice": 1449,
+      "discountPercent": 38,
+      "nights": 8,
+      "board": "Frühstück",
+      "flightIncluded": true,
+      "transferIncluded": true,
+      "railAndFly": true,
+      "departureAirports": ["Frankfurt", "München", "Düsseldorf"],
+      "travelWindow": "November – März 2027",
+      "validUntil": "Nur wenige Restplätze unter 900 €",
+      "publishedAgo": "Vor 14 Std. geprüft",
+      "featured": false,
+      "image": "/images/thailand.jpg",
+      "highlights": [
+        "Direkt am kilometerlangen, ruhigen Khuk Khak Beach",
+        "Hin- & Rückflug inkl. Aufgabegepäck & Zug-zum-Flug",
+        "Perfekte Ausgangslage für Similan Islands & Khao Sok",
+        "96 % Weiterempfehlung für Ruhe & Herzlichkeit"
+      ],
+      "includedItems": [
+        "8 Übernachtungen (10 Reisetage) im Deluxe-Zimmer",
+        "Tägliches Frühstücksbuffet",
+        "Langstreckenflug nach Phuket inkl. Gepäck",
+        "Transfer Phuket – Khao Lak – Phuket + Zug-zum-Flug"
+      ],
+      "exampleDates": [
+        { "date": "11.11. – 21.11.", "airport": "Frankfurt (FRA)", "price": 899, "tag": "Bestpreis" },
+        { "date": "25.01. – 04.02.", "airport": "München (MUC)", "price": 949, "tag": "Hauptsaison" },
+        { "date": "01.03. – 11.03.", "airport": "Düsseldorf (DUS)", "price": 929, "tag": "Top-Wetter" }
+      ],
+      "editorTip": "Der Khuk Khak Beach zählt zu den längsten und entspanntesten Stränden Khao Laks – perfekt für kilometerlange Sonnenuntergangs-Spaziergänge."
+    }
+  ]
+}

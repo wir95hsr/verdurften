@@ -1,0 +1,533 @@
+---
+import '../styles/global.css';
+import SearchMask from '../components/SearchMask.astro';
+import {
+  countries,
+  deals,
+  getRegionsByCountry,
+  getSearchIndexPayload,
+  hotels,
+  siteInfo,
+} from '../lib/travel';
+
+interface Props {
+  title: string;
+  description?: string;
+  showCompactSearch?: boolean;
+  searchPlaceholder?: string;
+  searchInitialQuery?: string;
+  searchInitialCategory?: string;
+  searchInitialBoard?: string;
+  searchInitialMaxPrice?: string;
+  ogImage?: string;
+}
+
+const {
+  title,
+  description = siteInfo.description,
+  showCompactSearch = true,
+  searchPlaceholder,
+  searchInitialQuery = '',
+  searchInitialCategory = '',
+  searchInitialBoard = '',
+  searchInitialMaxPrice = '',
+  ogImage = '/images/mallorca.jpg',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://verduften.de');
+const searchIndex = getSearchIndexPayload();
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL.toString()} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="verduften.de" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL.toString()} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site ?? 'https://verduften.de').toString()} />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <slot name="head" />
+    <!-- Embedded Global Search Index for Live Autocomplete & /suche/ -->
+    <script id="verduften-search-index" type="application/json" set:html={JSON.stringify(searchIndex)} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-sand-50 font-sans text-ocean-900 antialiased selection:bg-coral-500 selection:text-white">
+    <!-- Top Live Deal Ticker Bar -->
+    <div class="bg-ocean-950 text-xs text-white/90">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-2 overflow-hidden">
+          <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-coral-500 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
+            🔥 Live
+          </span>
+          <p class="truncate">
+            <strong class="font-semibold text-white">{deals.length} geprüfte Reisedeals online</strong>
+            <span class="hidden sm:inline"> — spare aktuell bis zu 43 % auf Pauschalreisen &amp; 5* All Inclusive</span>
+          </p>
+        </div>
+        <div class="hidden shrink-0 items-center gap-4 text-white/75 md:flex">
+          <span>✓ Täglich handverlesen</span>
+          <span>✓ Keine versteckten Gebühren</span>
+          <a href="/suche/" class="font-semibold text-lagoon-400 hover:underline">Alle Angebote →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Sticky Navigation -->
+    <header class="sticky top-0 z-40 border-b border-ocean-900/10 bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <!-- Brand Logo -->
+        <a href="/" class="flex items-center gap-2.5 group" aria-label="verduften.de Startseite">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-ocean-900 shadow-sm transition group-hover:scale-105">
+            <svg class="h-6 w-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="46" cy="18" r="8" fill="#FF5A36" />
+              <path d="M10 38L51 19L35 53L29 39L10 38Z" fill="#14B8A6" />
+              <path d="M29 39L51 19L35 53L29 39Z" fill="#FAF9F6" fill-opacity="0.92" />
+            </svg>
+          </span>
+          <div class="leading-none">
+            <span class="font-display text-xl font-extrabold tracking-tight text-ocean-900">
+              verduften<span class="text-coral-500">.de</span>
+            </span>
+            <span class="block text-[10px] font-semibold tracking-wider text-ocean-900/55 uppercase">
+              Reisedeals &amp; Urlaubsfinder
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="Hauptnavigation">
+          <a
+            href="/#deal-feed"
+            class="whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-600 xl:px-3.5"
+          >
+            🔥 Deal-Feed
+          </a>
+
+          <!-- Reiseziele Dropdown -->
+          <div class="group relative">
+            <button
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-600 xl:px-3.5"
+            >
+              <span>Reiseziele</span>
+              <svg class="h-4 w-4 text-ocean-900/50 transition group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div class="invisible absolute left-0 top-full z-50 w-[560px] translate-y-2 rounded-2xl border border-ocean-900/10 bg-white p-5 opacity-0 shadow-2xl shadow-ocean-950/15 transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+              <div class="mb-3 flex items-center justify-between border-b border-ocean-900/10 pb-2.5">
+                <span class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+                  Länder &amp; Top-Regionen
+                </span>
+                <a href="/suche/" class="text-xs font-bold text-coral-600 hover:underline">
+                  Alle Ziele durchsuchen →
+                </a>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                {countries.map((country) => {
+                  const countryRegions = getRegionsByCountry(country.slug);
+                  return (
+                    <div class="rounded-xl p-2 transition hover:bg-sand-50">
+                      <a
+                        href={`/urlaub/${country.slug}/`}
+                        class="flex items-center justify-between font-display text-sm font-extrabold text-ocean-900 hover:text-coral-600"
+                      >
+                        <span>
+                          {country.flag} {country.name}
+                        </span>
+                        <span class="text-xs font-semibold text-lagoon-600">ab {country.startingPrice} €</span>
+                      </a>
+                      <div class="mt-1.5 flex flex-wrap gap-1.5">
+                        {countryRegions.map((reg) => (
+                          <a
+                            href={`/urlaub/${country.slug}/${reg.slug}/`}
+                            class="rounded-md bg-sand-100 px-2 py-0.5 text-xs font-medium text-ocean-900/80 transition hover:bg-ocean-900 hover:text-white"
+                          >
+                            {reg.name}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <a
+            href="/suche/?category=All%20Inclusive"
+            class="whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-600 xl:px-3.5"
+          >
+            All Inclusive
+          </a>
+          <a
+            href="/suche/?category=Fernreise"
+            class="whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-600 xl:px-3.5"
+          >
+            Fernreisen
+          </a>
+          <a
+            href="/suche/?category=Last%20Minute"
+            class="whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-600 xl:px-3.5"
+          >
+            Last Minute
+          </a>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex shrink-0 items-center gap-2">
+          <a
+            href="/suche/"
+            class="hidden items-center gap-1.5 whitespace-nowrap rounded-xl border border-ocean-900/15 bg-sand-50 px-3 py-2 text-sm font-semibold text-ocean-900 transition hover:border-ocean-900/30 hover:bg-sand-100 sm:inline-flex"
+          >
+            <svg class="h-4 w-4 text-ocean-900/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <span>Suche</span>
+          </a>
+          <a
+            href="/#deal-alarm"
+            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-ocean-900 px-3.5 py-2 font-display text-sm font-bold text-white shadow-sm transition hover:bg-ocean-800"
+          >
+            <span>🔔</span>
+            <span class="hidden sm:inline">Deal-Alarm</span>
+          </a>
+
+          <!-- Mobile menu button -->
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            aria-label="Menü öffnen"
+            aria-expanded="false"
+            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-ocean-900/15 text-ocean-900 lg:hidden"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-menu" class="hidden border-t border-ocean-900/10 bg-white px-4 py-4 lg:hidden">
+        <div class="flex flex-col gap-1">
+          <a href="/#deal-feed" class="rounded-xl px-3 py-2 text-sm font-bold text-ocean-900 hover:bg-sand-100">🔥 Aktuelle Deals</a>
+          <a href="/suche/?category=All%20Inclusive" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">All Inclusive</a>
+          <a href="/suche/?category=Fernreise" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">Fernreisen</a>
+          <a href="/suche/?category=Last%20Minute" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">Last Minute</a>
+          <div class="mt-2 border-t border-ocean-900/10 pt-3">
+            <span class="px-3 text-xs font-bold tracking-wider text-ocean-900/50 uppercase">Beliebte Länder</span>
+            <div class="mt-2 grid grid-cols-2 gap-1.5">
+              {countries.map((c) => (
+                <a href={`/urlaub/${c.slug}/`} class="rounded-lg bg-sand-50 px-3 py-2 text-sm font-semibold text-ocean-900">
+                  {c.flag} {c.name}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global Search Mask on ALL subpages (Homepage renders Hero SearchMask instead) -->
+    {showCompactSearch && (
+      <SearchMask
+        variant="compact"
+        placeholder={searchPlaceholder}
+        initialQuery={searchInitialQuery}
+        initialCategory={searchInitialCategory}
+        initialBoard={searchInitialBoard}
+        initialMaxPrice={searchInitialMaxPrice}
+      />
+    )}
+
+    <!-- Page Main Content -->
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Rich Programmatic SEO Footer -->
+    <footer class="mt-20 border-t border-ocean-900/10 bg-ocean-950 text-white">
+      <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+          <!-- Brand Info -->
+          <div class="lg:col-span-4">
+            <a href="/" class="inline-flex items-center gap-2.5">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
+                <svg class="h-6 w-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <circle cx="46" cy="18" r="8" fill="#FF5A36" />
+                  <path d="M10 38L51 19L35 53L29 39L10 38Z" fill="#14B8A6" />
+                  <path d="M29 39L51 19L35 53L29 39Z" fill="#FAF9F6" fill-opacity="0.92" />
+                </svg>
+              </span>
+              <span class="font-display text-2xl font-extrabold tracking-tight text-white">
+                verduften<span class="text-coral-500">.de</span>
+              </span>
+            </a>
+            <p class="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
+              Dein modernes Reiseportal für täglich geprüfte Urlaubsschnäppchen, All-Inclusive-Kracher und handverlesene Traumhotels – direkt aus unserer Deal-Redaktion.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-2 text-xs text-white/80">
+              <span class="rounded-full bg-white/10 px-3 py-1">★ {siteInfo.trustStats.rating} Community-Rating</span>
+              <span class="rounded-full bg-white/10 px-3 py-1">⚡ Cloudflare Edge Static</span>
+            </div>
+          </div>
+
+          <!-- Countries (Programmatic SEO Hub Links) -->
+          <div class="lg:col-span-2">
+            <h3 class="font-display text-sm font-extrabold tracking-wider text-white uppercase">Urlaubsländer</h3>
+            <ul class="mt-4 space-y-2.5 text-sm text-white/70">
+              {countries.map((c) => (
+                <li>
+                  <a href={`/urlaub/${c.slug}/`} class="transition hover:text-coral-400">
+                    {c.flag} Urlaub {c.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Top Regions -->
+          <div class="lg:col-span-3">
+            <h3 class="font-display text-sm font-extrabold tracking-wider text-white uppercase">Beliebte Regionen</h3>
+            <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-white/70">
+              {countries.flatMap((c) =>
+                getRegionsByCountry(c.slug).map((r) => (
+                  <li>
+                    <a href={`/urlaub/${c.slug}/${r.slug}/`} class="transition hover:text-lagoon-400">
+                      {r.name}
+                    </a>
+                  </li>
+                ))
+              )}
+            </ul>
+          </div>
+
+          <!-- Top Hotels & Deals -->
+          <div class="lg:col-span-3">
+            <h3 class="font-display text-sm font-extrabold tracking-wider text-white uppercase">Empfohlene Hotels</h3>
+            <ul class="mt-4 space-y-2.5 text-sm text-white/70">
+              {hotels.slice(0, 6).map((h) => (
+                <li>
+                  <a href={`/hotel/${h.slug}/`} class="line-clamp-1 transition hover:text-coral-400">
+                    {h.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/55 sm:flex-row">
+          <p>© {new Date().getFullYear()} verduften.de — Alle Preise p. P. bei Doppelbelegung, Zwischenverkauf &amp; Preisänderungen vorbehalten.</p>
+          <div class="flex items-center gap-5">
+            <a href="/suche/" class="hover:text-white">Dealsuche</a>
+            <a href="/#deal-feed" class="hover:text-white">Aktuelle Deals</a>
+            <a href="/#deal-alarm" class="hover:text-white">Deal-Alarm</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        // Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+          });
+        }
+
+        // Load Search Index once
+        const indexEl = document.getElementById('verduften-search-index');
+        if (!indexEl) return;
+        let index;
+        try {
+          index = JSON.parse(indexEl.textContent || '{}');
+        } catch {
+          return;
+        }
+
+        const formatEur = (n) => new Intl.NumberFormat('de-DE').format(n) + ' €';
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function buildDropdownHtml(query) {
+          const q = (query || '').trim().toLowerCase();
+
+          if (!q) {
+            const topCountries = (index.countries || []).slice(0, 4);
+            const topDeals = (index.deals || []).slice(0, 3);
+            return `
+              <div class="p-2">
+                <div class="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-ocean-900/45">Beliebte Urlaubsländer</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${topCountries
+                    .map(
+                      (c) => `
+                    <a href="${c.url}" class="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-semibold text-ocean-900 transition hover:bg-sand-100">
+                      <span>${escapeHtml(c.flag)} ${escapeHtml(c.name)}</span>
+                      <span class="text-lagoon-600">ab ${formatEur(c.startingPrice)}</span>
+                    </a>`
+                    )
+                    .join('')}
+                </div>
+                <div class="mt-3 px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-ocean-900/45">🔥 Aktuelle Top-Deals</div>
+                <div class="space-y-1">
+                  ${topDeals
+                    .map(
+                      (d) => `
+                    <a href="${d.url}" class="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 transition hover:bg-coral-50">
+                      <div class="min-w-0">
+                        <div class="truncate text-xs font-bold text-ocean-900">${escapeHtml(d.shortTitle)}</div>
+                        <div class="text-[11px] text-ocean-900/55">${escapeHtml(d.regionName)} · ${escapeHtml(d.board)} · ${d.nights} Nächte</div>
+                      </div>
+                      <span class="shrink-0 rounded-lg bg-coral-500 px-2 py-1 text-xs font-extrabold text-white">${formatEur(d.price)}</span>
+                    </a>`
+                    )
+                    .join('')}
+                </div>
+              </div>`;
+          }
+
+          const matchedCountries = (index.countries || []).filter((c) =>
+            `${c.name} ${c.subtitle}`.toLowerCase().includes(q)
+          );
+          const matchedRegions = (index.regions || []).filter((r) =>
+            `${r.name} ${r.countryName} ${r.tagline}`.toLowerCase().includes(q)
+          );
+          const matchedHotels = (index.hotels || []).filter((h) =>
+            `${h.name} ${h.location} ${h.regionName} ${h.countryName} ${h.tags.join(' ')}`.toLowerCase().includes(q)
+          );
+          const matchedDeals = (index.deals || []).filter((d) =>
+            `${d.title} ${d.shortTitle} ${d.regionName} ${d.countryName} ${d.category} ${d.board} ${d.hotelName}`
+              .toLowerCase()
+              .includes(q)
+          );
+
+          const total =
+            matchedCountries.length + matchedRegions.length + matchedHotels.length + matchedDeals.length;
+
+          if (total === 0) {
+            return `
+              <div class="p-4 text-center text-sm text-ocean-900/65">
+                Keine direkten Treffer für <strong>„${escapeHtml(query)}“</strong>.
+                <a href="/suche/?q=${encodeURIComponent(query)}" class="mt-2 inline-block font-bold text-coral-600 hover:underline">Alle Ergebnisse durchsuchen →</a>
+              </div>`;
+          }
+
+          let html = '<div class="space-y-2 p-1.5">';
+
+          if (matchedCountries.length || matchedRegions.length) {
+            html += `<div class="px-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-ocean-900/45">Reiseziele & Regionen</div>`;
+            html += [...matchedCountries.slice(0, 3), ...matchedRegions.slice(0, 4)]
+              .map((item) => {
+                const sub = item.type === 'land' ? `Urlaubsland · ab ${formatEur(item.startingPrice)}` : `Region in ${item.countryName} · ${item.bestMonths}`;
+                const badge = item.type === 'land' ? item.flag : '📍';
+                return `
+                  <a href="${item.url}" class="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 transition hover:bg-sand-100">
+                    <div class="min-w-0">
+                      <div class="truncate text-xs font-bold text-ocean-900">${badge} ${escapeHtml(item.name)}</div>
+                      <div class="truncate text-[11px] text-ocean-900/60">${escapeHtml(sub)}</div>
+                    </div>
+                    <span class="shrink-0 text-[11px] font-bold text-lagoon-600">Entdecken →</span>
+                  </a>`;
+              })
+              .join('');
+          }
+
+          if (matchedDeals.length) {
+            html += `<div class="px-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-ocean-900/45">Passende Deals (${matchedDeals.length})</div>`;
+            html += matchedDeals
+              .slice(0, 4)
+              .map(
+                (d) => `
+                <a href="${d.url}" class="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 transition hover:bg-coral-50">
+                  <div class="min-w-0">
+                    <div class="truncate text-xs font-bold text-ocean-900">🔥 ${escapeHtml(d.shortTitle)}</div>
+                    <div class="truncate text-[11px] text-ocean-900/60">${escapeHtml(d.regionName)} · ${escapeHtml(d.board)} · -${d.discountPercent} %</div>
+                  </div>
+                  <span class="shrink-0 rounded-lg bg-coral-500 px-2 py-1 text-xs font-extrabold text-white">${formatEur(d.price)}</span>
+                </a>`
+              )
+              .join('');
+          }
+
+          if (matchedHotels.length) {
+            html += `<div class="px-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-ocean-900/45">Hotels (${matchedHotels.length})</div>`;
+            html += matchedHotels
+              .slice(0, 3)
+              .map(
+                (h) => `
+                <a href="${h.url}" class="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 transition hover:bg-sand-100">
+                  <div class="min-w-0">
+                    <div class="truncate text-xs font-bold text-ocean-900">🏨 ${escapeHtml(h.name)} (${h.stars}★)</div>
+                    <div class="truncate text-[11px] text-ocean-900/60">${escapeHtml(h.location)} · ⭐ ${h.rating.toFixed(1).replace('.', ',')}/10</div>
+                  </div>
+                  <span class="shrink-0 text-xs font-bold text-ocean-900">ab ${formatEur(h.priceFrom)}</span>
+                </a>`
+              )
+              .join('');
+          }
+
+          html += `
+            <div class="border-t border-ocean-900/10 pt-2">
+              <a href="/suche/?q=${encodeURIComponent(query)}" class="block rounded-xl bg-ocean-900 px-3 py-2 text-center text-xs font-bold text-white transition hover:bg-ocean-800">
+                Alle ${total} Ergebnisse für „${escapeHtml(query)}“ ansehen →
+              </a>
+            </div>
+          </div>`;
+
+          return html;
+        }
+
+        document.querySelectorAll('.search-mask-root').forEach((root) => {
+          const input = root.querySelector('[data-search-input]');
+          const dropdown = root.querySelector('[data-search-dropdown]');
+          if (!input || !dropdown) return;
+
+          const openDropdown = () => {
+            dropdown.innerHTML = buildDropdownHtml(input.value);
+            dropdown.classList.remove('hidden');
+          };
+
+          input.addEventListener('focus', openDropdown);
+          input.addEventListener('input', openDropdown);
+
+          document.addEventListener('click', (e) => {
+            if (!root.contains(e.target)) {
+              dropdown.classList.add('hidden');
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

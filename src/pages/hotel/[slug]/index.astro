@@ -1,0 +1,367 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import DealCard from '../../../components/DealCard.astro';
+import HotelCard from '../../../components/HotelCard.astro';
+import {
+  formatPrice,
+  getCountryBySlug,
+  getDealsByHotel,
+  getHotelsByCountry,
+  getRegionOnlyBySlug,
+  hotels,
+  renderStarsText,
+  type Hotel,
+} from '../../../lib/travel';
+
+export function getStaticPaths() {
+  return hotels.map((hotel) => ({
+    params: { slug: hotel.slug },
+    props: { hotel },
+  }));
+}
+
+interface Props {
+  hotel: Hotel;
+}
+
+const { hotel } = Astro.props;
+const country = getCountryBySlug(hotel.countrySlug)!;
+const region = getRegionOnlyBySlug(hotel.regionSlug)!;
+const hotelDeals = getDealsByHotel(hotel.slug).sort((a, b) => a.price - b.price);
+const bestDeal = hotelDeals[0];
+const similarHotels = getHotelsByCountry(hotel.countrySlug)
+  .filter((h) => h.slug !== hotel.slug)
+  .slice(0, 3);
+
+const hotelSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Hotel',
+  name: hotel.name,
+  description: hotel.description,
+  starRating: {
+    '@type': 'Rating',
+    ratingValue: hotel.stars,
+  },
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: hotel.rating,
+    bestRating: 10,
+    reviewCount: hotel.reviewCount,
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: region.name,
+    addressCountry: country.name,
+  },
+  priceRange: `ab ${formatPrice(hotel.priceFrom)}`,
+};
+---
+
+<BaseLayout
+  title={`${hotel.name} (${region.name}) — Bewertungen, Zimmer & Deals | verduften.de`}
+  description={`${hotel.name} (${hotel.stars}*) in ${hotel.location}: ${hotel.rating}/10 Bewertung, ${hotel.recommendationRate} % Empfehlung. Pauschal inkl. Flug ab ${formatPrice(hotel.priceFrom)}.`}
+  ogImage={hotel.image}
+  searchPlaceholder={`Weitere Hotels & Deals in ${region.name} suchen…`}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(hotelSchema)} />
+  </Fragment>
+
+  <section class="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Startseite', href: '/' },
+        { label: country.name, href: `/urlaub/${country.slug}/` },
+        { label: region.name, href: `/urlaub/${country.slug}/${region.slug}/` },
+        { label: hotel.name },
+      ]}
+    />
+
+    <!-- Hotel Header -->
+    <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800">
+            {renderStarsText(hotel.stars)} {hotel.stars}-Sterne Hotel
+          </span>
+          <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800">
+            ⭐ {hotel.rating.toFixed(1).replace('.', ',')} / 10 ({hotel.reviewCount.toLocaleString('de-DE')} Bewertungen)
+          </span>
+          <span class="rounded-full bg-lagoon-50 px-3 py-1 text-xs font-bold text-lagoon-600">
+            {hotel.recommendationRate} % Weiterempfehlung
+          </span>
+        </div>
+
+        <h1 class="mt-3 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl lg:text-5xl">
+          {hotel.name}
+        </h1>
+        <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-ocean-900/70">
+          <span>📍 {hotel.location}</span>
+          <span>🏖️ {hotel.beachDistance}</span>
+          <span>🚌 {hotel.airportTransfer}</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Layout -->
+    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- Left Main Content -->
+      <div class="space-y-8 lg:col-span-8">
+        <!-- Interactive Photo Gallery -->
+        <div class="overflow-hidden rounded-3xl border border-ocean-900/10 bg-white p-3">
+          <div class="relative aspect-[16/10] overflow-hidden rounded-2xl bg-ocean-900">
+            <img
+              id="hotel-main-image"
+              src={hotel.image}
+              alt={hotel.name}
+              class="h-full w-full object-cover transition duration-300"
+            />
+            <div class="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+              {hotel.tags.map((tag) => (
+                <span class="rounded-full bg-ocean-950/80 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+          {hotel.gallery.length > 1 && (
+            <div class="mt-3 grid grid-cols-3 gap-3">
+              {hotel.gallery.map((imgUrl, idx) => (
+                <button
+                  type="button"
+                  data-gallery-thumb={imgUrl}
+                  class:list={[
+                    'gallery-thumb relative aspect-[16/10] cursor-pointer overflow-hidden rounded-xl border-2 transition',
+                    idx === 0 ? 'border-coral-500' : 'border-transparent opacity-75 hover:opacity-100',
+                  ]}
+                >
+                  <img src={imgUrl} alt={`${hotel.name} Ansicht ${idx + 1}`} class="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <!-- Description & Highlights -->
+        <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">
+          <h2 class="font-display text-2xl font-extrabold text-ocean-900">Über das Hotel</h2>
+          <p class="mt-3 text-sm leading-relaxed text-ocean-900/80 sm:text-base">
+            {hotel.description}
+          </p>
+
+          <h3 class="mt-6 font-display text-lg font-bold text-ocean-900">Warum wir dieses Hotel lieben</h3>
+          <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {hotel.highlights.map((hl) => (
+              <li class="flex items-start gap-2.5 rounded-2xl bg-sand-50 p-3.5 text-sm font-medium text-ocean-900/85">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-lagoon-500 text-xs font-bold text-white">
+                  ✓
+                </span>
+                <span>{hl}</span>
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="mt-6 font-display text-lg font-bold text-ocean-900">Ausstattung &amp; Services</h3>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {hotel.amenities.map((amenity) => (
+              <span class="rounded-full border border-ocean-900/10 bg-sand-50 px-3.5 py-1.5 text-xs font-semibold text-ocean-900">
+                {amenity}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <!-- Room Categories -->
+        <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">
+          <h2 class="font-display text-2xl font-extrabold text-ocean-900">
+            Zimmerkategorien &amp; Richtpreise
+          </h2>
+          <p class="mt-1 text-sm text-ocean-900/65">
+            Beispielpreise pro Person für 1 Woche inkl. Flug &amp; Transfer bei Doppelbelegung.
+          </p>
+          <div class="mt-5 divide-y divide-ocean-900/10">
+            {hotel.roomTypes.map((room) => (
+              <div class="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+                <div>
+                  <h3 class="font-display text-base font-extrabold text-ocean-900">{room.name}</h3>
+                  <p class="mt-0.5 text-xs font-medium text-ocean-900/65">
+                    📐 ca. {room.size} · 👥 Belegung: {room.guests}
+                  </p>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="text-right">
+                    <span class="block text-[11px] text-ocean-900/55">Pauschal ab</span>
+                    <span class="font-display text-xl font-extrabold text-ocean-900 tabular-price">
+                      {formatPrice(room.priceFrom)}
+                    </span>
+                  </div>
+                  {bestDeal ? (
+                    <a
+                      href={`/deal/${bestDeal.slug}/`}
+                      class="rounded-xl bg-coral-500 px-4 py-2 font-display text-xs font-bold text-white transition hover:bg-coral-600"
+                    >
+                      Verfügbarkeit prüfen →
+                    </a>
+                  ) : (
+                    <a
+                      href={`/suche/?q=${encodeURIComponent(hotel.name)}`}
+                      class="rounded-xl bg-ocean-900 px-4 py-2 font-display text-xs font-bold text-white transition hover:bg-ocean-800"
+                    >
+                      Angebote suchen
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Guest Rating Breakdown -->
+        <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl font-extrabold text-ocean-900">Gästebewertungen im Detail</h2>
+              <p class="mt-1 text-sm text-ocean-900/65">
+                Basierend auf {hotel.reviewCount.toLocaleString('de-DE')} geprüften Urlaubsbewertungen.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-3">
+              <span class="font-display text-3xl font-extrabold text-emerald-700">
+                {hotel.rating.toFixed(1).replace('.', ',')}
+              </span>
+              <div class="text-xs leading-tight text-emerald-900">
+                <strong class="block font-bold">Hervorragend</strong>
+                <span>{hotel.recommendationRate} % Empfehlung</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {hotel.ratingBreakdown.map((metric) => (
+              <div class="rounded-2xl bg-sand-50 p-4">
+                <div class="flex items-center justify-between text-sm font-bold text-ocean-900">
+                  <span>{metric.label}</span>
+                  <span class="text-emerald-700">{metric.score.toFixed(1).replace('.', ',')} / 10</span>
+                </div>
+                <div class="mt-2 h-2 overflow-hidden rounded-full bg-ocean-900/10">
+                  <div
+                    class="h-full rounded-full bg-gradient-to-r from-lagoon-500 to-emerald-500"
+                    style={`width: ${Math.min(100, metric.score * 10)}%`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sticky Booking / Deal Card -->
+      <aside class="lg:col-span-4">
+        <div class="sticky top-24 space-y-5">
+          <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 shadow-xl shadow-ocean-950/10">
+            <span class="inline-flex items-center gap-1 rounded-full bg-coral-100 px-3 py-1 text-xs font-extrabold text-coral-600">
+              🔥 Geprüfter Bestpreis
+            </span>
+
+            <div class="mt-4 flex items-baseline gap-1.5">
+              <span class="text-sm font-medium text-ocean-900/65">Pauschal ab</span>
+              <span class="font-display text-4xl font-extrabold text-ocean-900 tabular-price">
+                {formatPrice(bestDeal ? bestDeal.price : hotel.priceFrom)}
+              </span>
+              <span class="text-sm text-ocean-900/60">p. P.</span>
+            </div>
+            <p class="mt-1 text-xs text-ocean-900/60">Inkl. Hin- &amp; Rückflug, Hotel &amp; Transfer</p>
+
+            <div class="mt-5 space-y-3 border-y border-ocean-900/10 py-4 text-sm">
+              <div class="flex items-start justify-between gap-4">
+                <span class="shrink-0 text-ocean-900/65">Verpflegung</span>
+                <span class="text-right font-bold text-ocean-900">{hotel.boardTypes.join(', ')}</span>
+              </div>
+              <div class="flex items-start justify-between gap-4">
+                <span class="shrink-0 text-ocean-900/65">Strandentfernung</span>
+                <span class="text-right font-bold text-ocean-900">{hotel.beachDistance}</span>
+              </div>
+              <div class="flex items-start justify-between gap-4">
+                <span class="shrink-0 text-ocean-900/65">Transfer</span>
+                <span class="text-right font-bold text-ocean-900">{hotel.airportTransfer}</span>
+              </div>
+            </div>
+
+            {bestDeal ? (
+              <a
+                href={`/deal/${bestDeal.slug}/`}
+                class="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-coral-500 font-display text-sm font-extrabold text-white shadow-lg shadow-coral-500/25 transition hover:bg-coral-600"
+              >
+                <span>Zum aktuellen Hotel-Deal (-{bestDeal.discountPercent} %)</span>
+                <span>→</span>
+              </a>
+            ) : (
+              <a
+                href={`/urlaub/${country.slug}/${region.slug}/`}
+                class="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-coral-500 font-display text-sm font-extrabold text-white transition hover:bg-coral-600"
+              >
+                <span>Alle {region.name}-Deals prüfen →</span>
+              </a>
+            )}
+
+            <a
+              href={`/urlaub/${country.slug}/${region.slug}/`}
+              class="mt-3 flex h-10 w-full items-center justify-center rounded-xl border border-ocean-900/15 bg-sand-50 text-xs font-bold text-ocean-900 transition hover:bg-sand-100"
+            >
+              Mehr über Urlaub in {region.name}
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Active Deals for this Hotel -->
+    {hotelDeals.length > 0 && (
+      <div class="mt-16">
+        <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+          Aktuelle Reisedeals für das {hotel.name}
+        </h2>
+        <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {hotelDeals.map((deal) => (
+            <DealCard deal={deal} />
+          ))}
+        </div>
+      </div>
+    )}
+
+    <!-- Similar Hotels -->
+    {similarHotels.length > 0 && (
+      <div class="mt-16">
+        <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+          Ähnliche Top-Hotels in {country.name}
+        </h2>
+        <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {similarHotels.map((h) => (
+            <HotelCard hotel={h} />
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+
+  <script is:inline>
+    (function () {
+      const mainImg = document.getElementById('hotel-main-image');
+      const thumbs = document.querySelectorAll('[data-gallery-thumb]');
+      if (!mainImg || !thumbs.length) return;
+      thumbs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextSrc = btn.getAttribute('data-gallery-thumb');
+          if (nextSrc) mainImg.setAttribute('src', nextSrc);
+          thumbs.forEach((b) => {
+            b.classList.remove('border-coral-500');
+            b.classList.add('border-transparent', 'opacity-75');
+          });
+          btn.classList.add('border-coral-500');
+          btn.classList.remove('border-transparent', 'opacity-75');
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

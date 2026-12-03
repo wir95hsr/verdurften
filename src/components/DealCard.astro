@@ -1,0 +1,163 @@
+---
+import {
+  type Deal,
+  formatPrice,
+  getCountryBySlug,
+  getHotelBySlug,
+  getRegionOnlyBySlug,
+} from '../lib/travel';
+
+interface Props {
+  deal: Deal;
+  priority?: boolean;
+}
+
+const { deal, priority = false } = Astro.props;
+const country = getCountryBySlug(deal.countrySlug);
+const region = getRegionOnlyBySlug(deal.regionSlug);
+const hotel = getHotelBySlug(deal.hotelSlug);
+---
+
+<article
+  class="deal-card group flex flex-col overflow-hidden rounded-2xl border border-ocean-900/10 bg-white transition duration-300 hover:-translate-y-1 deal-card-shadow"
+  data-deal-card
+  data-category={deal.category}
+  data-country={deal.countrySlug}
+  data-board={deal.board}
+  data-price={deal.price}
+  data-hot={deal.hotScore}
+  data-discount={deal.discountPercent}
+>
+  <!-- Image & Floating Badges -->
+  <a href={`/deal/${deal.slug}/`} class="relative block aspect-[16/10] overflow-hidden bg-ocean-900">
+    <img
+      src={deal.image}
+      alt={deal.shortTitle}
+      loading={priority ? 'eager' : 'lazy'}
+      class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+    />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950/75 via-ocean-950/15 to-transparent" />
+
+    <!-- Top Badges -->
+    <div class="absolute left-3 right-3 top-3 flex items-start justify-between gap-2">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3 py-1 text-xs font-bold text-white shadow-md">
+        <span>{deal.badge}</span>
+      </span>
+      <span class="inline-flex items-center rounded-full bg-ocean-950/85 px-2.5 py-1 text-xs font-extrabold text-amber-300 backdrop-blur-sm">
+        -{deal.discountPercent} %
+      </span>
+    </div>
+
+    <!-- Bottom Photo Strip -->
+    <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-xs text-white">
+      <div class="flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 font-semibold backdrop-blur-sm">
+        <span class="text-amber-400">🔥</span>
+        <span>{deal.hotScore}° Hot Deal</span>
+      </div>
+      <span class="rounded-full bg-white/15 px-2.5 py-1 font-medium backdrop-blur-sm">
+        {deal.publishedAgo}
+      </span>
+    </div>
+  </a>
+
+  <!-- Card Body -->
+  <div class="flex flex-1 flex-col p-4 sm:p-5">
+    <!-- Location & Category Meta -->
+    <div class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
+      {country && (
+        <a
+          href={`/urlaub/${country.slug}/`}
+          class="text-lagoon-600 transition hover:text-ocean-900 hover:underline"
+        >
+          {country.flag} {country.name}
+        </a>
+      )}
+      {region && (
+        <>
+          <span class="text-ocean-900/30">•</span>
+          <a
+            href={`/urlaub/${deal.countrySlug}/${region.slug}/`}
+            class="text-ocean-900/70 transition hover:text-ocean-900 hover:underline"
+          >
+            {region.name}
+          </a>
+        </>
+      )}
+      <span class="ml-auto rounded-md bg-sand-100 px-2 py-0.5 text-[11px] font-semibold text-ocean-900/80">
+        {deal.category}
+      </span>
+    </div>
+
+    <!-- Deal Title -->
+    <h3 class="font-display text-base font-extrabold leading-snug text-ocean-900 transition group-hover:text-coral-600 sm:text-lg">
+      <a href={`/deal/${deal.slug}/`} class="line-clamp-2">
+        {deal.title}
+      </a>
+    </h3>
+
+    <!-- Subtitle -->
+    <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ocean-900/70">
+      {deal.subtitle}
+    </p>
+
+    <!-- Included Specs Pills -->
+    <div class="mt-3.5 flex flex-wrap gap-1.5 text-xs font-medium text-ocean-900/80">
+      <span class="inline-flex items-center gap-1 rounded-lg bg-sand-100 px-2.5 py-1">
+        🌙 {deal.nights} Nächte
+      </span>
+      <span class="inline-flex items-center gap-1 rounded-lg bg-lagoon-50 px-2.5 py-1 text-lagoon-600">
+        🍽️ {deal.board}
+      </span>
+      {deal.flightIncluded && (
+        <span class="inline-flex items-center gap-1 rounded-lg bg-sand-100 px-2.5 py-1">
+          ✈️ Flug{deal.transferIncluded ? ' & Transfer' : ''}
+        </span>
+      )}
+    </div>
+
+    <!-- Hotel Link Teaser -->
+    {hotel && (
+      <div class="mt-3 flex items-center justify-between rounded-xl bg-sand-50 px-3 py-2 text-xs">
+        <a
+          href={`/hotel/${hotel.slug}/`}
+          class="truncate font-semibold text-ocean-900 hover:text-lagoon-600 hover:underline"
+        >
+          🏨 {hotel.name} ({hotel.stars}★)
+        </a>
+        <span class="ml-2 shrink-0 rounded-md bg-emerald-100 px-1.5 py-0.5 font-bold text-emerald-800">
+          {hotel.rating.toFixed(1).replace('.', ',')} / 10
+        </span>
+      </div>
+    )}
+
+    <!-- Footer Price & CTA -->
+    <div class="mt-auto flex items-end justify-between gap-3 border-t border-ocean-900/10 pt-4">
+      <div>
+        <div class="flex items-center gap-1.5 text-xs text-ocean-900/50">
+          <span class="line-through tabular-price">{formatPrice(deal.originalPrice)}</span>
+          <span class="font-semibold text-emerald-700">
+            Spare {formatPrice(deal.originalPrice - deal.price)}
+          </span>
+        </div>
+        <div class="flex items-baseline gap-1">
+          <span class="text-xs font-medium text-ocean-900/65">ab</span>
+          <span class="font-display text-2xl font-extrabold tracking-tight text-ocean-900 tabular-price">
+            {formatPrice(deal.price)}
+          </span>
+          <span class="text-xs font-medium text-ocean-900/60">p. P.</span>
+        </div>
+      </div>
+
+      <a
+        href={`/deal/${deal.slug}/`}
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-coral-500 px-4 py-2.5 font-display text-sm font-bold text-white shadow-sm shadow-coral-500/20 transition hover:bg-coral-600"
+      >
+        <span>Zum Deal</span>
+        <svg class="h-4 w-4 transition group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ocean-950: #06182c;
+  --color-ocean-900: #0b2545;
+  --color-ocean-800: #133b66;
+  --color-ocean-700: #1b5086;
+
+  --color-coral-600: #e64322;
+  --color-coral-500: #ff5a36;
+  --color-coral-400: #ff7959;
+  --color-coral-100: #ffe9e3;
+  --color-coral-50: #fff5f2;
+
+  --color-lagoon-600: #0b8a89;
+  --color-lagoon-500: #0ea5a4;
+  --color-lagoon-400: #2dd4bf;
+  --color-lagoon-100: #ccf5f2;
+  --color-lagoon-50: #effcfb;
+
+  --color-sand-50: #faf9f6;
+  --color-sand-100: #f3efe6;
+  --color-sand-200: #e7e0d2;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-sand-50);
+    color: var(--color-ocean-900);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.deal-card-shadow {
+  box-shadow: 0 1px 2px rgba(11, 37, 69, 0.05), 0 8px 24px -12px rgba(11, 37, 69, 0.12);
+}
+
+.deal-card-shadow:hover {
+  box-shadow: 0 4px 12px rgba(11, 37, 69, 0.08), 0 18px 36px -14px rgba(11, 37, 69, 0.18);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
