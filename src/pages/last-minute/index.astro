@@ -1,85 +1,36 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import DealCard from '../../components/DealCard.astro';
-import HotelCard from '../../components/HotelCard.astro';
-import { countries, formatPrice, getLastMinuteDeals, hotels } from '../../lib/travel';
+import ThemeLandingPage from '../../components/ThemeLandingPage.astro';
+import { getLastMinuteDeals, getLastMinuteHotels } from '../../lib/travel';
 
-const lastMinuteDeals = getLastMinuteDeals();
-const bestHotels = [...hotels].sort((a, b) => a.priceFrom - b.priceFrom).slice(0, 3);
-const cheapest = lastMinuteDeals[0]?.price ?? 329;
+const matchingDeals = getLastMinuteDeals();
+const matchingHotels = getLastMinuteHotels();
 ---
 
-<BaseLayout
-  title="Last Minute Urlaub 2026/2027: Spontane Reisedeals ab 329 € | verduften.de"
-  description="Spontan in die Sonne: Entdecke die günstigsten Last-Minute-Pauschalreisen inkl. Flug, Hotel & Transfer mit bis zu 43 % Ersparnis auf verduften.de."
-  searchPlaceholder="Last Minute Reiseziel suchen (z. B. Hurghada, Mallorca, Belek)…"
->
-  <section class="relative overflow-hidden bg-ocean-950 text-white">
-    <img
-      src="/images/egypt.jpg"
-      alt="Last Minute Sonne am Roten Meer"
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
-    />
-    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/65 to-ocean-950/50" />
-    <div class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
-      <Breadcrumbs
-        dark
-        items={[
-          { label: 'Startseite', href: '/' },
-          { label: 'Last Minute Urlaub' },
-        ]}
-      />
-      <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1 text-xs font-extrabold text-white">
-        🔥 Sofort verduften · ab {formatPrice(cheapest)} p. P.
-      </span>
-      <h1 class="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-        Last Minute Urlaub &amp; Spontan-Deals
-      </h1>
-      <p class="mt-3 max-w-2xl text-base text-white/85">
-        Koffer packen und los: Hier findest du unsere aktuell günstigsten Restplatz- und Sofort-Deals mit Direktflug, Transfer und geprüften Top-Hotels.
-      </p>
-      <div class="mt-5 flex flex-wrap gap-2">
-        {countries.map((c) => (
-          <a
-            href={`/urlaub/${c.slug}/`}
-            class="rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-coral-500"
-          >
-            {c.flag} {c.name}
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
-    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-      <div>
-        <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
-          Aktuelle Last-Minute-Preiskracher ({lastMinuteDeals.length})
-        </h2>
-        <p class="mt-1 text-sm text-ocean-900/65">Sortiert nach dem günstigsten Dealpreis pro Person.</p>
-      </div>
-      <a href="/suche/?category=Last%20Minute" class="text-sm font-bold text-coral-600 hover:underline">
-        In der Suche weiter filtern →
-      </a>
-    </div>
-
-    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {lastMinuteDeals.map((deal) => (
-        <DealCard deal={deal} />
-      ))}
-    </div>
-  </section>
-
-  <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-    <h2 class="font-display text-2xl font-extrabold text-ocean-900">
-      Besonders günstige Top-Hotels für Kurzentschlossene
-    </h2>
-    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-      {bestHotels.map((hotel) => (
-        <HotelCard hotel={hotel} />
-      ))}
-    </div>
-  </section>
-</BaseLayout>
+<ThemeLandingPage
+  slug="last-minute"
+  pageTitle="Last Minute Urlaub 2026/2027: Spontan-Deals & Restplätze | www.verduften.de"
+  seoDescription="Spontan in die Sonne verduften: Alle günstigen Last-Minute-Hotels und Restplatz-Deals inkl. Flug, Hotel & Transfer mit bis zu 45 % Rabatt auf www.verduften.de."
+  badge="🔥 Sofort verduften · Stark reduziert"
+  headline="Last Minute Urlaub & Spontan-Deals"
+  intro="Koffer packen und in wenigen Tagen am Strand liegen: Hier filtert www.verduften.de automatisch unsere günstigsten Restplatz-Angebote und stark reduzierten Strandhotels."
+  heroImage="/images/egypt.jpg"
+  deals={matchingDeals}
+  hotels={matchingHotels}
+  seoTitle="So findest du die besten Last-Minute-Schnäppchen"
+  seoCopy="Last-Minute-Reisen sind ideal für flexible Urlauber, die kurzfristig freie Flug- und Hotelkontingente nutzen möchten. Besonders hohe Ersparnisse winken bei Abflug unter der Woche (Dienstag/Mittwoch) sowie für Reiseziele mit hoher Flugfrequenz wie Mallorca, Türkische Riviera, Hurghada, Tunesien und Bulgarien."
+  searchPlaceholder="Last-Minute-Ziel suchen (z. B. Hurghada, Djerba, Mallorca)…"
+  faqs={[
+    {
+      q: 'Wie kurzfristig gelten Last-Minute-Angebote?',
+      a: 'Als klassisches Last Minute gelten Reisen mit Abflug in den nächsten 1 bis 6 Wochen; Super-Last-Minute startet oft schon innerhalb von 72 Stunden.',
+    },
+    {
+      q: 'Welche Ziele sind im Winter für Last Minute am wärmsten?',
+      a: 'Ägypten (Hurghada, Marsa Alam, Sharm El Sheikh), die Kanaren, Dubai/Ras Al Khaimah sowie Fernreisen nach Thailand und in die Dominikanische Republik.',
+    },
+    {
+      q: 'Kann ich bei Last Minute trotzdem ein 5-Sterne-Hotel günstig bekommen?',
+      a: 'Ja! Gerade in der Türkei, Ägypten, Tunesien und Bulgarien fallen 5-Sterne-All-Inclusive-Resorts bei Restplätzen häufig unter 400 € p. P.',
+    },
+  ]}
+/>

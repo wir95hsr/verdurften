@@ -1,76 +1,33 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import DealCard from '../../components/DealCard.astro';
-import HotelCard from '../../components/HotelCard.astro';
-import { formatPrice, getAllInclusiveDeals, hotels } from '../../lib/travel';
+import ThemeLandingPage from '../../components/ThemeLandingPage.astro';
+import { getAllInclusiveDeals, getAllInclusiveHotels } from '../../lib/travel';
 
-const aiDeals = getAllInclusiveDeals();
-const aiHotels = hotels.filter((h) => h.boardTypes.some((b) => b.toLowerCase().includes('all inclusive')));
-const lowestAi = Math.min(...aiDeals.map((d) => d.price));
+const matchingDeals = getAllInclusiveDeals();
+const matchingHotels = getAllInclusiveHotels();
 ---
 
-<BaseLayout
-  title="All Inclusive Urlaub: 5* Ultra-AI Deals & Resorts | verduften.de"
-  description="Rundum-sorglos genießen: Handverlesene All-Inclusive- und Ultra-All-Inclusive-Deals für Türkei, Ägypten, Mallorca & Griechenland auf verduften.de."
+<ThemeLandingPage
+  slug="all-inclusive"
+  pageTitle="All Inclusive Urlaub: 5* Ultra-AI Resorts & Deals | www.verduften.de"
+  seoDescription="Rundum-sorglos genießen: Über 100 handverlesene All-Inclusive- & Ultra-All-Inclusive-Hotels in Türkei, Ägypten, Spanien, Malediven & Karibik auf www.verduften.de."
+  badge="🍹 Rundum-sorglos · Essen & Drinks inkl."
+  headline="All Inclusive & Ultra-AI Urlaub"
+  intro="Volle Budgetkontrolle ohne Nebenkosten vor Ort: Entdecke alle All-Inclusive- und 24h-Ultra-All-Inclusive-Hotels sowie geprüfte Pauschalreise-Kracher direkt am Strand."
+  heroImage="/images/turkey.jpg"
+  deals={matchingDeals}
+  hotels={matchingHotels}
+  seoTitle="Für welche Urlaubsländer lohnt sich All Inclusive am meisten?"
+  seoCopy="All Inclusive glänzt vor allem dort, wo riesige Resort-Anlagen erstklassige Buffets, À-la-carte-Restaurants, Snacks und Cocktails direkt am Strand servieren: an der Türkischen Riviera, am Roten Meer in Ägypten, auf den Malediven, in der Dominikanischen Republik, auf Djerba sowie in Ras Al Khaimah und auf Mallorca."
   searchInitialBoard="All Inclusive"
-  searchPlaceholder="All Inclusive Reiseziel suchen (z. B. Belek, Hurghada, Rhodos)…"
->
-  <section class="relative overflow-hidden bg-ocean-950 text-white">
-    <img
-      src="/images/turkey.jpg"
-      alt="5-Sterne All Inclusive Resort mit Poollandschaft"
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
-    />
-    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/65 to-ocean-950/50" />
-    <div class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
-      <Breadcrumbs
-        dark
-        items={[
-          { label: 'Startseite', href: '/' },
-          { label: 'All Inclusive Urlaub' },
-        ]}
-      />
-      <span class="inline-flex items-center gap-1.5 rounded-full bg-lagoon-500 px-3.5 py-1 text-xs font-extrabold text-white">
-        🍹 Rundum-Sorglos · ab {formatPrice(lowestAi)} p. P.
-      </span>
-      <h1 class="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-        All Inclusive &amp; 5* Ultra-AI Deals
-      </h1>
-      <p class="mt-3 max-w-2xl text-base text-white/85">
-        Kein Blick auf die Urlaubskasse vor Ort: Alle hier gelisteten Pauschalreisen und Resorts bieten vollen All-Inclusive-Genuss inklusive Flug &amp; Transfer.
-      </p>
-    </div>
-  </section>
-
-  <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
-    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-      <div>
-        <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
-          Geprüfte All-Inclusive-Deals ({aiDeals.length})
-        </h2>
-        <p class="mt-1 text-sm text-ocean-900/65">Von 4*-Familienresorts bis 5* Ultra All Inclusive am Privatstrand.</p>
-      </div>
-      <a href="/suche/?board=All%20Inclusive" class="text-sm font-bold text-coral-600 hover:underline">
-        Alle AI-Angebote mit Filtern durchsuchen →
-      </a>
-    </div>
-
-    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {aiDeals.map((deal) => (
-        <DealCard deal={deal} />
-      ))}
-    </div>
-  </section>
-
-  <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-    <h2 class="font-display text-2xl font-extrabold text-ocean-900">
-      Top All-Inclusive-Hotels ({aiHotels.length})
-    </h2>
-    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {aiHotels.map((hotel) => (
-        <HotelCard hotel={hotel} />
-      ))}
-    </div>
-  </section>
-</BaseLayout>
+  searchPlaceholder="All Inclusive Reiseziel suchen (z. B. Belek, Punta Cana, Malediven)…"
+  faqs={[
+    {
+      q: 'Was ist der Unterschied zwischen All Inclusive und Ultra All Inclusive?',
+      a: 'Ultra All Inclusive bietet meist 24-Stunden-Verpflegung, ausgewählte internationale Markengetränke, Patisserie, Eis sowie kostenlose À-la-carte-Abendessen.',
+    },
+    {
+      q: 'Lohnt sich All Inclusive für Familien mit Kindern?',
+      a: 'Absolut! Getränke am Pool, Eis, Snacks zwischendurch und Kinderbuffets sind komplett abgedeckt, sodass die Urlaubskasse perfekt kalkulierbar bleibt.',
+    },
+  ]}
+/>

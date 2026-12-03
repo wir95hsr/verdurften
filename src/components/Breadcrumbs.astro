@@ -18,7 +18,7 @@ const schema = {
     '@type': 'ListItem',
     position: idx + 1,
     name: item.label,
-    ...(item.href ? { item: new URL(item.href, 'https://verduften.de').toString() } : {}),
+    ...(item.href ? { item: new URL(item.href, 'https://www.verduften.de').toString() } : {}),
   })),
 };
 ---

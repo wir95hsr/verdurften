@@ -1,9 +1,20 @@
 import rawData from '../data/travelData.json';
 import rawAffiliates from '../config/affiliates.json';
 
+export const SITE_URL = 'https://www.verduften.de';
+
 export interface FAQItem {
   q: string;
   a: string;
+}
+
+export interface ClimateMonth {
+  month: string;
+  airTemp: number;
+  waterTemp: number | null;
+  sunHours: number;
+  rainDays: number;
+  recommended: boolean;
 }
 
 export interface Country {
@@ -20,6 +31,8 @@ export interface Country {
   seoTitle: string;
   seoDescription: string;
   intro: string;
+  seoGuide?: string;
+  climateTable?: ClimateMonth[];
   highlights: string[];
   faqs: FAQItem[];
 }
@@ -65,6 +78,8 @@ export interface Hotel {
   location: string;
   boardTypes: string[];
   priceFrom: number;
+  originalPrice?: number;
+  discountPercent?: number;
   image: string;
   gallery: string[];
   tags: string[];
@@ -240,13 +255,15 @@ export function getHotelDepartureAirports(hotel: Hotel): string[] {
   const set = new Set<string>();
   linkedDeals.forEach((d) => d.departureAirports.forEach((a) => set.add(a)));
   if (set.size === 0) {
+    if (hotel.countrySlug === 'oesterreich' || hotel.countrySlug === 'deutschland') {
+      return ['Eigenanreise', 'Frankfurt', 'München', 'Berlin', 'Hamburg'];
+    }
     return ['Frankfurt', 'Düsseldorf', 'München', 'Berlin', 'Hamburg'];
   }
   return Array.from(set);
 }
 
 export function getHotelBoardOptionsWithSurcharge(hotel: Hotel): { label: string; value: string; surchargePerDay: number }[] {
-  // Always offer standard options supported by the hotel plus "Ohne Verpflegung" discount option if Breakfast/HP available
   const baseBoard = hotel.boardTypes[0] ?? 'Frühstück';
   const boardRank: Record<string, number> = {
     'Ohne': -12,
@@ -271,16 +288,32 @@ export function getHotelBoardOptionsWithSurcharge(hotel: Hotel): { label: string
   }));
 }
 
+// Theme / Category Filters (Deals & Hotels)
+export function getPauschalreisenDeals(): Deal[] {
+  return deals.filter((d) => d.flightIncluded).sort((a, b) => b.hotScore - a.hotScore);
+}
+
+export function getPauschalreisenHotels(): Hotel[] {
+  return hotels
+    .filter((h) => h.countrySlug !== 'oesterreich' && h.countrySlug !== 'deutschland')
+    .sort((a, b) => b.rating - a.rating || a.priceFrom - b.priceFrom);
+}
+
 export function getLastMinuteDeals(): Deal[] {
   return deals
     .filter(
       (d) =>
         d.category === 'Last Minute' ||
-        d.price <= 450 ||
-        d.travelWindow.toLowerCase().includes('dezember') ||
-        d.travelWindow.toLowerCase().includes('januar')
+        d.price <= 460 ||
+        d.discountPercent >= 40
     )
     .sort((a, b) => a.price - b.price);
+}
+
+export function getLastMinuteHotels(): Hotel[] {
+  return hotels
+    .filter((h) => h.priceFrom <= 450 || (h.discountPercent ?? 0) >= 27)
+    .sort((a, b) => a.priceFrom - b.priceFrom);
 }
 
 export function getAllInclusiveDeals(): Deal[] {
@@ -289,19 +322,54 @@ export function getAllInclusiveDeals(): Deal[] {
     .sort((a, b) => b.hotScore - a.hotScore);
 }
 
+export function getAllInclusiveHotels(): Hotel[] {
+  return hotels
+    .filter((h) => h.boardTypes.some((b) => b.toLowerCase().includes('all inclusive')))
+    .sort((a, b) => b.rating - a.rating || a.priceFrom - b.priceFrom);
+}
+
 export function getEarlyBirdDeals(): Deal[] {
   return deals
-    .filter(
-      (d) =>
-        d.discountPercent >= 38 ||
-        d.validUntil.toLowerCase().includes('frühbucher') ||
-        d.travelWindow.toLowerCase().includes('2027')
-    )
+    .filter((d) => d.discountPercent >= 36 || d.travelWindow.includes('2027'))
     .sort((a, b) => b.discountPercent - a.discountPercent);
 }
 
+export function getFamilyDeals(): Deal[] {
+  return deals
+    .filter((d) => d.category === 'Familienurlaub' || d.title.toLowerCase().includes('famil'))
+    .sort((a, b) => b.hotScore - a.hotScore);
+}
+
+export function getFamilyHotels(): Hotel[] {
+  return hotels
+    .filter((h) =>
+      h.tags.some((t) => /famil|aquapark|kinderclub/i.test(t)) ||
+      h.amenities.some((a) => /kinder|aquapark|famil/i.test(a))
+    )
+    .sort((a, b) => b.rating - a.rating || a.priceFrom - b.priceFrom);
+}
+
+export function getAdultsOnlyDeals(): Deal[] {
+  return deals
+    .filter((d) => d.category === 'Adults Only' || d.title.toLowerCase().includes('adults'))
+    .sort((a, b) => b.hotScore - a.hotScore);
+}
+
+export function getAdultsOnlyHotels(): Hotel[] {
+  return hotels
+    .filter((h) =>
+      h.tags.some((t) => /adults/i.test(t)) ||
+      h.amenities.some((a) => /adults/i.test(a)) ||
+      h.name.toLowerCase().includes('adults') ||
+      h.name.includes('16+') ||
+      h.name.includes('18+')
+    )
+    .sort((a, b) => b.rating - a.rating || a.priceFrom - b.priceFrom);
+}
+
 /**
- * Full search index payload serialized for client-side live autocomplete & /suche/ filtering.
+ * Full search index payload emitted once as /search-index.json for lightweight HTML pages
+ * and instant live autocomplete + /suche/ filtering across 15 countries, 45 regions, 161 hotels & 40 deals.
  */
 export function getSearchIndexPayload() {
   return {
@@ -360,6 +428,8 @@ export function getSearchIndexPayload() {
         boardTypes: boards,
         departureAirports: airports,
         priceFrom: h.priceFrom,
+        originalPrice: h.originalPrice ?? Math.round(h.priceFrom * 1.3),
+        discountPercent: h.discountPercent ?? 25,
         activeDealCount: hotelDeals.length,
         bestDealSlug: hotelDeals[0]?.slug ?? '',
         tags: h.tags,

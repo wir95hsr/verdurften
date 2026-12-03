@@ -56,13 +56,13 @@ const offerSchema = {
   '@type': 'Product',
   name: deal.title,
   description: deal.subtitle,
-  image: `https://verduften.de${deal.image}`,
+  image: `https://www.verduften.de${deal.image}`,
   offers: {
     '@type': 'Offer',
     priceCurrency: 'EUR',
     price: deal.price,
     availability: 'https://schema.org/InStock',
-    url: `https://verduften.de/deal/${deal.slug}/`,
+    url: `https://www.verduften.de/deal/${deal.slug}/`,
   },
 };
 ---

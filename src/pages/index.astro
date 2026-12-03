@@ -17,11 +17,11 @@ import {
 
 const topDeal = deals[0];
 const sortedDeals = [...deals].sort((a, b) => b.hotScore - a.hotScore);
-const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 6);
+const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recommendationRate - a.recommendationRate).slice(0, 6);
 ---
 
 <BaseLayout
-  title="verduften.de — Handverlesene Reisedeals, Pauschalreisen & Urlaubsschnäppchen"
+  title="www.verduften.de — Handverlesene Reisedeals, Pauschalreisen & 160+ Top-Hotels"
   description={siteInfo.description}
   showCompactSearch={false}
 >
@@ -49,23 +49,26 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
           </h1>
 
           <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
-            Wir durchsuchen täglich tausende Pauschalreisen, 5*-All-Inclusive-Resorts und Fernreisen nach echten Preiskrachern – inklusive Direktflug, Transfer &amp; geprüften Top-Hotels.
+            Vergleiche <strong>{deals.length} handgeprüfte Urlaubsdeals</strong> und <strong>{hotels.length} Top-Hotels</strong> in {countries.length} Traum-Ländern &amp; {regions.length} Regionen — direkt inkl. Flug, Transfer &amp; Live-Reiserechner.
           </p>
 
           <!-- Trust Pills -->
-          <div class="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-white/85">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm">
-              ⭐ {siteInfo.trustStats.rating} Bewertung
-            </span>
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm">
-              ✈️ {deals.length} Live-Deals
-            </span>
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm">
-              🌍 {countries.length} Länder &amp; {regions.length} Regionen
-            </span>
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm">
-              🏨 {hotels.length} Handverlesene Hotels
-            </span>
+          <div class="mt-6 flex flex-wrap gap-2.5 text-xs font-semibold text-white/85">
+            <a href="/pauschalreisen/" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+              ✈️ Pauschalreisen
+            </a>
+            <a href="/last-minute/" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+              🔥 Last Minute
+            </a>
+            <a href="/all-inclusive/" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+              🍹 All Inclusive
+            </a>
+            <a href="/familienurlaub/" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+              👨‍👩‍👧‍👦 Familienurlaub
+            </a>
+            <a href="/adults-only/" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+              🌅 Adults Only
+            </a>
           </div>
         </div>
 
@@ -121,18 +124,18 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
     </div>
   </section>
 
-  <!-- INTERACTIVE URLAUBSPIRATEN DEAL-FEED -->
+  <!-- INTERACTIVE URLAUBSPIRATEN DEAL-FEED (40 Deals!) -->
   <section id="deal-feed" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
         <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-100 px-3 py-1 text-xs font-extrabold tracking-wide text-coral-600 uppercase">
-          🔥 Deal-Feed
+          🔥 Deal-Feed ({sortedDeals.length} Live-Deals)
         </span>
         <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
           Aktuelle Urlaubsschnäppchen
         </h2>
         <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
-          Alle Deals sind handgeprüft – filtere direkt nach Urlaubsart, Land oder sortiere nach Bestpreis.
+          Alle {sortedDeals.length} Deals sind handgeprüft – filtere direkt nach Urlaubsart, Land oder sortiere nach Bestpreis.
         </p>
       </div>
 
@@ -143,7 +146,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
           aria-label="Nach Land filtern"
           class="h-10 rounded-xl border border-ocean-900/15 bg-white px-3 text-sm font-semibold text-ocean-900 focus:border-lagoon-500 focus:outline-none"
         >
-          <option value="alle">Alle Länder</option>
+          <option value="alle">Alle {countries.length} Länder</option>
           {countries.map((c) => (
             <option value={c.slug}>{c.flag} {c.name}</option>
           ))}
@@ -181,7 +184,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
 
     <!-- Live Counter -->
     <div class="mt-3 flex items-center justify-between text-xs font-semibold text-ocean-900/60">
-      <span id="feed-count">{sortedDeals.length} aktive Deals angezeigt</span>
+      <span id="feed-count">Zeige 12 von {sortedDeals.length} aktiven Deals</span>
       <button
         type="button"
         id="feed-reset"
@@ -191,11 +194,23 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
       </button>
     </div>
 
-    <!-- Deal Grid -->
+    <!-- Deal Grid (first 12 shown immediately, expandable to all 40!) -->
     <div id="deal-feed-grid" class="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {sortedDeals.map((deal, idx) => (
-        <DealCard deal={deal} priority={idx < 3} />
+        <div class:list={['deal-feed-slot', idx >= 12 ? 'hidden' : '']}>
+          <DealCard deal={deal} priority={idx < 3} />
+        </div>
       ))}
+    </div>
+
+    <div id="deal-feed-more-wrap" class="mt-8 text-center">
+      <button
+        type="button"
+        id="deal-feed-more-btn"
+        class="cursor-pointer rounded-xl bg-ocean-900 px-6 py-3 font-display text-sm font-extrabold text-white shadow-sm transition hover:bg-ocean-800"
+      >
+        Alle {sortedDeals.length} Deals anzeigen ↓
+      </button>
     </div>
 
     <!-- Empty State -->
@@ -204,7 +219,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
       class="mt-8 hidden rounded-3xl border border-dashed border-ocean-900/20 bg-white p-10 text-center"
     >
       <p class="font-display text-lg font-bold text-ocean-900">Keine Deals für diese Filterkombination gefunden.</p>
-      <p class="mt-1 text-sm text-ocean-900/65">Setze die Filter zurück oder nutze die globale Suche für alle Regionen &amp; Hotels.</p>
+      <p class="mt-1 text-sm text-ocean-900/65">Setze die Filter zurück oder nutze die globale Suche für alle 160+ Hotels.</p>
       <button
         type="button"
         id="feed-empty-reset"
@@ -215,22 +230,22 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
     </div>
   </section>
 
-  <!-- PROGRAMMATIC SEO DESTINATIONS HUB (Countries & Regions) -->
+  <!-- PROGRAMMATIC SEO DESTINATIONS HUB (ALL 15 Countries & 45 Regions) -->
   <section class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
         <span class="inline-flex items-center gap-1.5 rounded-full bg-lagoon-100 px-3 py-1 text-xs font-extrabold tracking-wide text-lagoon-600 uppercase">
-          🌍 Reiseziele entdecken
+          🌍 {countries.length} Länder &amp; {regions.length} Regionen
         </span>
         <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
-          Beliebte Urlaubsländer &amp; Regionen
+          Beliebte Urlaubsländer &amp; Traumregionen
         </h2>
         <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
-          Klima-Infos, die schönsten Buchten, handverlesene Hotels und alle aktuellen Deals pro Zielgebiet.
+          Mit 12-Monats-Klimatabelle, bester Reisezeit, handverlesenen Hotels und aktuellen Deals pro Zielgebiet.
         </p>
       </div>
       <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
-        Alle Regionen &amp; Hotels durchsuchen →
+        Alle {hotels.length} Hotels &amp; Regionen durchsuchen →
       </a>
     </div>
 
@@ -258,7 +273,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
               </div>
               <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between">
                 <div>
-                  <h3 class="font-display text-2xl font-extrabold text-white">
+                  <h3 class="font-display text-xl font-extrabold text-white">
                     {country.flag} {country.name}
                   </h3>
                   <p class="text-xs text-white/80">Flugzeit {country.flightTime}</p>
@@ -274,12 +289,11 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
 
             <div class="p-5">
               <p class="line-clamp-2 text-sm text-ocean-900/70">{country.subtitle}</p>
-              <div class="mt-4 flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-bold tracking-wide text-ocean-900/45 uppercase">Regionen:</span>
+              <div class="mt-4 flex flex-wrap items-center gap-1.5">
                 {cRegions.map((reg) => (
                   <a
                     href={`/urlaub/${country.slug}/${reg.slug}/`}
-                    class="rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-ocean-900 transition hover:bg-lagoon-500 hover:text-white"
+                    class="rounded-full bg-sand-100 px-2.5 py-1 text-xs font-bold text-ocean-900 transition hover:bg-lagoon-500 hover:text-white"
                   >
                     {reg.name} →
                   </a>
@@ -303,7 +317,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
           Top-bewertete Traumhotels
         </h2>
         <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
-          Nur Hotels mit über 90 % Weiterempfehlung, top Strandlage und starkem Preis-Leistungs-Verhältnis.
+          Entdecke die bestbewerteten Häuser aus unserer Datenbank mit {hotels.length} geprüften Urlaubshotels.
         </p>
       </div>
       <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
@@ -318,84 +332,44 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
     </div>
   </section>
 
-  <!-- TRUST & DEAL-ALARM SECTION -->
-  <section id="deal-alarm" class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
+  <!-- DEAL-ALARM SECTION -->
+  <section class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
     <div class="relative overflow-hidden rounded-3xl bg-ocean-900 px-6 py-12 text-white shadow-2xl sm:px-12 lg:py-16">
       <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-coral-500/25 blur-3xl" />
       <div class="pointer-events-none absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-lagoon-500/25 blur-3xl" />
 
-      <div class="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-7">
+      <div class="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+        <div class="max-w-2xl">
           <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-amber-300">
             🔔 Kostenloser Deal-Alarm
           </span>
           <h2 class="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Nie wieder einen Preiskracher verpassen!
+            Nie wieder einen Preiskracher auf www.verduften.de verpassen!
           </h2>
-          <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
-            Über <strong>{siteInfo.trustStats.subscribers} Urlaubsfans</strong> erhalten unsere heißesten Error-Fares, 5*-All-Inclusive-Deals und Frühbucher-Schnäppchen zuerst direkt ins Postfach.
+          <p class="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">
+            Über <strong>{siteInfo.trustStats.subscribers} Urlaubsfans</strong> erhalten unsere heißesten 5*-All-Inclusive-Deals, Last-Minute-Restplätze und Fernreise-Schnäppchen zuerst direkt ins Postfach.
           </p>
-          <div class="mt-6 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
-            <div>
-              <div class="font-display text-2xl font-extrabold text-coral-400">{siteInfo.trustStats.avgSavings}</div>
-              <div class="text-xs text-white/70">Ø Ersparnis pro Deal</div>
-            </div>
-            <div>
-              <div class="font-display text-2xl font-extrabold text-lagoon-400">100 %</div>
-              <div class="text-xs text-white/70">Manuell geprüft</div>
-            </div>
-            <div>
-              <div class="font-display text-2xl font-extrabold text-amber-300">0 €</div>
-              <div class="text-xs text-white/70">Kostenlos &amp; abbestellbar</div>
-            </div>
-          </div>
         </div>
 
-        <div class="lg:col-span-5">
-          <form
-            id="deal-alarm-form"
-            class="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md"
+        <div class="flex shrink-0 flex-wrap gap-3">
+          <a
+            href="/deal-alarm/"
+            class="inline-flex h-12 items-center justify-center rounded-xl bg-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-lg shadow-coral-500/30 transition hover:bg-coral-400"
           >
-            <label for="alarm-email" class="block text-xs font-bold tracking-wide text-white/80 uppercase">
-              Deine E-Mail-Adresse
-            </label>
-            <input
-              id="alarm-email"
-              type="email"
-              required
-              placeholder="name@beispiel.de"
-              class="mt-2 h-12 w-full rounded-xl border border-white/20 bg-white px-4 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 focus:border-coral-500 focus:outline-none"
-            />
-            <label for="alarm-region" class="mt-3 block text-xs font-bold tracking-wide text-white/80 uppercase">
-              Wunsch-Abflughafen (optional)
-            </label>
-            <select
-              id="alarm-region"
-              class="mt-1.5 h-11 w-full rounded-xl border border-white/20 bg-white px-3 text-sm font-medium text-ocean-900 focus:border-coral-500 focus:outline-none"
-            >
-              <option value="alle">Alle deutschen Flughäfen</option>
-              <option value="FRA">Frankfurt (FRA)</option>
-              <option value="DUS">Düsseldorf (DUS) / Köln (CGN)</option>
-              <option value="MUC">München (MUC)</option>
-              <option value="BER">Berlin (BER)</option>
-              <option value="HAM">Hamburg (HAM)</option>
-            </select>
-            <button
-              type="submit"
-              class="mt-4 h-12 w-full cursor-pointer rounded-xl bg-coral-500 font-display text-sm font-extrabold text-white shadow-lg shadow-coral-500/30 transition hover:bg-coral-400"
-            >
-              Deal-Alarm kostenlos aktivieren →
-            </button>
-            <p id="deal-alarm-feedback" class="mt-3 hidden rounded-xl bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-200">
-              ✓ Perfekt! Dein verduften.de Deal-Alarm ist vorgemerkt – viel Spaß beim Sparen!
-            </p>
-          </form>
+            Deal-Alarm kostenlos aktivieren →
+          </a>
+          <a
+            href="/last-minute/"
+            class="inline-flex h-12 items-center justify-center rounded-xl border border-white/20 bg-white/10 px-5 font-display text-sm font-bold text-white transition hover:bg-white/20"
+          >
+            🔥 Last-Minute-Deals
+          </a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Client-side Deal-Feed Filter & Sort Script -->
+  <!-- Client-side Deal-Feed Filter, Sort & Load-More Script -->
   <script is:inline>
     (function () {
       const grid = document.getElementById('deal-feed-grid');
@@ -405,53 +379,66 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
       const emptyResetBtn = document.getElementById('feed-empty-reset');
       const countrySelect = document.getElementById('feed-country-filter');
       const sortSelect = document.getElementById('feed-sort');
+      const moreWrap = document.getElementById('deal-feed-more-wrap');
+      const moreBtn = document.getElementById('deal-feed-more-btn');
       const catButtons = Array.from(document.querySelectorAll('[data-feed-category]'));
 
       if (!grid) return;
 
       let activeCategory = 'alle';
+      let showAll = false;
 
       function updateFeed() {
         const selectedCountry = countrySelect ? countrySelect.value : 'alle';
         const sortBy = sortSelect ? sortSelect.value : 'hot';
-        const cards = Array.from(grid.querySelectorAll('[data-deal-card]'));
+        const slots = Array.from(grid.querySelectorAll('.deal-feed-slot'));
 
-        // Sort DOM cards
-        cards.sort((a, b) => {
-          if (sortBy === 'price-asc') {
-            return Number(a.dataset.price) - Number(b.dataset.price);
-          }
-          if (sortBy === 'discount-desc') {
-            return Number(b.dataset.discount) - Number(a.dataset.discount);
-          }
-          return Number(b.dataset.hot) - Number(a.dataset.hot);
+        slots.sort((a, b) => {
+          const ca = a.querySelector('[data-deal-card]');
+          const cb = b.querySelector('[data-deal-card]');
+          if (!ca || !cb) return 0;
+          if (sortBy === 'price-asc') return Number(ca.dataset.price) - Number(cb.dataset.price);
+          if (sortBy === 'discount-desc') return Number(cb.dataset.discount) - Number(ca.dataset.discount);
+          return Number(cb.dataset.hot) - Number(ca.dataset.hot);
         });
 
-        let visibleCount = 0;
-        cards.forEach((card) => {
-          const matchCat = activeCategory === 'alle' || card.dataset.category === activeCategory;
-          const matchCountry = selectedCountry === 'alle' || card.dataset.country === selectedCountry;
-          const isVisible = matchCat && matchCountry;
+        const hasFilter = activeCategory !== 'alle' || selectedCountry !== 'alle';
+        const limit = showAll || hasFilter ? 999 : 12;
 
-          card.classList.toggle('hidden', !isVisible);
-          grid.appendChild(card);
-          if (isVisible) visibleCount++;
+        let matchedCount = 0;
+        let visibleCount = 0;
+
+        slots.forEach((slot) => {
+          const card = slot.querySelector('[data-deal-card]');
+          const matchCat = activeCategory === 'alle' || (card && card.dataset.category === activeCategory);
+          const matchCountry = selectedCountry === 'alle' || (card && card.dataset.country === selectedCountry);
+          const ok = matchCat && matchCountry;
+
+          if (ok) {
+            matchedCount++;
+            const show = matchedCount <= limit;
+            slot.classList.toggle('hidden', !show);
+            if (show) visibleCount++;
+          } else {
+            slot.classList.add('hidden');
+          }
+          grid.appendChild(slot);
         });
 
         if (countEl) {
-          countEl.textContent = `${visibleCount} ${visibleCount === 1 ? 'aktiver Deal' : 'aktive Deals'} angezeigt`;
+          countEl.textContent =
+            visibleCount < matchedCount
+              ? `Zeige ${visibleCount} von ${matchedCount} aktiven Deals`
+              : `${matchedCount} ${matchedCount === 1 ? 'aktiver Deal' : 'aktive Deals'} angezeigt`;
         }
-        if (emptyEl) {
-          emptyEl.classList.toggle('hidden', visibleCount > 0);
-        }
-        const hasFilter = activeCategory !== 'alle' || selectedCountry !== 'alle';
-        if (resetBtn) {
-          resetBtn.classList.toggle('hidden', !hasFilter);
-        }
+        if (emptyEl) emptyEl.classList.toggle('hidden', matchedCount > 0);
+        if (resetBtn) resetBtn.classList.toggle('hidden', !hasFilter);
+        if (moreWrap) moreWrap.classList.toggle('hidden', visibleCount >= matchedCount);
       }
 
       function resetFilters() {
         activeCategory = 'alle';
+        showAll = false;
         if (countrySelect) countrySelect.value = 'alle';
         if (sortSelect) sortSelect.value = 'hot';
         catButtons.forEach((b) => {
@@ -480,15 +467,10 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating).slice(0, 
       if (sortSelect) sortSelect.addEventListener('change', updateFeed);
       if (resetBtn) resetBtn.addEventListener('click', resetFilters);
       if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetFilters);
-
-      // Deal-Alarm Demo Form
-      const alarmForm = document.getElementById('deal-alarm-form');
-      const alarmFeedback = document.getElementById('deal-alarm-feedback');
-      if (alarmForm && alarmFeedback) {
-        alarmForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          alarmFeedback.classList.remove('hidden');
-          alarmForm.reset();
+      if (moreBtn) {
+        moreBtn.addEventListener('click', () => {
+          showAll = true;
+          updateFeed();
         });
       }
     })();

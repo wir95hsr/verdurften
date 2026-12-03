@@ -82,22 +82,22 @@ import { AIRPORTS } from '../../lib/travel';
                 Max. Preis p. P.
               </label>
               <span id="filter-price-value" class="rounded-lg bg-coral-50 px-2 py-0.5 font-display text-sm font-extrabold text-coral-600 tabular-price">
-                1.500 €
+                2.000 €+
               </span>
             </div>
             <input
               id="filter-price-slider"
               type="range"
-              min="300"
-              max="1500"
+              min="250"
+              max="2000"
               step="25"
-              value="1500"
+              value="2000"
               class="mt-3 h-2 w-full cursor-pointer appearance-none rounded-lg bg-sand-200 accent-coral-500"
             />
             <div class="mt-1 flex justify-between text-[11px] font-medium text-ocean-900/50">
-              <span>300 €</span>
-              <span>900 €</span>
-              <span>1.500 €+</span>
+              <span>250 €</span>
+              <span>1.100 €</span>
+              <span>2.000 €+</span>
             </div>
           </div>
 
@@ -277,10 +277,9 @@ import { AIRPORTS } from '../../lib/travel';
 
   <script is:inline>
     (function () {
-      function initSearchPage() {
-        const indexEl = document.getElementById('verduften-search-index');
-        if (!indexEl) return;
-        const data = JSON.parse(indexEl.textContent || '{}');
+      async function initSearchPage() {
+        const data = await window.getVerduftenSearchIndex();
+        if (!data || (!data.deals && !data.hotels)) return;
 
         const params = new URLSearchParams(window.location.search);
         const state = {
@@ -290,7 +289,7 @@ import { AIRPORTS } from '../../lib/travel';
           days: Number(params.get('days')) || 7,
           hasExplicitDays: Boolean(params.get('days')),
           travelers: Number(params.get('travelers')) || 2,
-          maxPrice: Number(params.get('maxPrice')) || 1500,
+          maxPrice: Number(params.get('maxPrice')) || 2000,
           minStars: Number(params.get('stars')) || 0,
           minRecRate: Number(params.get('recRate')) || 0,
           boards: params.get('board') ? [params.get('board')] : [],
@@ -353,7 +352,7 @@ import { AIRPORTS } from '../../lib/travel';
 
           if (priceSlider) priceSlider.value = String(state.maxPrice);
           if (priceValueEl) {
-            priceValueEl.textContent = state.maxPrice >= 1500 ? '1.500 €+' : fmt(state.maxPrice);
+            priceValueEl.textContent = state.maxPrice >= 2000 ? '2.000 €+' : fmt(state.maxPrice);
           }
           if (airportSelect) airportSelect.value = state.airport;
           if (daysSelect) daysSelect.value = String(state.days);
@@ -446,7 +445,7 @@ import { AIRPORTS } from '../../lib/travel';
             if (state.boards.length) pills.push(`🍽️ ${esc(state.boards.join(', '))}`);
             if (state.minStars > 0) pills.push(`★ ab ${state.minStars} Sterne`);
             if (state.minRecRate > 0) pills.push(`👍 ab ${state.minRecRate} % Empfehlung`);
-            if (state.maxPrice < 1500) pills.push(`💶 bis ${fmt(state.maxPrice)} p. P.`);
+            if (state.maxPrice < 2000) pills.push(`💶 bis ${fmt(state.maxPrice)} p. P.`);
 
             activeFiltersEl.innerHTML = pills
               .map((p) => `<span class="rounded-full bg-ocean-900/90 px-3 py-1 text-xs font-bold text-white">${p}</span>`)
@@ -469,7 +468,7 @@ import { AIRPORTS } from '../../lib/travel';
             .map((d) => ({ ...d, adjustedPrice: calcPriceForDays(d.price, state.days) }))
             .filter((d) => {
               if (state.category && d.category !== state.category) return false;
-              if (state.maxPrice < 1500 && d.adjustedPrice > state.maxPrice) return false;
+              if (state.maxPrice < 2000 && d.adjustedPrice > state.maxPrice) return false;
               if (state.minStars > 0 && d.hotelStars < state.minStars) return false;
               if (state.minRecRate > 0 && d.recommendationRate < state.minRecRate) return false;
               if (!matchesBoard(d.board, state.boards)) return false;
@@ -492,7 +491,7 @@ import { AIRPORTS } from '../../lib/travel';
           const matchedHotels = (data.hotels || [])
             .map((h) => ({ ...h, adjustedPrice: calcPriceForDays(h.priceFrom, state.days) }))
             .filter((h) => {
-              if (state.maxPrice < 1500 && h.adjustedPrice > state.maxPrice) return false;
+              if (state.maxPrice < 2000 && h.adjustedPrice > state.maxPrice) return false;
               if (state.minStars > 0 && h.stars < state.minStars) return false;
               if (state.minRecRate > 0 && h.recommendationRate < state.minRecRate) return false;
               if (!matchesBoard(h.boardTypes, state.boards)) return false;
@@ -671,7 +670,7 @@ import { AIRPORTS } from '../../lib/travel';
           priceSlider.addEventListener('input', () => {
             state.maxPrice = Number(priceSlider.value);
             if (priceValueEl) {
-              priceValueEl.textContent = state.maxPrice >= 1500 ? '1.500 €+' : fmt(state.maxPrice);
+              priceValueEl.textContent = state.maxPrice >= 2000 ? '2.000 €+' : fmt(state.maxPrice);
             }
             render();
           });
@@ -751,7 +750,7 @@ import { AIRPORTS } from '../../lib/travel';
             state.days = 7;
             state.hasExplicitDays = false;
             state.travelers = 2;
-            state.maxPrice = 1500;
+            state.maxPrice = 2000;
             state.minStars = 0;
             state.minRecRate = 0;
             state.boards = [];

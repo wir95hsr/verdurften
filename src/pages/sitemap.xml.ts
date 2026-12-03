@@ -1,14 +1,17 @@
 import type { APIRoute } from 'astro';
-import { countries, deals, hotels, regions } from '../lib/travel';
+import { SITE_URL, countries, deals, hotels, regions } from '../lib/travel';
 
 export const GET: APIRoute = () => {
-  const base = 'https://verduften.de';
+  const base = SITE_URL;
   const urls = [
     `${base}/`,
     `${base}/suche/`,
+    `${base}/pauschalreisen/`,
     `${base}/last-minute/`,
     `${base}/all-inclusive/`,
     `${base}/fruehbucher/`,
+    `${base}/familienurlaub/`,
+    `${base}/adults-only/`,
     `${base}/deal-alarm/`,
     `${base}/impressum/`,
     `${base}/datenschutz/`,
