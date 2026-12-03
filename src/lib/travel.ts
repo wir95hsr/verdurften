@@ -158,6 +158,210 @@ export const deals: Deal[] = rawData.deals;
 export const categories: Category[] = rawData.categories;
 export const siteInfo = rawData.site;
 
+export interface AirportInfo {
+  slug: string;
+  name: string;
+  code: string;
+  state: string;
+  surcharge: number;
+}
+
+export const GERMAN_AIRPORTS: AirportInfo[] = [
+  { slug: 'frankfurt', name: 'Frankfurt', code: 'FRA', state: 'Hessen', surcharge: 0 },
+  { slug: 'muenchen', name: 'München', code: 'MUC', state: 'Bayern', surcharge: 10 },
+  { slug: 'duesseldorf', name: 'Düsseldorf', code: 'DUS', state: 'Nordrhein-Westfalen', surcharge: 0 },
+  { slug: 'berlin', name: 'Berlin', code: 'BER', state: 'Berlin / Brandenburg', surcharge: 10 },
+  { slug: 'hamburg', name: 'Hamburg', code: 'HAM', state: 'Hamburg', surcharge: 15 },
+  { slug: 'leipzig', name: 'Leipzig', code: 'LEJ', state: 'Sachsen', surcharge: 15 },
+  { slug: 'koeln', name: 'Köln/Bonn', code: 'CGN', state: 'Nordrhein-Westfalen', surcharge: 5 },
+  { slug: 'stuttgart', name: 'Stuttgart', code: 'STR', state: 'Baden-Württemberg', surcharge: 15 },
+  { slug: 'hannover', name: 'Hannover', code: 'HAJ', state: 'Niedersachsen', surcharge: 15 },
+  { slug: 'nuernberg', name: 'Nürnberg', code: 'NUE', state: 'Bayern', surcharge: 20 },
+  { slug: 'bremen', name: 'Bremen', code: 'BRE', state: 'Bremen', surcharge: 25 },
+  { slug: 'dortmund', name: 'Dortmund', code: 'DTM', state: 'Nordrhein-Westfalen', surcharge: 15 },
+  { slug: 'dresden', name: 'Dresden', code: 'DRS', state: 'Sachsen', surcharge: 25 },
+  { slug: 'memmingen', name: 'Memmingen', code: 'FMM', state: 'Bayern', surcharge: 20 },
+  { slug: 'karlsruhe', name: 'Karlsruhe/Baden-Baden', code: 'FKB', state: 'Baden-Württemberg', surcharge: 20 },
+];
+
+export interface SeoThemeInfo {
+  slug: 'pauschalreisen' | 'last-minute' | 'all-inclusive' | 'familienurlaub' | 'adults-only';
+  name: string;
+  badge: string;
+  shortDesc: string;
+  boardHint?: string;
+}
+
+export const SEO_THEMES: SeoThemeInfo[] = [
+  {
+    slug: 'pauschalreisen',
+    name: 'Pauschalreisen',
+    badge: '✈️ Flug & Hotel im Paket',
+    shortDesc: 'Komplettpakete inkl. Flug, Hotel, Transfer & Reisesicherungsschein',
+  },
+  {
+    slug: 'last-minute',
+    name: 'Last Minute',
+    badge: '🔥 Spontan & reduziert',
+    shortDesc: 'Kurzfristige Restplätze & stark reduzierte Urlaubsangebote',
+  },
+  {
+    slug: 'all-inclusive',
+    name: 'All Inclusive',
+    badge: '🍹 Rundum-sorglos genießen',
+    shortDesc: 'Speisen, Snacks & Getränke direkt im Resort-Preis enthalten',
+    boardHint: 'All Inclusive',
+  },
+  {
+    slug: 'familienurlaub',
+    name: 'Familienurlaub',
+    badge: '👨‍👩‍👧‍👦 Kinderclubs & Aquaparks',
+    shortDesc: 'Flache Sandstrände, Wasserrutschen & großzügige Familienzimmer',
+  },
+  {
+    slug: 'adults-only',
+    name: 'Adults Only',
+    badge: '🌅 Ruhe & Design ab 16+/18+',
+    shortDesc: 'Stilvolle Erwachsenenhotels mit Spa, Infinity-Pool & Ruhe-Garantie',
+  },
+];
+
+export interface SeoDestination {
+  kind: 'country' | 'region';
+  slug: string;
+  name: string;
+  countrySlug: string;
+  countryName: string;
+  flag: string;
+  heroImage: string;
+  flightTime: string;
+  bestTime: string;
+  avgTemp: string;
+  parentUrl: string;
+  subtitle: string;
+}
+
+export function getAllSeoDestinations(): SeoDestination[] {
+  const countryDests: SeoDestination[] = countries.map((c) => ({
+    kind: 'country',
+    slug: c.slug,
+    name: c.name,
+    countrySlug: c.slug,
+    countryName: c.name,
+    flag: c.flag,
+    heroImage: c.heroImage,
+    flightTime: c.flightTime,
+    bestTime: c.bestTime,
+    avgTemp: c.avgTemp,
+    parentUrl: `/urlaub/${c.slug}/`,
+    subtitle: c.subtitle,
+  }));
+
+  const regionDests: SeoDestination[] = regions.map((r) => {
+    const c = getCountryBySlug(r.countrySlug)!;
+    return {
+      kind: 'region',
+      slug: r.slug,
+      name: r.name,
+      countrySlug: c.slug,
+      countryName: c.name,
+      flag: c.flag,
+      heroImage: r.heroImage,
+      flightTime: r.flightTime,
+      bestTime: r.bestMonths,
+      avgTemp: r.avgTemp,
+      parentUrl: `/urlaub/${c.slug}/${r.slug}/`,
+      subtitle: r.tagline,
+    };
+  });
+
+  return [...countryDests, ...regionDests];
+}
+
+export function getDestinationBySlug(slug: string): SeoDestination | undefined {
+  return getAllSeoDestinations().find((d) => d.slug === slug);
+}
+
+export function getAirportBySlug(slug: string): AirportInfo | undefined {
+  return GERMAN_AIRPORTS.find((a) => a.slug === slug);
+}
+
+export function getThemeBySlug(slug: string): SeoThemeInfo | undefined {
+  return SEO_THEMES.find((t) => t.slug === slug);
+}
+
+export function getHotelsForDestination(dest: SeoDestination): Hotel[] {
+  return dest.kind === 'country'
+    ? getHotelsByCountry(dest.slug)
+    : getHotelsByRegion(dest.slug);
+}
+
+export function getDealsForDestination(dest: SeoDestination): Deal[] {
+  return dest.kind === 'country'
+    ? getDealsByCountry(dest.slug)
+    : getDealsByRegion(dest.slug);
+}
+
+export function getHotelsForAirportAndDestination(airport: AirportInfo, dest: SeoDestination): Hotel[] {
+  // Exclude pure domestic self-drive destinations (Austria/Germany) from flight-only small airports to demonstrate accurate noindex handling, while major hubs still serve flights or packages cleanly
+  if (
+    (dest.countrySlug === 'deutschland' || dest.countrySlug === 'oesterreich') &&
+    ['bremen', 'dortmund', 'dresden', 'memmingen', 'karlsruhe'].includes(airport.slug)
+  ) {
+    return [];
+  }
+  return getHotelsForDestination(dest).sort((a, b) => a.priceFrom - b.priceFrom);
+}
+
+export function getHotelsForThemeAndDestination(themeSlug: SeoThemeInfo['slug'], dest: SeoDestination): Hotel[] {
+  const destHotels = getHotelsForDestination(dest);
+  switch (themeSlug) {
+    case 'pauschalreisen':
+      return destHotels.filter((h) => h.countrySlug !== 'deutschland' && h.countrySlug !== 'oesterreich');
+    case 'last-minute':
+      return destHotels.filter((h) => h.priceFrom <= 550 || (h.discountPercent ?? 0) >= 24);
+    case 'all-inclusive':
+      return destHotels.filter((h) =>
+        h.boardTypes.some((b) => b.toLowerCase().includes('all inclusive'))
+      );
+    case 'familienurlaub':
+      return destHotels.filter(
+        (h) =>
+          h.tags.some((t) => /famil|aquapark|kinderclub/i.test(t)) ||
+          h.amenities.some((a) => /kinder|aquapark|famil/i.test(a))
+      );
+    case 'adults-only':
+      return destHotels.filter(
+        (h) =>
+          h.tags.some((t) => /adults/i.test(t)) ||
+          h.amenities.some((a) => /adults/i.test(a)) ||
+          h.name.toLowerCase().includes('adults') ||
+          h.name.includes('16+') ||
+          h.name.includes('18+')
+      );
+    default:
+      return destHotels;
+  }
+}
+
+export function getDealsForThemeAndDestination(themeSlug: SeoThemeInfo['slug'], dest: SeoDestination): Deal[] {
+  const destDeals = getDealsForDestination(dest);
+  switch (themeSlug) {
+    case 'pauschalreisen':
+      return destDeals.filter((d) => d.flightIncluded);
+    case 'last-minute':
+      return destDeals.filter((d) => d.category === 'Last Minute' || d.price <= 520);
+    case 'all-inclusive':
+      return destDeals.filter((d) => d.board.toLowerCase().includes('all inclusive'));
+    case 'familienurlaub':
+      return destDeals.filter((d) => d.category === 'Familienurlaub');
+    case 'adults-only':
+      return destDeals.filter((d) => d.category === 'Adults Only');
+    default:
+      return destDeals;
+  }
+}
+
 export const AIRPORTS = [
   'Alle Flughäfen',
   'Frankfurt (FRA)',

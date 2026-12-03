@@ -1921,7 +1921,7 @@ for (const c of countriesRaw) {
 // Build 40 rich, curated Urlaubspiraten-Deals distributed across ALL 15 countries!
 const DEAL_SPECS = [
   { slug: 'mallorca-adults-only-cala-serena-kracher', hotelSlug: 'cala-serena-adults-only-mallorca', cat: 'Adults Only', badge: 'Top-Deal der Woche', hot: 98, nights: 7, board: 'Halbpension', window: 'April – Juni & Oktober 2027' },
-  { slug: 'belek-5-sterne-ultra-all-inclusive-palace', hotelSlug: 'voyage-belek-palace-riviera', cat: 'All Inclusive', badge: 'Piraten-Bestseller', hot: 97, nights: 7, board: 'Ultra All Inclusive', window: 'April – Mai & Okt – Nov 2027' },
+  { slug: 'belek-5-sterne-ultra-all-inclusive-palace', hotelSlug: 'voyage-belek-palace-riviera', cat: 'All Inclusive', badge: 'Top-Bestseller', hot: 97, nights: 7, board: 'Ultra All Inclusive', window: 'April – Mai & Okt – Nov 2027' },
   { slug: 'kreta-5-sterne-swim-up-boutique-deal', hotelSlug: 'blue-lagoon-boutique-suites-kreta', cat: 'Luxus-Deal', badge: 'Luxus zum Bestpreis', hot: 96, nights: 7, board: 'Halbpension', window: 'Mai – Juni & Sep – Okt 2027' },
   { slug: 'hurghada-makadi-bay-5-sterne-winter-sonne', hotelSlug: 'makadi-coral-palace-hurghada', cat: 'Last Minute', badge: 'Last Minute Hit', hot: 96, nights: 7, board: 'All Inclusive', window: 'Dezember – März 2027' },
   { slug: 'thailand-phuket-5-sterne-beachfront-fernreise', hotelSlug: 'andaman-pearl-villa-resort-phuket', cat: 'Fernreise', badge: 'Fernreise-Kracher', hot: 96, nights: 9, board: 'Frühstück', window: 'Januar – April & Nov 2027' },

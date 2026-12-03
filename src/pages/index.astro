@@ -4,11 +4,19 @@ import SearchMask from '../components/SearchMask.astro';
 import DealCard from '../components/DealCard.astro';
 import HotelCard from '../components/HotelCard.astro';
 import {
+  GERMAN_AIRPORTS,
+  SEO_THEMES,
   categories,
   countries,
   deals,
   formatPrice,
+  getAdultsOnlyHotels,
+  getAllInclusiveHotels,
   getDealsByCountry,
+  getFamilyHotels,
+  getHotelBySlug,
+  getLastMinuteHotels,
+  getPauschalreisenHotels,
   getRegionsByCountry,
   hotels,
   regions,
@@ -16,20 +24,175 @@ import {
 } from '../lib/travel';
 
 const topDeal = deals[0];
+const topDealHotel = getHotelBySlug(topDeal.hotelSlug);
 const sortedDeals = [...deals].sort((a, b) => b.hotScore - a.hotScore);
-const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recommendationRate - a.recommendationRate).slice(0, 6);
+const featuredHotels = [...hotels]
+  .sort((a, b) => b.rating - a.rating || b.recommendationRate - a.recommendationRate)
+  .slice(0, 6);
+
+const themeCards = [
+  {
+    slug: 'pauschalreisen',
+    name: 'Pauschalreisen',
+    badge: '✈️ Flug & Hotel',
+    desc: 'Sicher im Komplettpaket inkl. Transfer & Reisesicherungsschein.',
+    image: '/images/mallorca.jpg',
+    count: getPauschalreisenHotels().length,
+    minPrice: Math.min(...getPauschalreisenHotels().map((h) => h.priceFrom)),
+    combos: [
+      { label: 'Pauschalreisen Spanien', href: '/pauschalreisen/spanien/' },
+      { label: 'Pauschalreisen Kreta', href: '/pauschalreisen/kreta/' },
+    ],
+  },
+  {
+    slug: 'last-minute',
+    name: 'Last Minute',
+    badge: '🔥 Spontan & günstig',
+    desc: 'Stark reduzierte Restplätze für Kurzentschlossene ab sofort.',
+    image: '/images/egypt.jpg',
+    count: getLastMinuteHotels().length,
+    minPrice: Math.min(...getLastMinuteHotels().map((h) => h.priceFrom)),
+    combos: [
+      { label: 'Last Minute Türkei', href: '/last-minute/tuerkei/' },
+      { label: 'Last Minute Hurghada', href: '/last-minute/hurghada/' },
+    ],
+  },
+  {
+    slug: 'all-inclusive',
+    name: 'All Inclusive',
+    badge: '🍹 Rundum-sorglos',
+    desc: 'Volle Kostenkontrolle inkl. Buffets, Snacks & Drinks am Pool.',
+    image: '/images/turkey.jpg',
+    count: getAllInclusiveHotels().length,
+    minPrice: Math.min(...getAllInclusiveHotels().map((h) => h.priceFrom)),
+    combos: [
+      { label: 'All Inclusive Mallorca', href: '/all-inclusive/mallorca/' },
+      { label: 'All Inclusive Belek', href: '/all-inclusive/tuerkische-riviera/' },
+    ],
+  },
+  {
+    slug: 'familienurlaub',
+    name: 'Familienurlaub',
+    badge: '👨‍👩‍👧‍👦 Aquaparks & Clubs',
+    desc: 'Flache Sandstrände, Wasserrutschen & großzügige Familienzimmer.',
+    image: '/images/sardinia.jpg',
+    count: getFamilyHotels().length,
+    minPrice: Math.min(...getFamilyHotels().map((h) => h.priceFrom)),
+    combos: [
+      { label: 'Familienurlaub Kreta', href: '/familienurlaub/kreta/' },
+      { label: 'Familienurlaub Mallorca', href: '/familienurlaub/mallorca/' },
+    ],
+  },
+  {
+    slug: 'adults-only',
+    name: 'Adults Only',
+    badge: '🌅 Ruhe & Design 16+',
+    desc: 'Stilvolle Boutique-Resorts, Infinity-Pools & Erholung ohne Trubel.',
+    image: '/images/crete.jpg',
+    count: getAdultsOnlyHotels().length,
+    minPrice: Math.min(...getAdultsOnlyHotels().map((h) => h.priceFrom)),
+    combos: [
+      { label: 'Adults Only Ägypten', href: '/adults-only/aegypten/' },
+      { label: 'Adults Only Mallorca', href: '/adults-only/mallorca/' },
+    ],
+  },
+];
+
+const seoAirportMatrix = [
+  {
+    airport: GERMAN_AIRPORTS[0], // Frankfurt
+    targets: [
+      { slug: 'mallorca', label: 'Mallorca' },
+      { slug: 'kreta', label: 'Kreta' },
+      { slug: 'hurghada', label: 'Hurghada' },
+      { slug: 'tuerkische-riviera', label: 'Türkische Riviera' },
+      { slug: 'malediven', label: 'Malediven' },
+      { slug: 'dubai', label: 'Dubai' },
+    ],
+  },
+  {
+    airport: GERMAN_AIRPORTS[1], // München
+    targets: [
+      { slug: 'spanien', label: 'Spanien' },
+      { slug: 'griechenland', label: 'Griechenland' },
+      { slug: 'sardinien', label: 'Sardinien' },
+      { slug: 'rhodos', label: 'Rhodos' },
+      { slug: 'phuket', label: 'Phuket' },
+      { slug: 'algarve', label: 'Algarve' },
+    ],
+  },
+  {
+    airport: GERMAN_AIRPORTS[2], // Düsseldorf
+    targets: [
+      { slug: 'mallorca', label: 'Mallorca' },
+      { slug: 'kanaren', label: 'Kanaren' },
+      { slug: 'tuerkei', label: 'Türkei' },
+      { slug: 'aegypten', label: 'Ägypten' },
+      { slug: 'punta-cana', label: 'Punta Cana' },
+      { slug: 'kos', label: 'Kos' },
+    ],
+  },
+  {
+    airport: GERMAN_AIRPORTS[3], // Berlin
+    targets: [
+      { slug: 'mallorca', label: 'Mallorca' },
+      { slug: 'kreta', label: 'Kreta' },
+      { slug: 'sonnenstrand', label: 'Sonnenstrand' },
+      { slug: 'djerba', label: 'Djerba' },
+      { slug: 'hurghada', label: 'Hurghada' },
+      { slug: 'kroatien', label: 'Kroatien' },
+    ],
+  },
+  {
+    airport: GERMAN_AIRPORTS[4], // Hamburg
+    targets: [
+      { slug: 'spanien', label: 'Spanien' },
+      { slug: 'kanaren', label: 'Kanaren' },
+      { slug: 'tuerkische-riviera', label: 'Türkische Riviera' },
+      { slug: 'rhodos', label: 'Rhodos' },
+      { slug: 'madeira', label: 'Madeira' },
+      { slug: 'dubai', label: 'Dubai' },
+    ],
+  },
+  {
+    airport: GERMAN_AIRPORTS[5], // Leipzig
+    targets: [
+      { slug: 'hurghada', label: 'Hurghada' },
+      { slug: 'side-alanya', label: 'Side & Alanya' },
+      { slug: 'mallorca', label: 'Mallorca' },
+      { slug: 'kreta', label: 'Kreta' },
+      { slug: 'goldstrand', label: 'Goldstrand' },
+      { slug: 'tunesien', label: 'Tunesien' },
+    ],
+  },
+];
+
+const popularThemeCombos = [
+  { label: 'All Inclusive Mallorca', href: '/all-inclusive/mallorca/' },
+  { label: 'Familienurlaub Kreta', href: '/familienurlaub/kreta/' },
+  { label: 'Adults Only Ägypten', href: '/adults-only/aegypten/' },
+  { label: 'Last Minute Türkei', href: '/last-minute/tuerkei/' },
+  { label: 'All Inclusive Hurghada', href: '/all-inclusive/hurghada/' },
+  { label: 'Pauschalreisen Kanaren', href: '/pauschalreisen/kanaren/' },
+  { label: 'Adults Only Mallorca', href: '/adults-only/mallorca/' },
+  { label: 'All Inclusive Malediven', href: '/all-inclusive/malediven/' },
+  { label: 'Familienurlaub Türkische Riviera', href: '/familienurlaub/tuerkische-riviera/' },
+  { label: 'Last Minute Spanien', href: '/last-minute/spanien/' },
+  { label: 'All Inclusive Punta Cana', href: '/all-inclusive/punta-cana/' },
+  { label: 'Pauschalreisen Dubai', href: '/pauschalreisen/dubai/' },
+];
 ---
 
 <BaseLayout
-  title="www.verduften.de — Handverlesene Reisedeals, Pauschalreisen & 160+ Top-Hotels"
+  title="www.verduften.de — Einfach mal verduften: Traumurlaub zum Bestpreis"
   description={siteInfo.description}
   showCompactSearch={false}
 >
-  <!-- HERO SECTION with Prominent SearchMask + Top Deal Spotlight -->
+  <!-- HERO SECTION with Own Brand Identity, High-Contrast Spotlight Card & SearchMask -->
   <section class="relative overflow-hidden bg-ocean-950 text-white">
     <img
       src="/images/mallorca.jpg"
-      alt="Türkise Traumküste im Mittelmeer"
+      alt="Sonnenverwöhnte Mittelmeerküste"
       class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-ocean-950/80 via-ocean-950/65 to-ocean-950/95" />
@@ -39,78 +202,92 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
         <!-- Hero Left Copy -->
         <div class="lg:col-span-7">
           <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-amber-300 backdrop-blur-sm">
-            <span>🔥 Täglich frisch aus der Deal-Redaktion</span>
+            <span>✓ Unabhängiger Urlaubs- &amp; Preisvergleich</span>
             <span class="h-1 w-1 rounded-full bg-white/40"></span>
-            <span class="text-white/90">Ø {siteInfo.trustStats.avgSavings} Ersparnis</span>
+            <span class="text-white/90">Ø {siteInfo.trustStats.avgSavings} Sparpotenzial</span>
           </div>
 
           <h1 class="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Einfach mal <span class="bg-gradient-to-r from-coral-400 via-amber-300 to-lagoon-400 bg-clip-text text-transparent">verduften</span> — zu echten Piraten-Preisen.
+            Einfach mal <span class="bg-gradient-to-r from-coral-400 via-amber-300 to-lagoon-400 bg-clip-text text-transparent">verduften</span> — Traumurlaub zum Bestpreis.
           </h1>
 
-          <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
-            Vergleiche <strong>{deals.length} handgeprüfte Urlaubsdeals</strong> und <strong>{hotels.length} Top-Hotels</strong> in {countries.length} Traum-Ländern &amp; {regions.length} Regionen — direkt inkl. Flug, Transfer &amp; Live-Reiserechner.
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
+            Vergleiche handverlesene Pauschalreisen, 5*-All-Inclusive-Resorts und spontane Last-Minute-Angebote führender Reiseveranstalter in {countries.length} Ländern &amp; {regions.length} Regionen — schnell, transparent und 100 % kostenlos.
           </p>
 
-          <!-- Trust Pills -->
-          <div class="mt-6 flex flex-wrap gap-2.5 text-xs font-semibold text-white/85">
-            <a href="/pauschalreisen/" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+          <!-- Theme Quick Links -->
+          <div class="mt-6 flex flex-wrap gap-2.5 text-xs font-semibold text-white/90">
+            <a href="/pauschalreisen/" class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
               ✈️ Pauschalreisen
             </a>
-            <a href="/last-minute/" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+            <a href="/last-minute/" class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
               🔥 Last Minute
             </a>
-            <a href="/all-inclusive/" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+            <a href="/all-inclusive/" class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
               🍹 All Inclusive
             </a>
-            <a href="/familienurlaub/" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+            <a href="/familienurlaub/" class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
               👨‍👩‍👧‍👦 Familienurlaub
             </a>
-            <a href="/adults-only/" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+            <a href="/adults-only/" class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
               🌅 Adults Only
             </a>
           </div>
         </div>
 
-        <!-- Hero Right: Spotlight Top-Deal Card -->
+        <!-- Hero Right: High-Contrast Top-Deal Spotlight Card -->
         <div class="lg:col-span-5">
           <a
             href={`/deal/${topDeal.slug}/`}
-            class="group block overflow-hidden rounded-3xl border border-white/15 bg-white/10 p-3 backdrop-blur-md transition hover:bg-white/15"
+            class="group block overflow-hidden rounded-3xl border border-white/20 bg-ocean-950/80 p-3 shadow-2xl backdrop-blur-md transition hover:border-coral-400/60"
           >
-            <div class="relative aspect-[16/10] overflow-hidden rounded-2xl">
+            <div class="relative aspect-[16/10] overflow-hidden rounded-2xl bg-ocean-950">
               <img
                 src={topDeal.image}
                 alt={topDeal.shortTitle}
                 class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/85 via-transparent to-transparent" />
-              <div class="absolute left-3 right-3 top-3 flex items-center justify-between">
-                <span class="rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold text-white shadow">
+              <!-- Strengthened multi-stop bottom gradient for crisp WCAG AAA contrast -->
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/75 via-45% to-ocean-950/15" />
+
+              <div class="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
+                <span class="rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold text-white shadow-md">
                   🏆 {topDeal.badge}
                 </span>
-                <span class="rounded-full bg-ocean-950/90 px-2.5 py-1 text-xs font-extrabold text-amber-300">
+                <span class="rounded-full bg-ocean-950/90 px-2.5 py-1 text-xs font-extrabold text-amber-300 ring-1 ring-white/15">
                   -{topDeal.discountPercent} %
                 </span>
               </div>
-              <div class="absolute bottom-3 left-3 right-3">
-                <span class="text-xs font-semibold text-lagoon-400">
-                  🔥 {topDeal.hotScore}° Hot Deal · {topDeal.nights} Nächte · {topDeal.board}
-                </span>
-                <h2 class="mt-0.5 font-display text-lg font-extrabold leading-snug text-white">
+
+              <div class="absolute inset-x-0 bottom-0 p-4">
+                <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-ocean-950/85 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/15">
+                  <span class="text-emerald-400">★ {topDealHotel?.recommendationRate ?? 97} % Weiterempfehlung</span>
+                  <span class="text-white/40">·</span>
+                  <span class="text-amber-300">{topDeal.nights} Nächte</span>
+                  <span class="text-white/40">·</span>
+                  <span class="text-lagoon-400">{topDeal.board}</span>
+                </div>
+                <h2 class="mt-2 font-display text-lg font-extrabold leading-snug text-white drop-shadow-sm">
                   {topDeal.shortTitle}
                 </h2>
               </div>
             </div>
-            <div class="mt-3 flex items-center justify-between px-2 pb-1">
+
+            <div class="mt-3 flex items-end justify-between gap-3 px-2 pb-1">
               <div>
-                <span class="text-xs text-white/60 line-through">{formatPrice(topDeal.originalPrice)}</span>
-                <div class="font-display text-2xl font-extrabold text-white tabular-price">
-                  ab {formatPrice(topDeal.price)} <span class="text-xs font-medium text-white/70">p. P.</span>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-white/60 line-through tabular-price">{formatPrice(topDeal.originalPrice)}</span>
+                  <span class="font-bold text-emerald-400">Spare {formatPrice(topDeal.originalPrice - topDeal.price)}</span>
                 </div>
+                <div class="font-display text-2xl font-extrabold text-white tabular-price">
+                  ab {formatPrice(topDeal.price)}
+                </div>
+                <span class="block text-[11px] font-medium text-white/75">
+                  p. P. inkl. Flug · Angebot beim Reiseanbieter prüfen
+                </span>
               </div>
-              <span class="inline-flex items-center gap-1 rounded-xl bg-coral-500 px-4 py-2.5 font-display text-sm font-bold text-white transition group-hover:bg-coral-400">
-                Deal ansehen →
+              <span class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-coral-500 px-4 py-2.5 font-display text-sm font-bold text-white shadow-md transition group-hover:bg-coral-400">
+                Zum Deal →
               </span>
             </div>
           </a>
@@ -124,18 +301,18 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
     </div>
   </section>
 
-  <!-- INTERACTIVE URLAUBSPIRATEN DEAL-FEED (40 Deals!) -->
+  <!-- (a) AKTUELLE TOP-URLAUBSDEALS (Clean 3-Column Grid) -->
   <section id="deal-feed" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
         <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-100 px-3 py-1 text-xs font-extrabold tracking-wide text-coral-600 uppercase">
-          🔥 Deal-Feed ({sortedDeals.length} Live-Deals)
+          🔥 Täglich geprüft
         </span>
         <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
-          Aktuelle Urlaubsschnäppchen
+          Aktuelle Top-Urlaubsdeals
         </h2>
         <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
-          Alle {sortedDeals.length} Deals sind handgeprüft – filtere direkt nach Urlaubsart, Land oder sortiere nach Bestpreis.
+          Handverlesene Pauschalreisen &amp; 5*-Schnäppchen mit direktem Anbietervergleich.
         </p>
       </div>
 
@@ -157,7 +334,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
           aria-label="Deals sortieren"
           class="h-10 rounded-xl border border-ocean-900/15 bg-white px-3 text-sm font-semibold text-ocean-900 focus:border-lagoon-500 focus:outline-none"
         >
-          <option value="hot">Sortieren: 🔥 Beliebteste</option>
+          <option value="hot">Sortieren: Beliebteste</option>
           <option value="price-asc">Preis: Günstigste zuerst</option>
           <option value="discount-desc">Rabatt: Höchste Ersparnis</option>
         </select>
@@ -184,7 +361,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
 
     <!-- Live Counter -->
     <div class="mt-3 flex items-center justify-between text-xs font-semibold text-ocean-900/60">
-      <span id="feed-count">Zeige 12 von {sortedDeals.length} aktiven Deals</span>
+      <span id="feed-count">Zeige 9 von {sortedDeals.length} aktiven Deals</span>
       <button
         type="button"
         id="feed-reset"
@@ -194,10 +371,10 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
       </button>
     </div>
 
-    <!-- Deal Grid (first 12 shown immediately, expandable to all 40!) -->
+    <!-- 3-Column Deal Grid -->
     <div id="deal-feed-grid" class="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {sortedDeals.map((deal, idx) => (
-        <div class:list={['deal-feed-slot', idx >= 12 ? 'hidden' : '']}>
+        <div class:list={['deal-feed-slot', idx >= 9 ? 'hidden' : '']}>
           <DealCard deal={deal} priority={idx < 3} />
         </div>
       ))}
@@ -209,7 +386,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
         id="deal-feed-more-btn"
         class="cursor-pointer rounded-xl bg-ocean-900 px-6 py-3 font-display text-sm font-extrabold text-white shadow-sm transition hover:bg-ocean-800"
       >
-        Alle {sortedDeals.length} Deals anzeigen ↓
+        Alle {sortedDeals.length} Top-Deals anzeigen ↓
       </button>
     </div>
 
@@ -219,7 +396,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
       class="mt-8 hidden rounded-3xl border border-dashed border-ocean-900/20 bg-white p-10 text-center"
     >
       <p class="font-display text-lg font-bold text-ocean-900">Keine Deals für diese Filterkombination gefunden.</p>
-      <p class="mt-1 text-sm text-ocean-900/65">Setze die Filter zurück oder nutze die globale Suche für alle 160+ Hotels.</p>
+      <p class="mt-1 text-sm text-ocean-900/65">Setze die Filter zurück oder nutze die globale Suche für alle {hotels.length} Hotels.</p>
       <button
         type="button"
         id="feed-empty-reset"
@@ -230,7 +407,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
     </div>
   </section>
 
-  <!-- PROGRAMMATIC SEO DESTINATIONS HUB (ALL 15 Countries & 45 Regions) -->
+  <!-- (b) BELIEBTE REISEZIELE (Bildkacheln & Einstiegspreise für alle 15 Länder) -->
   <section class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
@@ -238,14 +415,14 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
           🌍 {countries.length} Länder &amp; {regions.length} Regionen
         </span>
         <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
-          Beliebte Urlaubsländer &amp; Traumregionen
+          Beliebte Reiseziele
         </h2>
         <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
-          Mit 12-Monats-Klimatabelle, bester Reisezeit, handverlesenen Hotels und aktuellen Deals pro Zielgebiet.
+          Mit 12-Monats-Klimatabelle, bester Reisezeit, geprüften Hotels und direkten Einstiegspreisen.
         </p>
       </div>
       <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
-        Alle {hotels.length} Hotels &amp; Regionen durchsuchen →
+        Alle {hotels.length} Hotels durchsuchen →
       </a>
     </div>
 
@@ -262,12 +439,12 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
                 loading="lazy"
                 class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/85 via-ocean-950/20 to-transparent" />
+              <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/30 to-transparent" />
               <div class="absolute left-4 top-4 flex items-center gap-2">
                 <span class="rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-ocean-900 shadow">
                   {cDeals.length} {cDeals.length === 1 ? 'Deal' : 'Deals'}
                 </span>
-                <span class="rounded-full bg-ocean-950/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                <span class="rounded-full bg-ocean-950/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
                   ☀️ {country.avgTemp}
                 </span>
               </div>
@@ -276,10 +453,10 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
                   <h3 class="font-display text-xl font-extrabold text-white">
                     {country.flag} {country.name}
                   </h3>
-                  <p class="text-xs text-white/80">Flugzeit {country.flightTime}</p>
+                  <p class="text-xs text-white/85">Flugzeit {country.flightTime}</p>
                 </div>
                 <div class="text-right">
-                  <span class="block text-[11px] text-white/75">ab</span>
+                  <span class="block text-[11px] text-white/80">p. P. ab</span>
                   <span class="font-display text-xl font-extrabold text-amber-300 tabular-price">
                     {formatPrice(country.startingPrice)}
                   </span>
@@ -306,22 +483,86 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
     </div>
   </section>
 
-  <!-- TOP RATED HOTELS SECTION -->
+  <!-- (c) URLAUB NACH REISETHEMA -->
   <section class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
         <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold tracking-wide text-amber-800 uppercase">
-          🏨 Geprüfte Qualität
+          ✨ Passend zu deinem Stil
         </span>
         <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
-          Top-bewertete Traumhotels
+          Urlaub nach Reisethema
         </h2>
         <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
-          Entdecke die bestbewerteten Häuser aus unserer Datenbank mit {hotels.length} geprüften Urlaubshotels.
+          Ob Rundum-sorglos All Inclusive, Familien-Aquapark oder entspanntes Adults-Only-Boutiquehotel.
         </p>
       </div>
       <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
-        Alle {hotels.length} Hotels ansehen →
+        Alle Filter in der Suche →
+      </a>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+      {themeCards.map((tc) => (
+        <div class="group flex flex-col overflow-hidden rounded-3xl border border-ocean-900/10 bg-white transition hover:-translate-y-1 deal-card-shadow">
+          <a href={`/${tc.slug}/`} class="relative block aspect-[4/3] overflow-hidden bg-ocean-900">
+            <img
+              src={tc.image}
+              alt={tc.name}
+              loading="lazy"
+              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/35 to-transparent" />
+            <span class="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-extrabold text-ocean-900">
+              {tc.count} Hotels
+            </span>
+            <div class="absolute bottom-3 left-3 right-3 text-white">
+              <span class="block text-[11px] font-bold text-amber-300">{tc.badge}</span>
+              <h3 class="font-display text-lg font-extrabold">{tc.name}</h3>
+            </div>
+          </a>
+          <div class="flex flex-1 flex-col p-4">
+            <p class="text-xs leading-relaxed text-ocean-900/70">{tc.desc}</p>
+            <div class="mt-3 space-y-1">
+              {tc.combos.map((cb) => (
+                <a
+                  href={cb.href}
+                  class="block rounded-lg bg-sand-50 px-2.5 py-1.5 text-xs font-bold text-ocean-900 transition hover:bg-lagoon-50 hover:text-lagoon-600"
+                >
+                  {cb.label} →
+                </a>
+              ))}
+            </div>
+            <div class="mt-auto flex items-center justify-between border-t border-ocean-900/10 pt-3">
+              <span class="font-display text-sm font-extrabold text-ocean-900 tabular-price">
+                ab {formatPrice(tc.minPrice)}
+              </span>
+              <a href={`/${tc.slug}/`} class="text-xs font-extrabold text-coral-600 hover:underline">
+                Entdecken →
+              </a>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- TOP RATED HOTELS SECTION -->
+  <section class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold tracking-wide text-emerald-800 uppercase">
+          🏨 Geprüfte Top-Bewertungen
+        </span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
+          Bestbewertete Hotels unserer Nutzer
+        </h2>
+        <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
+          Jedes Hotel inkl. Live-Reiserechner (5–14 Tage, Wunschflughafen &amp; Verpflegung).
+        </p>
+      </div>
+      <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
+        Alle {hotels.length} Hotels vergleichen →
       </a>
     </div>
 
@@ -332,22 +573,98 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
     </div>
   </section>
 
-  <!-- DEAL-ALARM SECTION -->
+  <!-- (d) INTERNE SEO-LINK-MATRIX: BELIEBTE ABFLUGHÄFEN & REGIONEN -->
   <section class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
-    <div class="relative overflow-hidden rounded-3xl bg-ocean-900 px-6 py-12 text-white shadow-2xl sm:px-12 lg:py-16">
+    <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8 lg:p-10">
+      <div class="flex flex-col justify-between gap-3 border-b border-ocean-900/10 pb-5 sm:flex-row sm:items-end">
+        <div>
+          <span class="inline-flex items-center gap-1 rounded-full bg-sand-100 px-3 py-1 text-xs font-extrabold text-ocean-900/75 uppercase">
+            ✈️ Direkt ab deinem Wunschflughafen
+          </span>
+          <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+            Beliebte Abflughäfen &amp; Regionen
+          </h2>
+        </div>
+        <a href="/suche/" class="text-xs font-extrabold text-coral-600 hover:underline">
+          Alle 15 Abflughäfen &amp; 60 Ziele durchsuchen →
+        </a>
+      </div>
+
+      <!-- Airport × Destination Columns -->
+      <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {seoAirportMatrix.map((col) => (
+          <div class="rounded-2xl bg-sand-50 p-4">
+            <h3 class="font-display text-sm font-extrabold text-ocean-900">
+              ✈️ Urlaub ab {col.airport.name} ({col.airport.code})
+            </h3>
+            <ul class="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs font-semibold text-ocean-900/75">
+              {col.targets.map((t) => (
+                <li>
+                  <a
+                    href={`/ab-${col.airport.slug}/${t.slug}/`}
+                    class="transition hover:text-coral-600 hover:underline"
+                  >
+                    Ab {col.airport.name} → {t.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <!-- More German Airports Pill Row -->
+      <div class="mt-6 border-t border-ocean-900/10 pt-5">
+        <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+          Weitere deutsche Abflughäfen (Beispiel Mallorca)
+        </h3>
+        <div class="mt-2.5 flex flex-wrap gap-2">
+          {GERMAN_AIRPORTS.slice(6).map((ap) => (
+            <a
+              href={`/ab-${ap.slug}/mallorca/`}
+              class="rounded-full border border-ocean-900/10 bg-sand-50 px-3 py-1 text-xs font-bold text-ocean-900 transition hover:border-coral-500 hover:text-coral-600"
+            >
+              Ab {ap.name} ({ap.code})
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Popular Theme × Destination SEO Combos -->
+      <div class="mt-6 border-t border-ocean-900/10 pt-5">
+        <h3 class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
+          Meistgesuchte Reisethemen &amp; Zielkombinationen
+        </h3>
+        <div class="mt-2.5 flex flex-wrap gap-2">
+          {popularThemeCombos.map((item) => (
+            <a
+              href={item.href}
+              class="rounded-full bg-sand-100 px-3.5 py-1.5 text-xs font-bold text-ocean-900 transition hover:bg-ocean-900 hover:text-white"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEAL-ALARM SECTION -->
+  <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+    <div class="relative overflow-hidden rounded-3xl bg-ocean-900 px-6 py-12 text-white shadow-2xl sm:px-12">
       <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-coral-500/25 blur-3xl" />
       <div class="pointer-events-none absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-lagoon-500/25 blur-3xl" />
 
       <div class="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
         <div class="max-w-2xl">
           <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-amber-300">
-            🔔 Kostenloser Deal-Alarm
+            🔔 Kostenloser Preis- &amp; Deal-Alarm
           </span>
           <h2 class="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Nie wieder einen Preiskracher auf www.verduften.de verpassen!
+            Nie wieder einen Bestpreis auf www.verduften.de verpassen!
           </h2>
           <p class="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">
-            Über <strong>{siteInfo.trustStats.subscribers} Urlaubsfans</strong> erhalten unsere heißesten 5*-All-Inclusive-Deals, Last-Minute-Restplätze und Fernreise-Schnäppchen zuerst direkt ins Postfach.
+            Über <strong>{siteInfo.trustStats.subscribers} Urlaubsfans</strong> erhalten unsere stärksten 5*-All-Inclusive-Angebote, Last-Minute-Restplätze und Fernreise-Deals direkt ins Postfach — 100 % kostenlos &amp; jederzeit abbestellbar.
           </p>
         </div>
 
@@ -359,10 +676,10 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
             Deal-Alarm kostenlos aktivieren →
           </a>
           <a
-            href="/last-minute/"
+            href="/hinweis-affiliate-links/"
             class="inline-flex h-12 items-center justify-center rounded-xl border border-white/20 bg-white/10 px-5 font-display text-sm font-bold text-white transition hover:bg-white/20"
           >
-            🔥 Last-Minute-Deals
+            So funktioniert verduften.de
           </a>
         </div>
       </div>
@@ -403,7 +720,7 @@ const featuredHotels = [...hotels].sort((a, b) => b.rating - a.rating || b.recom
         });
 
         const hasFilter = activeCategory !== 'alle' || selectedCountry !== 'alle';
-        const limit = showAll || hasFilter ? 999 : 12;
+        const limit = showAll || hasFilter ? 999 : 9;
 
         let matchedCount = 0;
         let visibleCount = 0;

@@ -14,6 +14,7 @@ import {
 interface Props {
   title: string;
   description?: string;
+  noindex?: boolean;
   showCompactSearch?: boolean;
   searchPlaceholder?: string;
   searchInitialQuery?: string;
@@ -27,6 +28,7 @@ interface Props {
 const {
   title,
   description = siteInfo.description,
+  noindex = false,
   showCompactSearch = true,
   searchPlaceholder,
   searchInitialQuery = '',
@@ -48,6 +50,7 @@ const canonicalURL = new URL(Astro.url.pathname, baseSite);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonicalURL.toString()} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
@@ -82,22 +85,19 @@ const canonicalURL = new URL(Astro.url.pathname, baseSite);
     </script>
   </head>
   <body class="flex min-h-screen flex-col bg-sand-50 font-sans text-ocean-900 antialiased selection:bg-coral-500 selection:text-white">
-    <!-- Top Live Deal Ticker Bar -->
+    <!-- Top Trust USP Bar -->
     <div class="bg-ocean-950 text-xs text-white/90">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
-        <div class="flex items-center gap-2 overflow-hidden">
-          <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-coral-500 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
-            🔥 Live
-          </span>
-          <p class="truncate">
-            <strong class="font-semibold text-white">{deals.length} Urlaubsdeals &amp; {hotels.length} Top-Hotels</strong>
-            <span class="hidden sm:inline"> in {countries.length} Ländern &amp; {regions.length} Regionen — spare bis zu 45 %</span>
-          </p>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden">
+          <span class="font-semibold text-lagoon-400">✓ Direktvergleich führender Reiseveranstalter</span>
+          <span class="hidden text-white/35 sm:inline">·</span>
+          <span class="hidden text-white/85 sm:inline">✓ Viele Angebote kostenlos stornierbar</span>
+          <span class="hidden text-white/35 md:inline">·</span>
+          <span class="hidden text-white/85 md:inline">✓ 100 % kostenlos &amp; unverbindlich</span>
         </div>
-        <div class="hidden shrink-0 items-center gap-4 text-white/75 md:flex">
-          <a href="/pauschalreisen/" class="hover:text-white">Pauschalreisen</a>
-          <a href="/fruehbucher/" class="hover:text-white">Frühbucher</a>
-          <a href="/suche/" class="font-semibold text-lagoon-400 hover:underline">Alle {hotels.length} Hotels →</a>
+        <div class="hidden shrink-0 items-center gap-4 text-white/75 lg:flex">
+          <a href="/hinweis-affiliate-links/" class="hover:text-white">So finanzieren wir uns</a>
+          <a href="/suche/" class="font-semibold text-coral-400 hover:underline">Zur Reisesuche →</a>
         </div>
       </div>
     </div>
@@ -363,7 +363,7 @@ const canonicalURL = new URL(Astro.url.pathname, baseSite);
           <p>© {new Date().getFullYear()} www.verduften.de — Alle Preise p. P. bei Doppelbelegung, Zwischenverkauf &amp; Preisänderungen vorbehalten.</p>
           <div class="flex flex-wrap items-center gap-5">
             <a href="/suche/" class="hover:text-white">Reisesuche</a>
-            <a href="/deal-alarm/" class="hover:text-white">Deal-Alarm</a>
+            <a href="/hinweis-affiliate-links/" class="hover:text-white">Hinweis zu Affiliate-Links</a>
             <a href="/impressum/" class="hover:text-white">Impressum</a>
             <a href="/datenschutz/" class="hover:text-white">Datenschutz</a>
           </div>

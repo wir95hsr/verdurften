@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { affiliatePartners } from '../../lib/travel';
+---
+
+<BaseLayout
+  title="Hinweis zu Affiliate-Links & Transparenz | www.verduften.de"
+  description="Transparente Informationen zur Finanzierung von www.verduften.de über Partner- und Affiliate-Links ohne Mehrkosten für Urlauber."
+>
+  <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Startseite', href: '/' },
+        { label: 'Hinweis zu Affiliate-Links' },
+      ]}
+    />
+
+    <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-10">
+      <span class="inline-flex items-center rounded-full bg-lagoon-50 px-3 py-1 text-xs font-extrabold text-lagoon-600 uppercase">
+        ✓ 100 % Transparent &amp; Kostenlos
+      </span>
+      <h1 class="mt-3 font-display text-3xl font-extrabold text-ocean-900">
+        Hinweis zu Affiliate-Links &amp; Finanzierung
+      </h1>
+      <p class="mt-2 text-sm text-ocean-900/65">
+        So bleibt www.verduften.de für dich dauerhaft 100 % kostenlos und unabhängig.
+      </p>
+
+      <div class="mt-6 space-y-6 text-sm leading-relaxed text-ocean-900/80">
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">1. Was sind Affiliate-Links?</h2>
+          <p class="mt-2">
+            Auf <strong>www.verduften.de</strong> vergleichen wir Pauschalreisen, Hotels und Urlaubsdeals verschiedener Reisevermittler und Veranstalter. Wenn du auf einen Button wie <em>„Verfügbarkeit &amp; Preise prüfen“</em> oder <em>„Zum Angebot“</em> klickst und anschließend beim Partner buchst, erhalten wir vom jeweiligen Reiseanbieter ggf. eine kleine Vermittlungsprovision (Affiliate-Provision).
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">2. Entstehen für mich dadurch Mehrkosten?</h2>
+          <p class="mt-2">
+            <strong>Nein — garantiert 0 € Aufpreis.</strong> Der Reisepreis beim jeweiligen Partner ist für dich exakt identisch, egal ob du über www.verduften.de oder direkt zum Anbieter gehst. Durch unsere tägliche Vorauswahl und Preisvergleiche sparst du im Gegenteil oft deutlich gegenüber Standardtarifen.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">3. Unsere ausgewählten Reisepartner</h2>
+          <p class="mt-2">
+            Wir verlinken ausschließlich zu etablierten, geprüften Reiseportalen und Reiseveranstaltern mit deutschem Kundenservice und gesetzlichem Reisesicherungsschein:
+          </p>
+          <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {affiliatePartners.map((p) => (
+              <li class="rounded-2xl bg-sand-50 p-3">
+                <strong class="block font-display text-sm text-ocean-900">{p.name}</strong>
+                <span class="text-xs text-ocean-900/65">{p.tagline}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg font-bold text-ocean-900">4. Redaktionelle Unabhängigkeit &amp; Preisaktualität</h2>
+          <p class="mt-2">
+            Unsere Hotel- und Deal-Auswahl orientiert sich konsequent an hohen Weiterempfehlungsraten, guter Strand-/Urlaubslage und einem starken Preis-Leistungs-Verhältnis. Da sich Flug- und Hotelkontingente im Reisemarkt minütlich ändern können, gilt stets der finale Preis beim jeweiligen Reiseanbieter vor Abschluss deiner Buchung.
+          </p>
+        </section>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-4 border-t border-ocean-900/10 pt-6 text-xs font-bold">
+        <a href="/impressum/" class="text-coral-600 hover:underline">Zum Impressum →</a>
+        <a href="/datenschutz/" class="text-coral-600 hover:underline">Zur Datenschutzerklärung →</a>
+        <a href="/suche/" class="text-ocean-900 hover:underline">Zur Reisesuche</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

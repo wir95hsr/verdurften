@@ -82,28 +82,32 @@ const hotelDeals = getDealsByHotel(hotel.slug);
       ))}
     </div>
 
-    <div class="mt-auto flex items-end justify-between border-t border-ocean-900/10 pt-4">
-      <div>
-        <div class="flex items-center gap-1.5 text-[11px]">
-          {hotel.originalPrice && (
-            <span class="text-ocean-900/45 line-through tabular-price">{formatPrice(hotel.originalPrice)}</span>
-          )}
-          <span class="font-medium text-ocean-900/55">ab</span>
+    <div class="mt-auto border-t border-ocean-900/10 pt-4">
+      <div class="flex items-end justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5 text-[11px]">
+            {hotel.originalPrice && (
+              <span class="text-ocean-900/45 line-through tabular-price">{formatPrice(hotel.originalPrice)}</span>
+            )}
+            <span class="font-medium text-ocean-900/55">ab</span>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span class="font-display text-xl font-extrabold text-ocean-900 tabular-price">
+              {formatPrice(hotel.priceFrom)}
+            </span>
+          </div>
         </div>
-        <div class="flex items-baseline gap-1">
-          <span class="font-display text-xl font-extrabold text-ocean-900 tabular-price">
-            {formatPrice(hotel.priceFrom)}
-          </span>
-          <span class="text-xs text-ocean-900/55">p. P.</span>
-        </div>
-      </div>
 
-      <a
-        href={`/hotel/${hotel.slug}/`}
-        class="inline-flex shrink-0 items-center gap-1 rounded-xl border border-ocean-900/15 bg-sand-50 px-3.5 py-2 font-display text-xs font-bold text-ocean-900 transition hover:border-ocean-900 hover:bg-ocean-900 hover:text-white"
-      >
-        Hotel ansehen →
-      </a>
+        <a
+          href={`/hotel/${hotel.slug}/`}
+          class="inline-flex shrink-0 items-center gap-1 rounded-xl border border-ocean-900/15 bg-sand-50 px-3.5 py-2 font-display text-xs font-bold text-ocean-900 transition hover:border-ocean-900 hover:bg-ocean-900 hover:text-white"
+        >
+          Hotel ansehen →
+        </a>
+      </div>
+      <p class="mt-2 text-[11px] font-medium text-ocean-900/55">
+        p. P. inkl. Flug · Angebot beim Reiseanbieter prüfen
+      </p>
     </div>
   </div>
 </article>
