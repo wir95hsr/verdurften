@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/deal/layout,_N_T_/deal/[slug]/layout,_N_T_/deal/[slug]/page,_N_T_/deal/tivoli-hotel-aqua-park-116"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/e50587297d6f3814995f462a8dcb1a0d0329a95db1c537d7e5915a58cc9d92ee/$/deal/tivoli-hotel-aqua-park-116",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/deal/[slug]/page"
+    },
+    "isFallback": false
+  }
+}

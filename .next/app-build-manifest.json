@@ -12,9 +12,16 @@
       "static/chunks/4bd1b696-c023c6e3521b1417.js",
       "static/chunks/255-73938ce8a8eac1ad.js",
       "static/chunks/main-app-99c4e2380d550d4f.js",
-      "static/css/8b3e669c772e1aef.css",
+      "static/css/8d653beb704a61ea.css",
       "static/chunks/571-99350e10f5a4c10e.js",
       "static/chunks/app/layout-fbddb79c487be7ab.js"
+    ],
+    "/api/search/route": [
+      "static/chunks/webpack-a2a7106df7a920d1.js",
+      "static/chunks/4bd1b696-c023c6e3521b1417.js",
+      "static/chunks/255-73938ce8a8eac1ad.js",
+      "static/chunks/main-app-99c4e2380d550d4f.js",
+      "static/chunks/app/api/search/route-59edb97700d2ca87.js"
     ],
     "/page": [
       "static/chunks/webpack-a2a7106df7a920d1.js",
@@ -22,15 +29,7 @@
       "static/chunks/255-73938ce8a8eac1ad.js",
       "static/chunks/main-app-99c4e2380d550d4f.js",
       "static/chunks/571-99350e10f5a4c10e.js",
-      "static/chunks/app/page-0bd16d99edcaedcc.js"
-    ],
-    "/deal/[slug]/page": [
-      "static/chunks/webpack-a2a7106df7a920d1.js",
-      "static/chunks/4bd1b696-c023c6e3521b1417.js",
-      "static/chunks/255-73938ce8a8eac1ad.js",
-      "static/chunks/main-app-99c4e2380d550d4f.js",
-      "static/chunks/571-99350e10f5a4c10e.js",
-      "static/chunks/app/deal/[slug]/page-a797216824ae2dca.js"
+      "static/chunks/app/page-5663cd41cacc8bd7.js"
     ],
     "/merkliste/page": [
       "static/chunks/webpack-a2a7106df7a920d1.js",
@@ -38,7 +37,15 @@
       "static/chunks/255-73938ce8a8eac1ad.js",
       "static/chunks/main-app-99c4e2380d550d4f.js",
       "static/chunks/571-99350e10f5a4c10e.js",
-      "static/chunks/app/merkliste/page-3143b9be0acf7735.js"
+      "static/chunks/app/merkliste/page-d116d9c4be413e95.js"
+    ],
+    "/deal/[slug]/page": [
+      "static/chunks/webpack-a2a7106df7a920d1.js",
+      "static/chunks/4bd1b696-c023c6e3521b1417.js",
+      "static/chunks/255-73938ce8a8eac1ad.js",
+      "static/chunks/main-app-99c4e2380d550d4f.js",
+      "static/chunks/571-99350e10f5a4c10e.js",
+      "static/chunks/app/deal/[slug]/page-7961ec83355132c3.js"
     ]
   }
 }

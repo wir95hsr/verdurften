@@ -1,433 +1,347 @@
-import type { DealCategory, DealTimeframe, TravelDeal } from '@/types/deal';
+import specialsLiveData from '@/data/specialsLive.json';
+import type { BudgetFilter, DealCategory, DealTimeframe, TravelDeal } from '@/types/deal';
 
-export interface RawSpecialsOffer {
-  offerId: string;
-  slug: string;
-  hotelName: string;
-  regionName: string;
-  countryName: string;
-  vibe: DealCategory;
-  timeframe: DealTimeframe;
-  durationNights: number;
-  boardLabel: string;
-  thirdFact: string;
-  priceAdultEur: number;
-  strikePriceEur: number;
-  imagePrimary: string;
-  imageSecondaryA: string;
-  imageSecondaryB: string;
-  highlights: [string, string, string];
-  honestNote: string;
-  regionId: string;
-  departures?: string;
+export interface SpecialsApiHotelRecord {
+  giata_id: string;
+  hotel_name: string;
+  hotel_category: number;
+  hotel_recommendation: number;
+  hotel_rating?: number;
+  hotel_num_ratings?: number;
+  country_id: string;
+  country_name: string;
+  region_id: string;
+  region_name: string;
+  city_id?: string;
+  city_name?: string;
+  destination_airport_code?: string;
+  picture_url: string;
+  price_adult: number;
+  price_total: number;
+  duration: number;
+  board_name: string;
+  board_code?: string;
+  lodging_name?: string;
+  touroperator_code?: string;
+  from?: string;
+  to?: string;
+  keywordList?: string[];
+  keywords?: string[];
+  countrySlug?: string;
+  regionSlug?: string;
 }
 
-const MOCK_SPECIALS_OFFERS: RawSpecialsOffer[] = [
-  {
-    offerId: '16777',
-    slug: 'bikini-island-mountain-hotel-port-de-soller-mallorca',
-    hotelName: 'Bikini Island & Mountain Hotel Port de Sóller',
-    regionName: 'Mallorca',
-    countryName: 'Spanien',
-    vibe: 'strand',
-    timeframe: 'naechster-monat',
-    durationNights: 4,
-    boardLabel: 'Frühstück',
-    thirdFact: 'Direktflug inkl.',
-    priceAdultEur: 469,
-    strikePriceEur: 799,
-    imagePrimary: '/images/mallorca.jpg',
-    imageSecondaryA: '/images/sparten/pauschalreisen.jpg',
-    imageSecondaryB: '/images/sparten/hotels.jpg',
-    highlights: [
-      'Adults-Only Designhotel oberhalb der Bucht von Port de Sóller mit Blick auf Tramuntana und Meer',
-      'NENI-Restaurant, beheizter Außenpool und kostenfreie Leihräder inklusive',
-      'Hin- & Rückflug ab Deutschland sowie Transfer bereits im Paket enthalten',
-    ],
-    honestNote: 'Die nachhaltige Touristensteuer der Balearen (ca. 3,30 € pro Person/Nacht) wird vor Ort im Hotel berechnet.',
-    regionId: '133',
-    departures: 'FRA,MUC,DUS,BER',
-  },
-  {
-    offerId: '69748',
-    slug: 'amara-dolce-vita-belek-tuerkische-riviera',
-    hotelName: 'Ultra All-Inclusive Strandresort in Belek',
-    regionName: 'Türkische Riviera',
-    countryName: 'Türkei',
-    vibe: 'strand',
-    timeframe: 'ferien',
-    durationNights: 7,
-    boardLabel: 'All Inclusive',
-    thirdFact: 'Privatstrand',
-    priceAdultEur: 489,
-    strikePriceEur: 840,
-    imagePrimary: '/images/turkey.jpg',
-    imageSecondaryA: '/images/sparten/last-minute.jpg',
-    imageSecondaryB: '/images/sparten/pauschalreisen.jpg',
-    highlights: [
-      'Direkte Strandlage mit eigenem Steg, 6 Pools und großem Aquapark',
-      '24h Ultra All Inclusive inklusive À-la-carte-Dinner und Markengetränken',
-      'Zug-zum-Flug-Ticket und Flughafen-Transfer in Antalya inklusive',
-    ],
-    honestNote: 'In der Vorsaison (November bis März) haben einige Außenpools und Strandbars wetterabhängige Öffnungszeiten.',
-    regionId: '149',
-    departures: 'FRA,MUC,DUS,CGN,STR',
-  },
-  {
-    offerId: '2751',
-    slug: 'therme-alpen-wellness-chalet-tirol',
-    hotelName: 'Panorama-Spa & Thermenhotel im Zillertal',
-    regionName: 'Tirol',
-    countryName: 'Österreich',
-    vibe: 'wellness',
-    timeframe: 'wochenende',
-    durationNights: 3,
-    boardLabel: 'Halbpension',
-    thirdFact: 'Spa inkl.',
-    priceAdultEur: 239,
-    strikePriceEur: 399,
-    imagePrimary: '/images/sparten/hotels.jpg',
-    imageSecondaryA: '/images/sparten/ferienhaeuser.jpg',
-    imageSecondaryB: '/images/sardinia.jpg',
-    highlights: [
-      '3.000 m² Wellnessbereich mit Infinity-Außenpool, Zirbensauna und Ruheräumen',
-      'Verwöhnhalbpension mit alpinem Frühstücksbuffet, Nachmittagsjause & 5-Gänge-Abendmenü',
-      'Kostenfreier Late Check-out bis 14:00 Uhr bei Verfügbarkeit am Abreisetag',
-    ],
-    honestNote: 'Eigenanreise per Auto oder Bahn – für Österreich wird auf Autobahnen eine Vignette benötigt; Ortstaxe ca. 2,50 €/Nacht.',
-    regionId: '490',
-  },
-  {
-    offerId: '7140',
-    slug: 'crete-boutique-resort-elounda-kreta',
-    hotelName: 'Cretan Malia & Elounda Beach Escape',
-    regionName: 'Kreta',
-    countryName: 'Griechenland',
-    vibe: 'strand',
-    timeframe: 'naechster-monat',
-    durationNights: 7,
-    boardLabel: 'Halbpension',
-    thirdFact: 'Flug & Transfer',
-    priceAdultEur: 549,
-    strikePriceEur: 920,
-    imagePrimary: '/images/crete.jpg',
-    imageSecondaryA: '/images/rhodes.jpg',
-    imageSecondaryB: '/images/sparten/pauschalreisen.jpg',
-    highlights: [
-      'Feinsandige Privatbucht mit kristallklarem Wasser und kostenfreien Sonnenliegen',
-      'Authentische kretische Küche aus eigenem Bio-Anbau zum Frühstück & Abendessen',
-      'Flug ab vielen deutschen Flughäfen und Hoteltransfer inklusive',
-    ],
-    honestNote: 'Griechenland erhebt eine Klimaresilienz-Abgabe (ca. 7–10 € pro Zimmer/Nacht), zahlbar direkt beim Check-in.',
-    regionId: '46',
-    departures: 'FRA,MUC,DUS,HAM',
-  },
-  {
-    offerId: '125221',
-    slug: 'ostsee-therme-strandhotel-usedom-ruegen',
-    hotelName: 'Dünenhotel & Meerblick-Spa auf Rügen',
-    regionName: 'Ostsee & Rügen',
-    countryName: 'Deutschland',
-    vibe: 'wellness',
-    timeframe: 'wochenende',
-    durationNights: 2,
-    boardLabel: 'Frühstück',
-    thirdFact: 'Spa inkl.',
-    priceAdultEur: 179,
-    strikePriceEur: 295,
-    imagePrimary: '/images/sparten/ferienhaeuser.jpg',
-    imageSecondaryA: '/images/sparten/hotels.jpg',
-    imageSecondaryB: '/images/mallorca.jpg',
-    highlights: [
-      'Nur 80 Meter bis zum feinen Ostseestrand in Binz, direkt an der Promenade',
-      'Eintritt in die hauseigene Saunalandschaft und den beheizten Innenpool inklusive',
-      'Bequem ohne Flug per Auto oder ICE erreichbar',
-    ],
-    honestNote: 'Tiefgaragen-Stellplatz kostet 14 € pro Tag; Kurabgabe der Gemeinde Ostseebad Binz wird separat abgerechnet.',
-    regionId: '100080',
-  },
-  {
-    offerId: '103907',
-    slug: 'lissabon-altstadt-boutique-staedtetrip',
-    hotelName: 'Boutique-Hotel im Herzen von Lissabon (Baixa)',
-    regionName: 'Lissabon',
-    countryName: 'Portugal',
-    vibe: 'staedtetrip',
-    timeframe: 'wochenende',
-    durationNights: 3,
-    boardLabel: 'Frühstück',
-    thirdFact: 'Flug inkl.',
-    priceAdultEur: 245,
-    strikePriceEur: 410,
-    imagePrimary: '/images/sparten/fluege.jpg',
-    imageSecondaryA: '/images/sparten/hotels.jpg',
-    imageSecondaryB: '/images/tenerife.jpg',
-    highlights: [
-      'Zentrale Lage in der Baixa – Alfama, Tram 28 und Tejo-Ufer fußläufig erreichbar',
-      'Rooftop-Terrasse mit Blick über die Dächer Lissabons und frische Pastéis de Nata zum Frühstück',
-      'Direktflug ab Deutschland inkl. Handgepäck bereits im Reisepreis enthalten',
-    ],
-    honestNote: 'Aufgabegepäck ist je nach Airline optional zubuchbar; die City-Tax in Lissabon beträgt 4 € pro Person und Nacht.',
-    regionId: '652',
-    departures: 'FRA,MUC,BER,DUS',
-  },
-  {
-    offerId: '6439',
-    slug: 'hurghada-rotes-meer-korallenriff-all-inclusive',
-    hotelName: 'Steigenberger & Red Sea Coral Resort',
-    regionName: 'Hurghada',
-    countryName: 'Ägypten',
-    vibe: 'strand',
-    timeframe: 'flexibel',
-    durationNights: 7,
-    boardLabel: 'All Inclusive',
-    thirdFact: 'Hausriff',
-    priceAdultEur: 459,
-    strikePriceEur: 760,
-    imagePrimary: '/images/egypt.jpg',
-    imageSecondaryA: '/images/sparten/pauschalreisen.jpg',
-    imageSecondaryB: '/images/sparten/last-minute.jpg',
-    highlights: [
-      'Ganzjährig über 24 °C Luft- und Wassertemperatur – ideal für Sonnenhungrige',
-      'Direktes Hausriff zum Schnorcheln und beheizter Lagunenpool im Winter',
-      'All Inclusive Verpflegung, Flug und Transfer inbegriffen',
-    ],
-    honestNote: 'Für Ägypten wird bei Einreise ein Touristenvisum benötigt (ca. 25 USD / 28 € am Flughafen-Schalter erhältlich).',
-    regionId: '560',
-    departures: 'FRA,MUC,DUS,LEJ,BER',
-  },
-  {
-    offerId: '12010',
-    slug: 'salzburger-land-berglodge-aktiv-wellness',
-    hotelName: 'Alpin-Lodge & Wanderhotel am Hochkönig',
-    regionName: 'Salzburger Land',
-    countryName: 'Österreich',
-    vibe: 'berge',
-    timeframe: 'naechster-monat',
-    durationNights: 4,
-    boardLabel: 'Halbpension',
-    thirdFact: 'Bergbahn inkl.',
-    priceAdultEur: 329,
-    strikePriceEur: 520,
-    imagePrimary: '/images/sparten/ferienhaeuser.jpg',
-    imageSecondaryA: '/images/sparten/hotels.jpg',
-    imageSecondaryB: '/images/sparten/pauschalreisen.jpg',
-    highlights: [
-      'Direkt an Wanderwegen und Pisten mit kostenloser Gästekarte für lokale Bergbahnen',
-      'Panoramasauna mit Blick auf das Hochkönig-Massiv nach dem Bergtag',
-      'Halbpension mit regionalen Produkten aus dem Salzburger Land',
-    ],
-    honestNote: 'Eigene Anreise; kostenfreier Parkplatz direkt vor der Lodge verfügbar, E-Ladestation gegen Gebühr.',
-    regionId: '492',
-  },
-  {
-    offerId: '1083877',
-    slug: 'costa-smeralda-sardinien-strandurlaub',
-    hotelName: 'Bucht-Resort an der Costa Smeralda',
-    regionName: 'Sardinien',
-    countryName: 'Italien',
-    vibe: 'strand',
-    timeframe: 'ferien',
-    durationNights: 7,
-    boardLabel: 'Halbpension',
-    thirdFact: 'Traumbucht',
-    priceAdultEur: 629,
-    strikePriceEur: 980,
-    imagePrimary: '/images/sardinia.jpg',
-    imageSecondaryA: '/images/mallorca.jpg',
-    imageSecondaryB: '/images/sparten/pauschalreisen.jpg',
-    highlights: [
-      'Karibik-blaues Wasser und feiner weißer Sand in geschützter Bucht',
-      'Italienische Küche auf hohem Niveau mit frisch gegrilltem Fisch und Pasta',
-      'Flug ab Deutschland und Transfer nach Olbia enthalten',
-    ],
-    honestNote: 'Für Ausflüge ins Landesinnere oder zu versteckten Stränden empfiehlt sich ein Mietwagen ab Flughafen Olbia.',
-    regionId: '83',
-    departures: 'FRA,MUC,DUS,STR',
-  },
-  {
-    offerId: '103621',
-    slug: 'teneriffa-sued-vulkan-ocean-resort',
-    hotelName: 'Atlantic Ocean Resort Costa Adeje',
-    regionName: 'Teneriffa',
-    countryName: 'Spanien',
-    vibe: 'wellness',
-    timeframe: 'flexibel',
-    durationNights: 7,
-    boardLabel: 'Frühstück',
-    thirdFact: 'Infinity-Pool',
-    priceAdultEur: 589,
-    strikePriceEur: 899,
-    imagePrimary: '/images/tenerife.jpg',
-    imageSecondaryA: '/images/sparten/hotels.jpg',
-    imageSecondaryB: '/images/sparten/pauschalreisen.jpg',
-    highlights: [
-      'Ewiger Frühling an der sonnigen Südwestküste mit Blick auf La Gomera',
-      'Großzügiger Thalasso- & Spa-Bereich mit Meerwasserpools',
-      'Direktflug nach Teneriffa Süd und Hoteltransfer inklusive',
-    ],
-    honestNote: 'Der Strand an der Costa Adeje besteht stellenweise aus dunklem Vulkansand – genau dafür liegen Badeschuhe bereit.',
-    regionId: '135',
-    departures: 'FRA,MUC,DUS,HAM,BER',
-  },
-  {
-    offerId: '247181',
-    slug: 'phuket-palmenstrand-luxury-escape-thailand',
-    hotelName: 'Kata Beach Palm Resort & Spa',
-    regionName: 'Phuket',
-    countryName: 'Thailand',
-    vibe: 'strand',
-    timeframe: 'flexibel',
-    durationNights: 10,
-    boardLabel: 'Frühstück',
-    thirdFact: 'Langstrecke inkl.',
-    priceAdultEur: 1049,
-    strikePriceEur: 1590,
-    imagePrimary: '/images/thailand.jpg',
-    imageSecondaryA: '/images/sparten/pauschalreisen.jpg',
-    imageSecondaryB: '/images/sparten/fluege.jpg',
-    highlights: [
-      'Tropische Gartenanlage nur wenige Schritte vom breiten Sandstrand von Kata',
-      'Inklusive Hin- & Rückflug, 20 kg Aufgabegepäck und Privattransfer auf Phuket',
-      'Authentische Thai-Massagen im Garten-Pavillon zubuchbar',
-    ],
-    honestNote: 'Beste Reisezeit für Thailands Westküste ist November bis April; von Mai bis Oktober sind kurze Tropenschauer möglich.',
-    regionId: '908',
-    departures: 'FRA,MUC',
-  },
-  {
-    offerId: '68571',
-    slug: 'lindos-bay-rhodos-aegaeis-kurztrip',
-    hotelName: 'Lindos Breeze & Acropolis View Hotel',
-    regionName: 'Rhodos',
-    countryName: 'Griechenland',
-    vibe: 'staedtetrip',
-    timeframe: 'naechster-monat',
-    durationNights: 5,
-    boardLabel: 'Halbpension',
-    thirdFact: 'Flug inkl.',
-    priceAdultEur: 439,
-    strikePriceEur: 699,
-    imagePrimary: '/images/rhodes.jpg',
-    imageSecondaryA: '/images/crete.jpg',
-    imageSecondaryB: '/images/sparten/hotels.jpg',
-    highlights: [
-      'Kombination aus Baden in der St.-Pauls-Bucht und weißgetünchter Altstadt von Lindos',
-      'Nur 45 Minuten Transfer ab Flughafen Rhodos; Altstadt Rhodos-Stadt leicht erreichbar',
-      'Halbpension mit griechischer Meze und Meerblick-Terrasse',
-    ],
-    honestNote: 'Die Altstadt von Lindos ist autofrei – die letzten 250 Meter zum Kofferabstellen werden per Hotel-Shuttle erledigt.',
-    regionId: '59',
-    departures: 'FRA,MUC,DUS,BER',
-  },
-  {
-    offerId: '17913',
-    slug: 'kaernten-see-und-berg-auszeit-oesterreich',
-    hotelName: 'Berg- & See-Refugium am Wörthersee',
-    regionName: 'Kärnten',
-    countryName: 'Österreich',
-    vibe: 'berge',
-    timeframe: 'wochenende',
-    durationNights: 3,
-    boardLabel: 'Frühstück',
-    thirdFact: 'Seezugang',
-    priceAdultEur: 229,
-    strikePriceEur: 360,
-    imagePrimary: '/images/sparten/hotels.jpg',
-    imageSecondaryA: '/images/sparten/ferienhaeuser.jpg',
-    imageSecondaryB: '/images/sardinia.jpg',
-    highlights: [
-      'Eigener Badesteg am türkisblauen See plus Panorama-Wanderwege direkt hinter dem Haus',
-      'Reichhaltiges Kärntner Bauernfrühstück auf der Seeterrasse',
-      'Kärnten Card für über 100 Ausflugsziele in der Region inklusive',
-    ],
-    honestNote: 'Eigenanreise; Haustiere sind auf Anfrage gegen 18 €/Nacht (ohne Futter) willkommen.',
-    regionId: '495',
-  },
-  {
-    offerId: '83780',
-    slug: 'barcelona-city-beach-wochenende-spanien',
-    hotelName: 'Urban Design Hotel zwischen Rambla & Strand',
-    regionName: 'Barcelona',
-    countryName: 'Spanien',
-    vibe: 'staedtetrip',
-    timeframe: 'wochenende',
-    durationNights: 3,
-    boardLabel: 'Ohne Verpflegung',
-    thirdFact: 'Flug inkl.',
-    priceAdultEur: 235,
-    strikePriceEur: 390,
-    imagePrimary: '/images/sparten/fluege.jpg',
-    imageSecondaryA: '/images/mallorca.jpg',
-    imageSecondaryB: '/images/sparten/hotels.jpg',
-    highlights: [
-      'Metro-Station direkt um die Ecke: 10 Min. bis zur Sagrada Família oder zum Barceloneta-Strand',
-      'Moderne Zimmer mit schnellem WLAN und begehbarer Regendusche',
-      'Inklusive Hin- & Rückflug ab Deutschland',
-    ],
-    honestNote: 'Ohne Verpflegung – ideal, um die Markthalle La Boqueria und die Tapas-Bars im El Born zu entdecken.',
-    regionId: '591',
-    departures: 'FRA,MUC,DUS,BER,HAM',
-  },
-];
+const REGION_FALLBACK_IMAGES: Record<string, string> = {
+  mallorca: '/images/mallorca.jpg',
+  kanaren: '/images/tenerife.jpg',
+  andalusien: '/images/mallorca.jpg',
+  kreta: '/images/crete.jpg',
+  rhodos: '/images/rhodes.jpg',
+  kos: '/images/rhodes.jpg',
+  'tuerkische-riviera': '/images/turkey.jpg',
+  aegaeis: '/images/turkey.jpg',
+  hurghada: '/images/egypt.jpg',
+  'marsa-alam': '/images/egypt.jpg',
+  'sharm-el-sheikh': '/images/egypt.jpg',
+  sardinien: '/images/sardinia.jpg',
+  sizilien: '/images/sardinia.jpg',
+  'gardasee-adria': '/images/sardinia.jpg',
+  phuket: '/images/thailand.jpg',
+  'khao-lak': '/images/thailand.jpg',
+  'koh-samui': '/images/thailand.jpg',
+};
 
-function mapRawOfferToTravelDeal(raw: RawSpecialsOffer): TravelDeal {
-  const discountPercent = Math.max(
-    5,
-    Math.round(((raw.strikePriceEur - raw.priceAdultEur) / raw.strikePriceEur) * 100),
-  );
+const MOUNTAIN_REGION_IDS = new Set(['490', '492', '495']);
+const CITY_REGION_IDS = new Set(['652', '591', '160', '604', '79']);
+
+function slugify(input: string): string {
+  return String(input || '')
+    .toLowerCase()
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function upgradePictureUrl(url: string, regionSlug?: string): string {
+  const raw = String(url || '').trim();
+  if (!raw) {
+    return (regionSlug && REGION_FALLBACK_IMAGES[regionSlug]) || '/images/mallorca.jpg';
+  }
+  return raw.replace(/(&|\?)size=\d+/i, '$1size=600');
+}
+
+function inferCategory(record: SpecialsApiHotelRecord): DealCategory {
+  const regionId = String(record.region_id || '');
+  const kws = new Set((record.keywordList || []).map((k) => k.toLowerCase()));
+
+  if (MOUNTAIN_REGION_IDS.has(regionId)) return 'berge';
+  if (CITY_REGION_IDS.has(regionId) && !kws.has('bea')) return 'staedtetrip';
+  if (kws.has('wel') || kws.has('sth') || kws.has('wms')) {
+    if (!kws.has('bea')) return 'wellness';
+  }
+  if (kws.has('bea') || kws.has('ben')) return 'strand';
+  if (kws.has('lcs')) return 'staedtetrip';
+  return 'strand';
+}
+
+function inferTimeframe(fromStr?: string, duration?: number): DealTimeframe {
+  if (duration && duration <= 4) return 'wochenende';
+  if (!fromStr || !/^\d{2}\.\d{2}\.\d{4}$/.test(fromStr)) return 'flexibel';
+
+  const [dd, mm, yyyy] = fromStr.split('.').map(Number);
+  const depDate = new Date(yyyy, mm - 1, dd);
+  const diffDays = Math.round((depDate.getTime() - Date.now()) / 86400000);
+
+  if (diffDays <= 10) return 'wochenende';
+  if (diffDays <= 35) return 'naechster-monat';
+  if (diffDays <= 120) return 'ferien';
+  return 'flexibel';
+}
+
+export function mapSpecialsOfferToTravelDeal(record: SpecialsApiHotelRecord): TravelDeal {
+  const giataId = String(record.giata_id).trim();
+  const slug = `${slugify(record.hotel_name)}-${giataId}`;
+  const stars = Math.max(1, Math.min(5, Math.round(Number(record.hotel_category) || 4)));
+  const recRate = Math.round(Number(record.hotel_recommendation) || 0);
+  const duration = Math.max(1, Number(record.duration) || 7);
+  const priceAdult = Math.round(Number(record.price_adult) || 0);
+  const heroImage = upgradePictureUrl(record.picture_url, record.regionSlug);
+  const fallbackImg = (record.regionSlug && REGION_FALLBACK_IMAGES[record.regionSlug]) || '/images/mallorca.jpg';
+  const secondaryImg = '/images/sparten/pauschalreisen.jpg';
+
+  const cityOrRegion = record.city_name ? `${record.city_name}, ${record.region_name}` : record.region_name;
+  const keywordLabels = (record.keywords || [])
+    .filter((k) => k && k !== 'Sonstiges')
+    .slice(0, 3);
+
+  const highlights: [string, string, string] = [
+    recRate > 0
+      ? `${recRate} % HolidayCheck-Weiterempfehlung (${stars}★ Hotel in ${cityOrRegion})`
+      : `${stars}-Sterne-Unterkunft in ${cityOrRegion}`,
+    `${duration} Nächte im ${record.lodging_name || 'Doppelzimmer'} mit ${record.board_name || 'Frühstück'}`,
+    keywordLabels.length > 0
+      ? `Ausstattung: ${keywordLabels.join(', ')}`
+      : `Live-Angebot über Reiseveranstalter ${record.touroperator_code || 'Specials.de'}`,
+  ];
+
+  const travelDatesLabel =
+    record.from && record.to ? `${record.from} – ${record.to}` : `${duration} Tage flexibel`;
+
+  const thirdFact = recRate > 0 ? `${recRate} % Empf.` : `${stars}★ Hotel`;
+
   const query = new URLSearchParams({
-    regionId: raw.regionId,
-    giataId: raw.offerId,
-    duration: `${raw.durationNights}-${raw.durationNights}`,
+    regionId: String(record.region_id || ''),
+    giataId,
+    duration: `${duration}-${duration}`,
     adults: '2',
   });
-  if (raw.departures) {
-    query.set('departures', raw.departures);
-  }
+  if (record.from) query.set('from', record.from);
+  if (record.to) query.set('to', record.to);
 
   return {
-    id: `spl-${raw.offerId}`,
-    slug: raw.slug,
-    title: raw.hotelName,
-    destination: raw.regionName,
-    country: raw.countryName,
-    category: raw.vibe,
-    timeframe: raw.timeframe,
-    nights: raw.durationNights,
-    boardType: raw.boardLabel,
-    pricePerPerson: raw.priceAdultEur,
-    originalPrice: raw.strikePriceEur,
-    discountPercent,
-    heroImage: raw.imagePrimary,
-    galleryImages: [raw.imageSecondaryA, raw.imageSecondaryB],
-    highlights: raw.highlights,
-    goodToKnow: raw.honestNote,
-    specialsOfferId: raw.offerId,
+    id: `giata-${giataId}`,
+    slug,
+    title: record.hotel_name,
+    destination: record.city_name || record.region_name,
+    country: record.country_name,
+    category: inferCategory(record),
+    timeframe: inferTimeframe(record.from, duration),
+    nights: duration,
+    boardType: record.board_name || 'Frühstück',
+    pricePerPerson: priceAdult,
+    originalPrice: 0,
+    discountPercent: 0,
+    stars,
+    recommendationRate: recRate,
+    travelDatesLabel,
+    touroperatorCode: record.touroperator_code || '',
+    heroImage,
+    galleryImages: [fallbackImg, secondaryImg],
+    highlights,
+    goodToKnow: `Tagesaktueller Live-Preis (${travelDatesLabel}, Veranstalter ${record.touroperator_code || 'Specials.de'}) inklusive Flug & Transfer ab Deutschland. Exakte Flugzeiten und Zimmerkategorien siehst du direkt im Buchungskalender bei specials.de.`,
+    specialsOfferId: giataId,
     specialsDeepLink: `https://b2b.specials.de/index/jump/119/2780/993296/?${query.toString()}`,
-    thirdFact: raw.thirdFact,
+    thirdFact,
   };
 }
 
-/**
- * Zentrale Datenquelle für alle Reisedeals.
- * Kann später nahtlos durch einen Live-API-/XML-/CSV-Feed oder Supabase-Sync ersetzt werden.
- */
-async function fetchRawSpecialsOffers(): Promise<RawSpecialsOffer[]> {
-  return MOCK_SPECIALS_OFFERS;
+function getAllSyncedRecords(): SpecialsApiHotelRecord[] {
+  const payload = specialsLiveData as { hotels?: SpecialsApiHotelRecord[] };
+  return Array.isArray(payload.hotels) ? payload.hotels : [];
 }
 
 export async function getAllDeals(): Promise<TravelDeal[]> {
-  const rawOffers = await fetchRawSpecialsOffers();
-  return rawOffers.map(mapRawOfferToTravelDeal);
+  return getAllSyncedRecords()
+    .map(mapSpecialsOfferToTravelDeal)
+    .sort((a, b) => b.recommendationRate - a.recommendationRate || a.pricePerPerson - b.pricePerPerson);
+}
+
+export async function getInitialFeedDeals(limit = 36): Promise<TravelDeal[]> {
+  const all = await getAllDeals();
+  return all.slice(0, limit);
 }
 
 export async function getDealBySlug(slug: string): Promise<TravelDeal | undefined> {
-  const deals = await getAllDeals();
-  return deals.find((d) => d.slug === slug);
+  const all = await getAllDeals();
+  const exact = all.find((d) => d.slug === slug);
+  if (exact) return exact;
+
+  // Falls über Live-API-Suche eine giataId neu reinkam, am Suffix matchen oder live nachladen
+  const giataMatch = slug.match(/-(\d+)$/);
+  if (giataMatch) {
+    const byId = all.find((d) => d.specialsOfferId === giataMatch[1]);
+    if (byId) return byId;
+  }
+  return undefined;
 }
 
 export async function getAllDealSlugs(): Promise<string[]> {
-  const deals = await getAllDeals();
-  return deals.map((d) => d.slug);
+  const all = await getAllDeals();
+  return all.map((d) => d.slug);
+}
+
+function stripJsonp(text: string): unknown {
+  const trimmed = text.trim();
+  const start = trimmed.indexOf('(');
+  const end = trimmed.lastIndexOf(')');
+  if (start === -1 || end <= start) return JSON.parse(trimmed);
+  return JSON.parse(trimmed.slice(start + 1, end));
+}
+
+function formatGermanDate(offsetDays: number): string {
+  const dt = new Date(Date.now() + offsetDays * 86400000);
+  return `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.${dt.getFullYear()}`;
+}
+
+export async function searchLiveSpecialsOffers(filters: {
+  vibe?: string;
+  wann?: string;
+  budget?: BudgetFilter | string;
+}): Promise<{ deals: TravelDeal[]; source: 'live-api' | 'synced-cache' }> {
+  const vibe = filters.vibe || 'alle';
+  const wann = filters.wann || 'egal';
+  const budget = filters.budget || 'alle';
+
+  const regionGroups: Record<string, string[]> = {
+    alle: ['133', '149', '46', '560', '135', '652', '490'],
+    strand: ['133', '149', '46', '560', '127', '59', '83'],
+    wellness: ['133', '149', '490', '135', '100080'],
+    staedtetrip: ['652', '591', '160', '59'],
+    berge: ['490', '492', '495'],
+  };
+
+  const targetRegions = regionGroups[vibe] || regionGroups.alle;
+  const duration = wann === 'wochenende' ? '2-4' : '7-7';
+  const from =
+    wann === 'wochenende'
+      ? formatGermanDate(2)
+      : wann === 'naechster-monat'
+        ? formatGermanDate(7)
+        : wann === 'ferien'
+          ? formatGermanDate(45)
+          : formatGermanDate(14);
+  const to =
+    wann === 'wochenende'
+      ? formatGermanDate(14)
+      : wann === 'naechster-monat'
+        ? formatGermanDate(38)
+        : wann === 'ferien'
+          ? formatGermanDate(120)
+          : formatGermanDate(45);
+
+  const keywordParam = vibe === 'strand' ? 'bea' : vibe === 'wellness' ? 'wel' : '';
+  const maxPriceParam = budget === 'bis-250' ? '250' : budget === 'bis-500' ? '500' : '';
+
+  const liveOffersByGiata = new Map<string, TravelDeal>();
+
+  try {
+    const requests = targetRegions.slice(0, 4).map(async (regionId) => {
+      const qs = new URLSearchParams({
+        regionId,
+        adults: '2',
+        duration,
+        from,
+        to,
+      });
+      if (keywordParam) qs.set('keywords', keywordParam);
+      if (maxPriceParam) qs.set('maxPrice', maxPriceParam);
+
+      const url = `https://api.specials.de/package/searchOffers.jsonp?${qs.toString()}`;
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(4500),
+        headers: { Accept: '*/*' },
+        cache: 'no-store',
+      });
+      if (!res.ok) return [];
+      const parsed = stripJsonp(await res.text()) as { data?: { offers?: Record<string, unknown>[] } };
+      return Array.isArray(parsed?.data?.offers) ? parsed.data.offers : [];
+    });
+
+    const batches = await Promise.all(requests);
+    for (const offers of batches) {
+      for (const offer of offers) {
+        const giataId = String(offer.giata_id || '').trim();
+        const priceAdult = Math.round(Number(offer.price_adult) || 0);
+        if (!giataId || priceAdult <= 0) continue;
+
+        const mapped = mapSpecialsOfferToTravelDeal({
+          giata_id: giataId,
+          hotel_name: String(offer.hotel_name || ''),
+          hotel_category: Number(offer.hotel_category) || 4,
+          hotel_recommendation: Number(offer.hotel_recommendation) || 0,
+          country_id: String(offer.super_region_code || ''),
+          country_name: String(offer.country_name || ''),
+          region_id: String(offer.region_code || ''),
+          region_name: String(offer.region_name || ''),
+          city_name: String(offer.city_name || ''),
+          picture_url: String(offer.picture_url || ''),
+          price_adult: priceAdult,
+          price_total: Number(offer.price_total) || priceAdult * 2,
+          duration: Number(offer.duration) || (wann === 'wochenende' ? 3 : 7),
+          board_name: String(offer.board_name || 'Frühstück'),
+          lodging_name: String(offer.lodging_name || 'Doppelzimmer'),
+          touroperator_code: String(offer.touroperator_code || ''),
+          from: String(offer.from || ''),
+          to: String(offer.to || ''),
+          keywordList: Array.isArray(offer.keywordList) ? offer.keywordList.map(String) : [],
+          keywords: Array.isArray(offer.keywords) ? offer.keywords.map(String) : [],
+        });
+
+        const existing = liveOffersByGiata.get(giataId);
+        if (!existing || mapped.pricePerPerson < existing.pricePerPerson) {
+          liveOffersByGiata.set(giataId, mapped);
+        }
+      }
+    }
+  } catch {
+    // Fallback below uses real synced specialsLive.json data
+  }
+
+  let results = Array.from(liveOffersByGiata.values());
+  let source: 'live-api' | 'synced-cache' = 'live-api';
+
+  if (results.length === 0) {
+    source = 'synced-cache';
+    const cached = await getAllDeals();
+    results = cached.filter((deal) => {
+      if (vibe !== 'alle' && deal.category !== vibe) return false;
+      if (budget === 'bis-250' && deal.pricePerPerson > 250) return false;
+      if (budget === 'bis-500' && deal.pricePerPerson > 500) return false;
+      return true;
+    });
+  } else {
+    results = results.filter((deal) => {
+      if (budget === 'bis-250' && deal.pricePerPerson > 250) return false;
+      if (budget === 'bis-500' && deal.pricePerPerson > 500) return false;
+      return true;
+    });
+  }
+
+  results.sort((a, b) => a.pricePerPerson - b.pricePerPerson || b.recommendationRate - a.recommendationRate);
+  return { deals: results.slice(0, 36), source };
 }

@@ -37,7 +37,7 @@ export function buildSpecialsUrl(
   if (params.departures) url.searchParams.set('departures', params.departures);
 
   url.searchParams.set('utm_source', 'verduften.de');
-  url.searchParams.set('utm_medium', 'deal_feed');
+  url.searchParams.set('utm_medium', 'live_search');
   url.searchParams.set('utm_campaign', deal.id);
 
   return url.toString();
@@ -51,7 +51,7 @@ export function buildWhatsAppShareUrl(deals: TravelDeal[], siteOrigin = 'https:/
   if (deals.length === 1) {
     const deal = deals[0];
     const link = `${siteOrigin}/deal/${deal.slug}`;
-    const text = `Schau dir diesen Reisedeal auf verduften.de an:\n${deal.title} (${deal.destination}, ${deal.country})\n${deal.nights} Nächte · ${deal.boardType} · ab ${formatEuro(deal.pricePerPerson)} p. P. (-${deal.discountPercent} %)\n${link}`;
+    const text = `Schau dir dieses Reiseangebot auf verduften.de an:\n${deal.title} (${deal.destination}, ${deal.country})\n${deal.nights} Nächte · ${deal.boardType} · ab ${formatEuro(deal.pricePerPerson)} p. P.\n${link}`;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   }
 
@@ -59,6 +59,6 @@ export function buildWhatsAppShareUrl(deals: TravelDeal[], siteOrigin = 'https:/
     (d, i) =>
       `${i + 1}. ${d.title} (${d.destination}) – ${d.nights} Nächte, ab ${formatEuro(d.pricePerPerson)} p. P.\n${siteOrigin}/deal/${d.slug}`,
   );
-  const text = `Meine gemerkten Reisedeals auf verduften.de:\n\n${lines.join('\n\n')}`;
+  const text = `Meine gemerkten Reiseangebote auf verduften.de:\n\n${lines.join('\n\n')}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }

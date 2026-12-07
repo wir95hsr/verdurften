@@ -17,6 +17,10 @@ export interface TravelDeal {
   pricePerPerson: number;
   originalPrice: number;
   discountPercent: number;
+  stars: number;
+  recommendationRate: number;
+  travelDatesLabel: string;
+  touroperatorCode: string;
   heroImage: string;
   galleryImages: [string, string];
   highlights: [string, string, string];

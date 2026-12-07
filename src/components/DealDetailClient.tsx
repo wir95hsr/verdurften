@@ -59,9 +59,15 @@ export function DealDetailClient({ deal }: DealDetailClientProps) {
             alt={deal.title}
             className="h-full w-full object-cover"
           />
-          <span className="absolute left-4 top-4 rounded-full bg-ocean-900/85 px-3.5 py-1 text-xs font-bold text-white backdrop-blur-xs">
-            -{deal.discountPercent} % Ersparnis
-          </span>
+          {deal.discountPercent > 0 ? (
+            <span className="absolute left-4 top-4 rounded-full bg-ocean-900/85 px-3.5 py-1 text-xs font-bold text-white backdrop-blur-xs">
+              -{deal.discountPercent} % Ersparnis
+            </span>
+          ) : (
+            <span className="absolute left-4 top-4 rounded-full bg-ocean-900/85 px-3.5 py-1 text-xs font-bold text-white backdrop-blur-xs">
+              {deal.stars}★ · {deal.recommendationRate > 0 ? `${deal.recommendationRate} % Weiterempfehlung` : 'specials.de Live'}
+            </span>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:col-span-4 sm:grid-cols-1">
@@ -150,14 +156,22 @@ export function DealDetailClient({ deal }: DealDetailClientProps) {
                   <span className="text-4xl font-extrabold tracking-tight text-ocean-900 tabular-nums">
                     ab {formatEuro(deal.pricePerPerson)}
                   </span>
-                  <span className="text-sm text-ocean-900/45 line-through">
-                    {formatEuro(deal.originalPrice)}
-                  </span>
+                  {deal.originalPrice > deal.pricePerPerson && (
+                    <span className="text-sm text-ocean-900/45 line-through">
+                      {formatEuro(deal.originalPrice)}
+                    </span>
+                  )}
                 </div>
               </div>
-              <span className="rounded-full bg-sage-50 px-3 py-1 text-xs font-bold text-sage-600">
-                -{deal.discountPercent} %
-              </span>
+              {deal.discountPercent > 0 ? (
+                <span className="rounded-full bg-sage-50 px-3 py-1 text-xs font-bold text-sage-600">
+                  -{deal.discountPercent} %
+                </span>
+              ) : (
+                <span className="rounded-full bg-sage-50 px-3 py-1 text-xs font-bold text-sage-600">
+                  inkl. Flug
+                </span>
+              )}
             </div>
 
             <div className="mt-6 border-t border-sand-100 pt-5">
@@ -213,7 +227,9 @@ export function DealDetailClient({ deal }: DealDetailClientProps) {
               <span className="text-lg font-extrabold text-ocean-900 tabular-nums">
                 ab {formatEuro(deal.pricePerPerson)}
               </span>
-              <span className="text-xs font-semibold text-sage-600">-{deal.discountPercent} %</span>
+              <span className="text-xs font-semibold text-sage-600">
+                {deal.discountPercent > 0 ? `-${deal.discountPercent} %` : `${deal.stars}★`}
+              </span>
             </div>
             <p className="truncate text-[11px] text-ocean-900/60">p. P. · {deal.nights} Nächte</p>
           </div>

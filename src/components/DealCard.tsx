@@ -14,6 +14,13 @@ export function DealCard({ deal }: DealCardProps) {
   const { isSaved, toggle, hydrated } = useWishlist();
   const saved = hydrated && isSaved(deal.id);
 
+  const topLeftBadge =
+    deal.discountPercent > 0
+      ? `-${deal.discountPercent} %`
+      : deal.recommendationRate > 0
+        ? `${deal.recommendationRate} % Empf.`
+        : `${deal.stars}★ Hotel`;
+
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl border border-sand-200 bg-white transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-ocean-900/5">
       <div className="relative aspect-[16/10] overflow-hidden bg-sand-100">
@@ -23,11 +30,17 @@ export function DealCard({ deal }: DealCardProps) {
             alt={`${deal.title} in ${deal.destination}`}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
             loading="lazy"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (img.dataset.fallbackApplied) return;
+              img.dataset.fallbackApplied = '1';
+              img.src = deal.galleryImages[0] || '/images/mallorca.jpg';
+            }}
           />
         </Link>
 
         <span className="pointer-events-none absolute left-3.5 top-3.5 rounded-full bg-ocean-900/85 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs">
-          -{deal.discountPercent} %
+          {topLeftBadge}
         </span>
 
         <button
@@ -43,7 +56,7 @@ export function DealCard({ deal }: DealCardProps) {
 
       <Link href={`/deal/${deal.slug}`} className="flex flex-1 flex-col p-5">
         <p className="text-xs font-semibold tracking-wide text-ocean-900/55 uppercase">
-          {deal.destination} · {deal.country}
+          {deal.destination} · {deal.country} · {deal.stars}★
         </p>
 
         <h2 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug text-ocean-900 transition group-hover:text-terracotta-500">
@@ -65,12 +78,17 @@ export function DealCard({ deal }: DealCardProps) {
           </li>
         </ul>
 
-        <div className="mt-auto flex items-baseline justify-end gap-2 border-t border-sand-100 pt-4">
-          <span className="text-xs text-ocean-900/45 line-through">{formatEuro(deal.originalPrice)}</span>
-          <span className="text-xl font-extrabold tracking-tight text-ocean-900 tabular-nums">
-            ab {formatEuro(deal.pricePerPerson)}{' '}
-            <span className="text-xs font-semibold text-ocean-900/60">p. P.</span>
-          </span>
+        <div className="mt-auto flex items-baseline justify-between gap-2 border-t border-sand-100 pt-4">
+          <span className="text-xs text-ocean-900/50">{deal.travelDatesLabel}</span>
+          <div className="flex items-baseline gap-2">
+            {deal.originalPrice > deal.pricePerPerson && (
+              <span className="text-xs text-ocean-900/45 line-through">{formatEuro(deal.originalPrice)}</span>
+            )}
+            <span className="text-xl font-extrabold tracking-tight text-ocean-900 tabular-nums">
+              ab {formatEuro(deal.pricePerPerson)}{' '}
+              <span className="text-xs font-semibold text-ocean-900/60">p. P.</span>
+            </span>
+          </div>
         </div>
       </Link>
     </article>
