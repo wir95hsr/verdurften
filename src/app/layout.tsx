@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { GoogleTagManager } from '@/components/GoogleTagManager';
 import { Header } from '@/components/Header';
 import { WishlistProvider } from '@/components/WishlistProvider';
 import './globals.css';
@@ -16,17 +17,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="de">
-      <head>
-        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MZ6L9Q6Q" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`,
-          }}
-        />
-      </head>
       <body className="min-h-screen bg-sand-50 font-sans text-stone-850 antialiased">
+        <GoogleTagManager />
         <WishlistProvider>
           <Header />
           <main>{children}</main>
