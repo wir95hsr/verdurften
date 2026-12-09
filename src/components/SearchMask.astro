@@ -429,16 +429,111 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
           });
         });
 
-        heroForm.addEventListener('submit', (e) => {
+        heroForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
           const fd = new FormData(heroForm);
           const sparte = String(fd.get('sparte') || 'pauschalreisen');
           const qRaw = String(fd.get('q') || '').trim();
+          const dep = String(fd.get('airport') || '').trim();
+          const fromDate = String(fd.get('fromDate') || '').trim();
+          const dur = String(fd.get('days') || '7').trim() || '7';
+          const boardRaw = String(fd.get('board') || '').trim();
+          const trvlr = String(fd.get('travelers') || '2').trim() || '2';
 
-          if (sparte !== 'pauschalreisen' && sparte !== 'last-minute' && !qRaw) {
-            e.preventDefault();
+          if (['kreuzfahrten', 'ferienhaeuser', 'mietwagen', 'parken-am-flughafen'].includes(sparte)) {
             window.location.href = selectedPath || '/suche/';
+            return;
           }
-          // Otherwise: standard native GET submission to /suche/ stays on www.verduften.de
+
+          const ngn = sparte === 'hotels' ? 'hotel' : sparte === 'fluege' ? 'flight' : 'package';
+          const mealMap = {
+            'All Inclusive': 'AI',
+            Halbpension: 'HB',
+            'Frühstück': 'BF',
+            Ohne: 'OS',
+          };
+          const meal = mealMap[boardRaw] || '';
+
+          let cntry = '';
+          let rgn = '';
+          let htln = '';
+
+          if (qRaw && typeof window.getVerduftenSearchIndex === 'function') {
+            try {
+              const idx = await window.getVerduftenSearchIndex();
+              const qLow = qRaw.toLowerCase();
+              const lookup = idx.travianetLookup || {};
+              const rMap = lookup.regionMap || {};
+              const cMap = lookup.countryMap || {};
+
+              const matchedRegion = (idx.regions || []).find(
+                (r) => r.name.toLowerCase() === qLow || r.slug === qLow || r.name.toLowerCase().includes(qLow),
+              );
+              const matchedCountry = (idx.countries || []).find(
+                (c) => c.name.toLowerCase() === qLow || c.slug === qLow || c.name.toLowerCase().includes(qLow),
+              );
+              const matchedHotel = (idx.hotels || []).find(
+                (h) => h.name.toLowerCase() === qLow || h.name.toLowerCase().includes(qLow),
+              );
+
+              if (matchedRegion && rMap[matchedRegion.slug]) {
+                cntry = rMap[matchedRegion.slug].cntry || '';
+                rgn = rMap[matchedRegion.slug].rgn || '';
+              } else if (matchedCountry && cMap[matchedCountry.slug]) {
+                cntry = cMap[matchedCountry.slug] || '';
+              } else if (matchedHotel) {
+                htln = matchedHotel.name;
+                if (rMap[matchedHotel.regionSlug]) {
+                  cntry = rMap[matchedHotel.regionSlug].cntry || '';
+                  rgn = rMap[matchedHotel.regionSlug].rgn || '';
+                } else if (cMap[matchedHotel.countrySlug]) {
+                  cntry = cMap[matchedHotel.countrySlug] || '';
+                }
+              } else {
+                htln = qRaw;
+              }
+            } catch (_) {
+              htln = qRaw;
+            }
+          }
+
+          const view = htln || rgn ? 'hotel' : 'region';
+          const ddate = fromDate || new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+          const rdate = new Date(new Date(ddate).getTime() + 14 * 86400000).toISOString().split('T')[0];
+
+          const enc = (v) => encodeURIComponent(String(v ?? '').trim()).replace(/%2C/g, ',');
+          const base = heroForm.getAttribute('data-base-url') || 'https://partner-app.tbe2.io/index.html';
+          const pid = heroForm.getAttribute('data-affiliate-id') || 'A-30562-0';
+
+          const params = [
+            `ngn=${enc(ngn)}`,
+            `pid=${enc(pid)}`,
+            `cntry=${enc(cntry)}`,
+            `rgn=${enc(rgn)}`,
+            `cty=`,
+            `giata=`,
+            `iff=`,
+            `ddate=${enc(ddate)}`,
+            `rdate=${enc(rdate)}`,
+            `dur=${enc(dur)}`,
+            `attr=`,
+            `trvlr=${enc(trvlr)}`,
+            `room=`,
+            `meal=${enc(meal)}`,
+            `prtr=`,
+            `dep=${enc(dep)}`,
+            `cat=0`,
+            `rtng=0`,
+            `rtnga=0`,
+            `rcmnd=0`,
+            `htl=`,
+            `htln=${enc(htln)}`,
+          ];
+
+          const targetUrl = `${base}#/${view}?${params.join('&')}`;
+          const buchenUrl = '/buchen/?url=' + encodeURIComponent(targetUrl);
+          const win = window.open(buchenUrl, '_blank', 'noopener,noreferrer');
+          if (!win) window.location.href = buchenUrl;
         });
       })();
     </script>

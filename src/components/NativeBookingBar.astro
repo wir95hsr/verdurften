@@ -309,7 +309,9 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
 
         const base = cfg.baseUrl || 'https://partner-app.tbe2.io/index.html';
         const url = `${base}#/${view}?${params.join('&')}`;
-        window.location.href = '/buchen/?url=' + encodeURIComponent(url);
+        const buchenUrl = '/buchen/?url=' + encodeURIComponent(url);
+        const win = window.open(buchenUrl, '_blank', 'noopener,noreferrer');
+        if (!win) window.location.href = buchenUrl;
       });
     });
   })();
