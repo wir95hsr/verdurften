@@ -17,6 +17,7 @@ import {
   regions,
   siteInfo,
 } from '../lib/travel';
+import { travianetHotelUrl } from '../utils/travianet';
 
 interface Props {
   title: string;
@@ -183,7 +184,7 @@ const escapeDeals = deals
                   Alle {countries.length} Urlaubsländer &amp; {regions.length} Regionen
                 </span>
                 <a href="/suche/" class="text-xs font-bold text-coral-500 hover:underline">
-                  Alle {hotels.length} Hotels &amp; {deals.length} Deals →
+                  Alle {hotels.length} Hotels direkt buchen →
                 </a>
               </div>
               <div class="grid grid-cols-3 gap-3">
@@ -480,12 +481,16 @@ const escapeDeals = deals
                     <span class="block text-[10px] text-white/60">p. P. inkl. Flug</span>
                   </div>
                   <a
-                    href={`/deal/${deal.slug}/`}
+                    href={travianetHotelUrl({
+                      name: hotel?.name ?? deal.shortTitle,
+                      regionSlug: deal.regionSlug,
+                      countrySlug: deal.countrySlug,
+                    })}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="inline-flex items-center gap-1 rounded-xl bg-coral-500 px-4 py-2 font-display text-xs font-extrabold text-white shadow-md shadow-coral-500/25 transition hover:bg-coral-400"
                   >
-                    Jetzt verduften ↗
+                    Direkt buchen ↗
                   </a>
                 </div>
               </div>
@@ -714,34 +719,17 @@ const escapeDeals = deals
           }
 
           if (matchedHotels.length) {
-            html += `<div class="px-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-ocean-900/45">Hotels (${matchedHotels.length})</div>`;
+            html += `<div class="px-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-ocean-900/45">Direkt buchbare Hotels (${matchedHotels.length})</div>`;
             html += matchedHotels
-              .slice(0, 4)
+              .slice(0, 5)
               .map(
                 (h) => `
-                <a href="${h.url}" class="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 transition hover:bg-sand-100">
+                <a href="${h.offerUrl || h.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 transition hover:bg-sand-100">
                   <div class="min-w-0">
                     <div class="truncate text-xs font-bold text-ocean-900">🏨 ${escapeHtml(h.name)} (${h.stars}★)</div>
                     <div class="truncate text-[11px] text-ocean-900/60">${escapeHtml(h.location)} · ${h.recommendationRate} % Empf.</div>
                   </div>
-                  <span class="shrink-0 text-xs font-bold text-ocean-900">ab ${formatEur(h.priceFrom)}</span>
-                </a>`
-              )
-              .join('');
-          }
-
-          if (matchedDeals.length) {
-            html += `<div class="px-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-ocean-900/45">Passende Deals (${matchedDeals.length})</div>`;
-            html += matchedDeals
-              .slice(0, 3)
-              .map(
-                (d) => `
-                <a href="${d.url}" class="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 transition hover:bg-coral-50">
-                  <div class="min-w-0">
-                    <div class="truncate text-xs font-bold text-ocean-900">🔥 ${escapeHtml(d.shortTitle)}</div>
-                    <div class="truncate text-[11px] text-ocean-900/60">${escapeHtml(d.regionName)} · ${escapeHtml(d.board)}${d.originalPrice > d.price ? ` · ${formatEur(d.originalPrice - d.price)} gespart` : ''}</div>
-                  </div>
-                  <span class="shrink-0 rounded-lg bg-coral-500 px-2 py-1 text-xs font-extrabold text-white">${formatEur(d.price)}</span>
+                  <span class="shrink-0 rounded-lg bg-coral-500 px-2 py-1 text-xs font-extrabold text-white">ab ${formatEur(h.priceFrom)} ↗</span>
                 </a>`
               )
               .join('');
