@@ -7,41 +7,25 @@ import FaqAccordion from '../../../components/FaqAccordion.astro';
 import NativeBookingBar from '../../../components/NativeBookingBar.astro';
 import { travianetCountryUrl, travianetRegionUrl, travianetThemeOptions } from '../../../utils/travianet';
 import {
+  applyEdgeCacheHeaders,
+  resolveSeoDestination,
+} from '../../../lib/d1Catalog';
+import {
   GERMAN_AIRPORTS,
   SEO_THEMES,
   SITE_URL,
   formatPrice,
-  getAllSeoDestinations,
   getDealsForThemeAndDestination,
   getHotelsForThemeAndDestination,
-  type SeoDestination,
-  type SeoThemeInfo,
+  getThemeBySlug,
 } from '../../../lib/travel';
 
-export function getStaticPaths() {
-  const destinations = getAllSeoDestinations();
-  const paths: {
-    params: { thema: string; ziel: string };
-    props: { theme: SeoThemeInfo; dest: SeoDestination };
-  }[] = [];
-
-  for (const theme of SEO_THEMES) {
-    for (const dest of destinations) {
-      paths.push({
-        params: { thema: theme.slug, ziel: dest.slug },
-        props: { theme, dest },
-      });
-    }
-  }
-  return paths;
+const theme = getThemeBySlug(Astro.params.thema ?? '');
+const dest = resolveSeoDestination(Astro.params.ziel ?? '');
+if (!theme || !dest) {
+  return new Response('Themenseite nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  theme: SeoThemeInfo;
-  dest: SeoDestination;
-}
-
-const { theme, dest } = Astro.props;
+applyEdgeCacheHeaders(Astro.response);
 const matchingHotels = getHotelsForThemeAndDestination(theme.slug, dest);
 const matchingDeals = getDealsForThemeAndDestination(theme.slug, dest);
 const themeOpts = travianetThemeOptions(theme.slug);

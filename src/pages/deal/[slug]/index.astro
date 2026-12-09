@@ -4,30 +4,31 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import DealCard from '../../../components/DealCard.astro';
 import { TRAVIANET_CLIENT_CONFIG, travianetHotelUrl } from '../../../utils/travianet';
 import {
+  applyEdgeCacheHeaders,
+  getD1FromLocals,
+  resolveCountry,
+  resolveDeal,
+  resolveHotel,
+  resolveRegion,
+} from '../../../lib/d1Catalog';
+import {
   deals,
   formatPrice,
-  getCountryBySlug,
-  getHotelBySlug,
-  getRegionOnlyBySlug,
   renderStarsText,
-  type Deal,
 } from '../../../lib/travel';
 
-export function getStaticPaths() {
-  return deals.map((deal) => ({
-    params: { slug: deal.slug },
-    props: { deal },
-  }));
+const db = getD1FromLocals(Astro.locals);
+const deal = resolveDeal(Astro.params.slug ?? '');
+if (!deal) {
+  return new Response('Deal nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  deal: Deal;
+const country = (await resolveCountry(deal.countrySlug, db))!;
+const region = (await resolveRegion(deal.regionSlug, db))!;
+const hotel = (await resolveHotel(deal.hotelSlug, db))!;
+if (!country || !region || !hotel) {
+  return new Response('Deal-Zieldaten nicht gefunden', { status: 404 });
 }
-
-const { deal } = Astro.props;
-const country = getCountryBySlug(deal.countrySlug)!;
-const region = getRegionOnlyBySlug(deal.regionSlug)!;
-const hotel = getHotelBySlug(deal.hotelSlug)!;
+applyEdgeCacheHeaders(Astro.response);
 
 const similarDeals = deals
   .filter((d) => d.slug !== deal.slug)

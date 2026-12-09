@@ -6,34 +6,34 @@ import HotelCard from '../../../components/HotelCard.astro';
 import NativeBookingBar from '../../../components/NativeBookingBar.astro';
 import { TRAVIANET_CLIENT_CONFIG, travianetHotelUrl } from '../../../utils/travianet';
 import {
+  applyEdgeCacheHeaders,
+  getD1FromLocals,
+  resolveCountry,
+  resolveHotel,
+  resolveRegion,
+} from '../../../lib/d1Catalog';
+import {
   formatPrice,
   getCitiesByRegion,
-  getCountryBySlug,
   getDealsByHotel,
   getExcursionsByRegion,
   getHotelBoardOptionsWithSurcharge,
   getHotelDepartureAirports,
   getHotelsByCountry,
-  getRegionOnlyBySlug,
-  hotels,
   renderStarsText,
-  type Hotel,
 } from '../../../lib/travel';
 
-export function getStaticPaths() {
-  return hotels.map((hotel) => ({
-    params: { slug: hotel.slug },
-    props: { hotel },
-  }));
+const db = getD1FromLocals(Astro.locals);
+const hotel = await resolveHotel(Astro.params.slug ?? '', db);
+if (!hotel) {
+  return new Response('Hotel nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  hotel: Hotel;
+const country = (await resolveCountry(hotel.countrySlug, db))!;
+const region = (await resolveRegion(hotel.regionSlug, db))!;
+if (!country || !region) {
+  return new Response('Hotelziel nicht gefunden', { status: 404 });
 }
-
-const { hotel } = Astro.props;
-const country = getCountryBySlug(hotel.countrySlug)!;
-const region = getRegionOnlyBySlug(hotel.regionSlug)!;
+applyEdgeCacheHeaders(Astro.response);
 const regionCities = getCitiesByRegion(hotel.regionSlug);
 const nearbyExcursions = getExcursionsByRegion(hotel.regionSlug).slice(0, 3);
 const hotelDeals = getDealsByHotel(hotel.slug).sort((a, b) => a.price - b.price);

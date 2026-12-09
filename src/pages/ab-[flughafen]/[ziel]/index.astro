@@ -7,41 +7,25 @@ import FaqAccordion from '../../../components/FaqAccordion.astro';
 import NativeBookingBar from '../../../components/NativeBookingBar.astro';
 import { travianetCountryUrl, travianetRegionUrl } from '../../../utils/travianet';
 import {
+  applyEdgeCacheHeaders,
+  resolveSeoDestination,
+} from '../../../lib/d1Catalog';
+import {
   GERMAN_AIRPORTS,
   SEO_THEMES,
   SITE_URL,
   formatPrice,
-  getAllSeoDestinations,
+  getAirportBySlug,
   getDealsForDestination,
   getHotelsForAirportAndDestination,
-  type AirportInfo,
-  type SeoDestination,
 } from '../../../lib/travel';
 
-export function getStaticPaths() {
-  const destinations = getAllSeoDestinations();
-  const paths: {
-    params: { flughafen: string; ziel: string };
-    props: { airport: AirportInfo; dest: SeoDestination };
-  }[] = [];
-
-  for (const airport of GERMAN_AIRPORTS) {
-    for (const dest of destinations) {
-      paths.push({
-        params: { flughafen: airport.slug, ziel: dest.slug },
-        props: { airport, dest },
-      });
-    }
-  }
-  return paths;
+const airport = getAirportBySlug(Astro.params.flughafen ?? '');
+const dest = resolveSeoDestination(Astro.params.ziel ?? '');
+if (!airport || !dest) {
+  return new Response('Abflughafen-Seite nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  airport: AirportInfo;
-  dest: SeoDestination;
-}
-
-const { airport, dest } = Astro.props;
+applyEdgeCacheHeaders(Astro.response);
 const matchingHotels = getHotelsForAirportAndDestination(airport, dest);
 const matchingDeals = matchingHotels.length > 0 ? getDealsForDestination(dest).slice(0, 6) : [];
 const isNoindex = matchingHotels.length === 0;

@@ -9,6 +9,11 @@ import DestinationInfoTabs from '../../../components/DestinationInfoTabs.astro';
 import NativeBookingBar from '../../../components/NativeBookingBar.astro';
 import { travianetCountryUrl } from '../../../utils/travianet';
 import {
+  applyEdgeCacheHeaders,
+  getD1FromLocals,
+  resolveCountry,
+} from '../../../lib/d1Catalog';
+import {
   SITE_URL,
   countries,
   formatPrice,
@@ -20,21 +25,14 @@ import {
   getHotelsByRegion,
   getRegionOnlyBySlug,
   getRegionsByCountry,
-  type Country,
 } from '../../../lib/travel';
 
-export function getStaticPaths() {
-  return countries.map((country) => ({
-    params: { land: country.slug },
-    props: { country },
-  }));
+const db = getD1FromLocals(Astro.locals);
+const country = await resolveCountry(Astro.params.land ?? '', db);
+if (!country) {
+  return new Response('Reiseziel nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  country: Country;
-}
-
-const { country } = Astro.props;
+applyEdgeCacheHeaders(Astro.response);
 const countryRegions = getRegionsByCountry(country.slug);
 const countryCities = getCitiesByCountry(country.slug);
 const countryExcursions = getExcursionsByCountry(country.slug);

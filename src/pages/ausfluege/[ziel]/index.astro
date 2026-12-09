@@ -5,30 +5,25 @@ import ExcursionCard from '../../../components/ExcursionCard.astro';
 import HotelCard from '../../../components/HotelCard.astro';
 import FaqAccordion from '../../../components/FaqAccordion.astro';
 import {
+  applyEdgeCacheHeaders,
+  resolveSeoDestination,
+} from '../../../lib/d1Catalog';
+import {
   SITE_URL,
   formatPrice,
-  getAllSeoDestinations,
   getCitiesByCountry,
   getCitiesByRegion,
   getCountryBySlug,
   getExcursionsByCountry,
   getExcursionsByRegion,
   getHotelsForDestination,
-  type SeoDestination,
 } from '../../../lib/travel';
 
-export function getStaticPaths() {
-  return getAllSeoDestinations().map((dest) => ({
-    params: { ziel: dest.slug },
-    props: { dest },
-  }));
+const dest = resolveSeoDestination(Astro.params.ziel ?? '');
+if (!dest) {
+  return new Response('Ausflugsziel nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  dest: SeoDestination;
-}
-
-const { dest } = Astro.props;
+applyEdgeCacheHeaders(Astro.response);
 const country = getCountryBySlug(dest.countrySlug)!;
 const destExcursions =
   dest.kind === 'country'

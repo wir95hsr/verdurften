@@ -1,1 +1,0 @@
-export{t as default}from"./_next/static/worker-entry-Cg_muq4e.js";

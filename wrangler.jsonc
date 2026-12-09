@@ -1,9 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "verdurften",
+  "main": "./dist/_worker.js/index.js",
   "compatibility_date": "2026-04-01",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "verdurften-catalog",
+      "database_id": "d59bafd6-fc38-4000-b230-6e5bebe7b089"
+    }
+  ]
 }

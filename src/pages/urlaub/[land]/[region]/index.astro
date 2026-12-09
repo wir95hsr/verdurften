@@ -8,35 +8,28 @@ import DestinationInfoTabs from '../../../../components/DestinationInfoTabs.astr
 import NativeBookingBar from '../../../../components/NativeBookingBar.astro';
 import { travianetRegionUrl } from '../../../../utils/travianet';
 import {
+  applyEdgeCacheHeaders,
+  getD1FromLocals,
+  resolveCountry,
+  resolveRegion,
+} from '../../../../lib/d1Catalog';
+import {
   formatPrice,
   getCitiesByRegion,
-  getCountryBySlug,
   getDealsByCountry,
   getDealsByRegion,
   getExcursionsByRegion,
   getHotelsByRegion,
   getRegionsByCountry,
-  regions,
-  type Country,
-  type Region,
 } from '../../../../lib/travel';
 
-export function getStaticPaths() {
-  return regions.map((region) => {
-    const country = getCountryBySlug(region.countrySlug)!;
-    return {
-      params: { land: region.countrySlug, region: region.slug },
-      props: { country, region },
-    };
-  });
+const db = getD1FromLocals(Astro.locals);
+const country = await resolveCountry(Astro.params.land ?? '', db);
+const region = await resolveRegion(Astro.params.region ?? '', db);
+if (!country || !region || region.countrySlug !== country.slug) {
+  return new Response('Region nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  country: Country;
-  region: Region;
-}
-
-const { country, region } = Astro.props;
+applyEdgeCacheHeaders(Astro.response);
 const regionCities = getCitiesByRegion(region.slug);
 const regionExcursions = getExcursionsByRegion(region.slug);
 const regionDeals = getDealsByRegion(region.slug).sort((a, b) => b.hotScore - a.hotScore);

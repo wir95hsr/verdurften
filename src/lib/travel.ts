@@ -1,5 +1,5 @@
 import rawData from '../data/travelData.json';
-import globalExpansion from '../data/globalExpansion.json';
+import worldCatalog from '../data/worldCatalog.json';
 import { travianetHotelUrl } from '../utils/travianet';
 
 export const SITE_URL = 'https://www.verduften.de';
@@ -224,30 +224,30 @@ export const travelData = rawData;
 
 export const countries: Country[] = mergeByKey(
   rawData.countries,
-  (globalExpansion as { countries?: Country[] }).countries ?? [],
+  (worldCatalog as { countries?: Country[] }).countries ?? [],
   (c) => c.slug,
 );
 export const regions: Region[] = mergeByKey(
   rawData.regions,
-  (globalExpansion as { regions?: Region[] }).regions ?? [],
+  (worldCatalog as { regions?: Region[] }).regions ?? [],
   (r) => r.slug,
 );
 export const cities: City[] = mergeByKey(
   (rawData as { cities?: City[] }).cities ?? [],
-  (globalExpansion as { cities?: City[] }).cities ?? [],
+  (worldCatalog as { cities?: City[] }).cities ?? [],
   (c) => `${c.regionSlug}::${c.slug}`,
 );
 export const excursions: Excursion[] = mergeByKey(
   (rawData as { excursions?: Excursion[] }).excursions ?? [],
-  (globalExpansion as { excursions?: Excursion[] }).excursions ?? [],
+  (worldCatalog as { excursions?: Excursion[] }).excursions ?? [],
   (e) => e.id,
 );
 export const hotels: Hotel[] = mergeByKey(
   rawData.hotels,
-  (globalExpansion as { hotels?: Hotel[] }).hotels ?? [],
+  (worldCatalog as { hotels?: Hotel[] }).hotels ?? [],
   (h) => h.slug,
 );
-export const sights: Sight[] = (globalExpansion as { sights?: Sight[] }).sights ?? [];
+export const sights: Sight[] = (worldCatalog as { sights?: Sight[] }).sights ?? [];
 export const deals: Deal[] = rawData.deals;
 export const categories: Category[] = rawData.categories;
 export const siteInfo = rawData.site;

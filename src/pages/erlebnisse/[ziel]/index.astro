@@ -4,31 +4,24 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../components/HotelCard.astro';
 import FaqAccordion from '../../../components/FaqAccordion.astro';
 import {
+  applyEdgeCacheHeaders,
+  resolveTargetDestination,
+} from '../../../lib/d1Catalog';
+import {
   SITE_URL,
   formatPrice,
-  getAllTargetDestinations,
   getExcursionsForTarget,
   getHotelsByCountry,
   getHotelsByRegion,
   getSightsForTarget,
-  type TargetDestination,
 } from '../../../lib/travel';
 
-export function getStaticPaths() {
-  return getAllTargetDestinations()
-    .filter((dest) => getExcursionsForTarget(dest).length > 0)
-    .map((dest) => ({
-      params: { ziel: dest.slug },
-      props: { dest },
-    }));
+const dest = resolveTargetDestination(Astro.params.ziel ?? '');
+const destExcursions = dest ? getExcursionsForTarget(dest) : [];
+if (!dest || destExcursions.length === 0) {
+  return new Response('Erlebnisse nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  dest: TargetDestination;
-}
-
-const { dest } = Astro.props;
-const destExcursions = getExcursionsForTarget(dest);
+applyEdgeCacheHeaders(Astro.response);
 const destSights = getSightsForTarget(dest).slice(0, 6);
 const destHotels = (
   dest.kind === 'country'

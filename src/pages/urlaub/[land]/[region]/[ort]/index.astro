@@ -7,39 +7,30 @@ import FaqAccordion from '../../../../../components/FaqAccordion.astro';
 import NativeBookingBar from '../../../../../components/NativeBookingBar.astro';
 import { travianetRegionUrl } from '../../../../../utils/travianet';
 import {
+  applyEdgeCacheHeaders,
+  getD1FromLocals,
+  resolveCity,
+  resolveCountry,
+  resolveRegion,
+} from '../../../../../lib/d1Catalog';
+import {
   SITE_URL,
-  cities,
   formatPrice,
   getCitiesByRegion,
-  getCountryBySlug,
   getExcursionsByCity,
   getHotelsNearCity,
-  getRegionOnlyBySlug,
   getSightsByCity,
   getSightsByRegion,
-  type City,
-  type Country,
-  type Region,
 } from '../../../../../lib/travel';
 
-export function getStaticPaths() {
-  return cities.map((city) => {
-    const country = getCountryBySlug(city.countrySlug)!;
-    const region = getRegionOnlyBySlug(city.regionSlug)!;
-    return {
-      params: { land: city.countrySlug, region: city.regionSlug, ort: city.slug },
-      props: { country, region, city },
-    };
-  });
+const db = getD1FromLocals(Astro.locals);
+const country = await resolveCountry(Astro.params.land ?? '', db);
+const region = await resolveRegion(Astro.params.region ?? '', db);
+const city = await resolveCity(Astro.params.region ?? '', Astro.params.ort ?? '', db);
+if (!country || !region || !city || region.countrySlug !== country.slug) {
+  return new Response('Urlaubsort nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  country: Country;
-  region: Region;
-  city: City;
-}
-
-const { country, region, city } = Astro.props;
+applyEdgeCacheHeaders(Astro.response);
 const localHotels = getHotelsNearCity(city);
 const nearbyExcursions = getExcursionsByCity(region.slug, city.slug);
 const nearbySights = getSightsByCity(city.slug).length > 0 ? getSightsByCity(city.slug) : getSightsByRegion(region.slug);

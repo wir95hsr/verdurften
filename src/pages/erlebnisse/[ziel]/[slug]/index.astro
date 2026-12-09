@@ -3,35 +3,25 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../../components/HotelCard.astro';
 import {
+  applyEdgeCacheHeaders,
+  getD1FromLocals,
+  resolveExcursionForTarget,
+  resolveTargetDestination,
+} from '../../../../lib/d1Catalog';
+import {
   SITE_URL,
   formatPrice,
-  getAllTargetDestinations,
-  getExcursionsForTarget,
   getHotelsByCountry,
   getHotelsByRegion,
-  type Excursion,
-  type TargetDestination,
 } from '../../../../lib/travel';
 
-export function getStaticPaths() {
-  const paths: { params: { ziel: string; slug: string }; props: { dest: TargetDestination; exc: Excursion } }[] = [];
-  for (const dest of getAllTargetDestinations()) {
-    for (const exc of getExcursionsForTarget(dest)) {
-      paths.push({
-        params: { ziel: dest.slug, slug: exc.id },
-        props: { dest, exc },
-      });
-    }
-  }
-  return paths;
+const db = getD1FromLocals(Astro.locals);
+const dest = resolveTargetDestination(Astro.params.ziel ?? '');
+const exc = dest ? await resolveExcursionForTarget(dest, Astro.params.slug ?? '', db) : undefined;
+if (!dest || !exc) {
+  return new Response('Erlebnis nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  dest: TargetDestination;
-  exc: Excursion;
-}
-
-const { dest, exc } = Astro.props;
+applyEdgeCacheHeaders(Astro.response);
 const nearbyHotels = (
   dest.kind === 'country'
     ? getHotelsByCountry(dest.countrySlug)

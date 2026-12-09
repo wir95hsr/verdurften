@@ -4,6 +4,11 @@ import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../../components/HotelCard.astro';
 import FaqAccordion from '../../../../components/FaqAccordion.astro';
 import {
+  applyEdgeCacheHeaders,
+  getD1FromLocals,
+  resolveSight,
+} from '../../../../lib/d1Catalog';
+import {
   SITE_URL,
   formatPrice,
   getCityBySlug,
@@ -11,22 +16,14 @@ import {
   getExcursionsByCity,
   getHotelsByRegion,
   getRegionOnlyBySlug,
-  sights,
-  type Sight,
 } from '../../../../lib/travel';
 
-export function getStaticPaths() {
-  return sights.map((sight) => ({
-    params: { ziel: sight.citySlug, slug: sight.slug },
-    props: { sight },
-  }));
+const db = getD1FromLocals(Astro.locals);
+const sight = await resolveSight(Astro.params.ziel ?? '', Astro.params.slug ?? '', db);
+if (!sight) {
+  return new Response('Sehenswürdigkeit nicht gefunden', { status: 404 });
 }
-
-interface Props {
-  sight: Sight;
-}
-
-const { sight } = Astro.props;
+applyEdgeCacheHeaders(Astro.response);
 const country = getCountryBySlug(sight.countrySlug);
 const region = getRegionOnlyBySlug(sight.regionSlug);
 const city = getCityBySlug(sight.regionSlug, sight.citySlug);
