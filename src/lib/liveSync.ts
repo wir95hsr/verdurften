@@ -192,7 +192,7 @@ export async function syncTopOffersToD1(db: D1Database): Promise<SyncResult> {
           name: String(offer.hotel_name || 'Top-Hotel'),
           stars,
           rating,
-          reviewCount: Number(offer.hotel_num_ratings) || 160,
+          reviewCount: Number(offer.hotel_num_ratings) || 0,
           recommendationRate: rec,
           countrySlug: reg.countrySlug,
           regionSlug: reg.regionSlug,

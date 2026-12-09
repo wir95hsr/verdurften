@@ -320,8 +320,12 @@ const popularExcursionGuides = [
 
               <div class="absolute inset-x-0 bottom-0 p-4">
                 <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-ocean-950/80 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
-                  <span class="text-amber-300">★ {topHotel.recommendationRate} % Empfehlung</span>
-                  <span class="text-white/40">·</span>
+                  {topHotel.recommendationRate > 0 && (
+                    <>
+                      <span class="text-amber-300">★ {topHotel.recommendationRate} % Empfehlung</span>
+                      <span class="text-white/40">·</span>
+                    </>
+                  )}
                   <span>{topHotelRegion?.name ?? topHotel.location}</span>
                   <span class="text-white/40">·</span>
                   <span class="text-mint-400">{topHotel.boardTypes[0] ?? 'Pauschal'}</span>
