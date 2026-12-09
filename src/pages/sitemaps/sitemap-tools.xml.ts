@@ -6,6 +6,7 @@ import { CURATED_COMPARISONS, MONTHS_META } from '../../lib/travelTools';
 export const GET: APIRoute = () => {
   const urls = [
     `${SITE_URL}/reise-tools/`,
+    `${SITE_URL}/widget/`,
     `${SITE_URL}/brueckentage/`,
     `${SITE_URL}/wo-ist-es-warm/`,
     ...MONTHS_META.map((m) => `${SITE_URL}/wo-ist-es-warm/${m.slug}/`),

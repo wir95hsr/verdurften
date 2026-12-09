@@ -1,0 +1,48 @@
+---
+import EmbedLayout from '../../../layouts/EmbedLayout.astro';
+import { applyEdgeCacheHeaders } from '../../../lib/d1Catalog';
+import { TIPPING_COUNTRIES } from '../../../lib/travelToolsExtra';
+
+applyEdgeCacheHeaders(Astro.response);
+---
+
+<EmbedLayout
+  title="Trinkgeld-Rechner Widget | verduften.de"
+  sourceUrl="https://www.verduften.de/trinkgeld-rechner/"
+  sourceLabel="Trinkgeld-Rechner weltweit"
+>
+  <div class="space-y-3">
+    <h2 class="font-display text-base font-extrabold text-ocean-950">🪙 Trinkgeld-Rechner weltweit</h2>
+    <div class="grid gap-2.5 sm:grid-cols-2">
+      <select id="em-tg-c" class="rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-xs font-bold text-ocean-900">
+        {TIPPING_COUNTRIES.map((c) => (
+          <option value={c.slug} data-pct={String(c.pct)} data-cur={c.currency} data-rate={String(c.ratePerEur)}>{c.name}</option>
+        ))}
+      </select>
+      <input id="em-tg-a" type="number" min="1" max="5000" value="50" class="rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-xs font-bold text-ocean-900" />
+    </div>
+    <div class="rounded-xl bg-ocean-950 px-4 py-3 text-white">
+      <span class="text-[10px] font-bold uppercase text-mint-400">Empfehlung</span>
+      <div id="em-tg-out" class="font-display text-xl font-extrabold"></div>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var cEl = document.getElementById('em-tg-c');
+      var aEl = document.getElementById('em-tg-a');
+      function calc() {
+        var opt = cEl.options[cEl.selectedIndex];
+        var pct = Number(opt.getAttribute('data-pct') || 10);
+        var cur = opt.getAttribute('data-cur') || 'EUR';
+        var rate = Number(opt.getAttribute('data-rate') || 1);
+        var amt = Math.max(1, Number(aEl.value || 50));
+        var tip = (amt * pct) / 100;
+        document.getElementById('em-tg-out').textContent = tip.toFixed(2).replace('.', ',') + ' € (' + pct + ' %)' + (cur === 'EUR' ? '' : ' ≈ ' + Math.round(tip * rate) + ' ' + cur);
+      }
+      cEl.addEventListener('change', calc);
+      aEl.addEventListener('input', calc);
+      calc();
+    })();
+  </script>
+</EmbedLayout>

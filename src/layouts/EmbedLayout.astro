@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  sourceUrl: string;
+  sourceLabel: string;
+}
+
+const { title, sourceUrl, sourceLabel } = Astro.props;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, follow" />
+    <title>{title}</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-transparent p-2 font-sans text-ocean-900 antialiased">
+    <div class="overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm">
+      <div class="p-4 sm:p-5">
+        <slot />
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-sand-100 bg-sand-50 px-4 py-2.5 text-[11px] text-ocean-900/70">
+        <span>
+          Bereitgestellt von{' '}
+          <a
+            href={sourceUrl}
+            target="_blank"
+            rel="noopener"
+            class="font-extrabold text-ocean-950 underline decoration-coral-500 underline-offset-2 hover:text-coral-500"
+          >
+            verduften.de ({sourceLabel})
+          </a>
+        </span>
+        <a
+          href="https://www.verduften.de/widget/"
+          target="_blank"
+          rel="noopener"
+          class="font-semibold text-ocean-900/60 hover:text-coral-500"
+        >
+          Widget einbinden →
+        </a>
+      </div>
+    </div>
+  </body>
+</html>

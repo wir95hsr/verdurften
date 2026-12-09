@@ -1,0 +1,52 @@
+---
+import EmbedLayout from '../../../layouts/EmbedLayout.astro';
+import { applyEdgeCacheHeaders } from '../../../lib/d1Catalog';
+import { BRIDGE_OPPORTUNITIES, BUNDESLAENDER } from '../../../lib/travelTools';
+
+applyEdgeCacheHeaders(Astro.response);
+---
+
+<EmbedLayout
+  title="Brückentage-Rechner Widget | verduften.de"
+  sourceUrl="https://www.verduften.de/brueckentage/"
+  sourceLabel="Brückentage-Rechner 2027 & 2028"
+>
+  <div class="space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-display text-base font-extrabold text-ocean-950">📅 Brückentage 2027 &amp; 2028</h2>
+      <select id="em-bt-bl" class="rounded-xl border border-sand-200 bg-sand-50 px-3 py-1.5 text-xs font-bold text-ocean-900">
+        {BUNDESLAENDER.map((bl) => (
+          <option value={bl.code}>{bl.name}</option>
+        ))}
+      </select>
+    </div>
+
+    <div class="grid gap-2 sm:grid-cols-2">
+      {BRIDGE_OPPORTUNITIES.slice(0, 6).map((opp) => (
+        <div
+          data-states={opp.states === 'all' ? 'all' : opp.states.join(',')}
+          class="em-bt-card flex items-center justify-between gap-2 rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-xs"
+        >
+          <div>
+            <div class="font-bold text-ocean-950">{opp.title}</div>
+            <div class="text-[11px] text-ocean-900/70">{opp.dateRangeLabel}</div>
+          </div>
+          <span class="shrink-0 rounded-full bg-mint-50 px-2 py-0.5 text-[11px] font-extrabold text-mint-600">
+            {opp.vacationDays} → {opp.freeDays} Tage
+          </span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <script is:inline>
+    document.getElementById('em-bt-bl').addEventListener('change', function (e) {
+      var st = e.target.value;
+      document.querySelectorAll('.em-bt-card').forEach(function (card) {
+        var states = card.getAttribute('data-states') || 'all';
+        var ok = st === 'all' ? states === 'all' : (states === 'all' || states.split(',').indexOf(st) !== -1);
+        card.style.display = ok ? '' : 'none';
+      });
+    });
+  </script>
+</EmbedLayout>
