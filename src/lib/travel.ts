@@ -1,4 +1,5 @@
 import rawData from '../data/travelData.json';
+import globalExpansion from '../data/globalExpansion.json';
 import { travianetHotelUrl } from '../utils/travianet';
 
 export const SITE_URL = 'https://www.verduften.de';
@@ -187,16 +188,172 @@ export interface Category {
   icon: string;
 }
 
+export interface Sight {
+  slug: string;
+  name: string;
+  countrySlug: string;
+  regionSlug: string;
+  citySlug: string;
+  category: string;
+  district: string;
+  visitDuration: string;
+  bestTime: string;
+  ticketInfo: string;
+  priceFrom: number;
+  image: string;
+  description: string;
+  highlights: string[];
+  insiderTips: string[];
+  faqs: FAQItem[];
+}
+
+function mergeByKey<T>(primary: T[], extra: T[], keyFn: (item: T) => string): T[] {
+  const seen = new Set(primary.map(keyFn));
+  const merged = [...primary];
+  for (const item of extra) {
+    const k = keyFn(item);
+    if (!seen.has(k)) {
+      seen.add(k);
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
 export const travelData = rawData;
 
-export const countries: Country[] = rawData.countries;
-export const regions: Region[] = rawData.regions;
-export const cities: City[] = (rawData as { cities?: City[] }).cities ?? [];
-export const excursions: Excursion[] = (rawData as { excursions?: Excursion[] }).excursions ?? [];
-export const hotels: Hotel[] = rawData.hotels;
+export const countries: Country[] = mergeByKey(
+  rawData.countries,
+  (globalExpansion as { countries?: Country[] }).countries ?? [],
+  (c) => c.slug,
+);
+export const regions: Region[] = mergeByKey(
+  rawData.regions,
+  (globalExpansion as { regions?: Region[] }).regions ?? [],
+  (r) => r.slug,
+);
+export const cities: City[] = mergeByKey(
+  (rawData as { cities?: City[] }).cities ?? [],
+  (globalExpansion as { cities?: City[] }).cities ?? [],
+  (c) => `${c.regionSlug}::${c.slug}`,
+);
+export const excursions: Excursion[] = mergeByKey(
+  (rawData as { excursions?: Excursion[] }).excursions ?? [],
+  (globalExpansion as { excursions?: Excursion[] }).excursions ?? [],
+  (e) => e.id,
+);
+export const hotels: Hotel[] = mergeByKey(
+  rawData.hotels,
+  (globalExpansion as { hotels?: Hotel[] }).hotels ?? [],
+  (h) => h.slug,
+);
+export const sights: Sight[] = (globalExpansion as { sights?: Sight[] }).sights ?? [];
 export const deals: Deal[] = rawData.deals;
 export const categories: Category[] = rawData.categories;
 export const siteInfo = rawData.site;
+
+export function getSightsByCountry(countrySlug: string): Sight[] {
+  return sights.filter((s) => s.countrySlug === countrySlug);
+}
+
+export function getSightsByRegion(regionSlug: string): Sight[] {
+  return sights.filter((s) => s.regionSlug === regionSlug);
+}
+
+export function getSightsByCity(citySlug: string): Sight[] {
+  return sights.filter((s) => s.citySlug === citySlug);
+}
+
+export interface TargetDestination {
+  kind: 'country' | 'region' | 'city';
+  slug: string;
+  name: string;
+  countrySlug: string;
+  countryName: string;
+  regionSlug?: string;
+  regionName?: string;
+  flag: string;
+  heroImage: string;
+  parentUrl: string;
+}
+
+export function getAllTargetDestinations(): TargetDestination[] {
+  const seen = new Set<string>();
+  const list: TargetDestination[] = [];
+
+  for (const c of countries) {
+    if (seen.has(c.slug)) continue;
+    seen.add(c.slug);
+    list.push({
+      kind: 'country',
+      slug: c.slug,
+      name: c.name,
+      countrySlug: c.slug,
+      countryName: c.name,
+      flag: c.flag,
+      heroImage: c.heroImage,
+      parentUrl: `/urlaub/${c.slug}/`,
+    });
+  }
+
+  for (const r of regions) {
+    if (seen.has(r.slug)) continue;
+    seen.add(r.slug);
+    const c = getCountryBySlug(r.countrySlug);
+    if (!c) continue;
+    list.push({
+      kind: 'region',
+      slug: r.slug,
+      name: r.name,
+      countrySlug: c.slug,
+      countryName: c.name,
+      regionSlug: r.slug,
+      regionName: r.name,
+      flag: c.flag,
+      heroImage: r.heroImage,
+      parentUrl: `/urlaub/${c.slug}/${r.slug}/`,
+    });
+  }
+
+  for (const ci of cities) {
+    if (seen.has(ci.slug)) continue;
+    seen.add(ci.slug);
+    const c = getCountryBySlug(ci.countrySlug);
+    const r = getRegionOnlyBySlug(ci.regionSlug);
+    if (!c || !r) continue;
+    list.push({
+      kind: 'city',
+      slug: ci.slug,
+      name: ci.name,
+      countrySlug: c.slug,
+      countryName: c.name,
+      regionSlug: r.slug,
+      regionName: r.name,
+      flag: c.flag,
+      heroImage: ci.heroImage,
+      parentUrl: `/urlaub/${c.slug}/${r.slug}/${ci.slug}/`,
+    });
+  }
+
+  return list;
+}
+
+export function getExcursionsForTarget(dest: TargetDestination): Excursion[] {
+  if (dest.kind === 'country') return getExcursionsByCountry(dest.slug);
+  if (dest.kind === 'region') return getExcursionsByRegion(dest.slug);
+  return getExcursionsByCity(dest.regionSlug ?? '', dest.slug);
+}
+
+export function getSightsForTarget(dest: TargetDestination): Sight[] {
+  if (dest.kind === 'country') return getSightsByCountry(dest.slug);
+  if (dest.kind === 'region') return getSightsByRegion(dest.slug);
+  const direct = getSightsByCity(dest.slug);
+  return direct.length > 0 ? direct : getSightsByRegion(dest.regionSlug ?? '');
+}
+
+export function getExcursionSlug(exc: Excursion): string {
+  return exc.id;
+}
 
 export function getCitiesByCountry(countrySlug: string): City[] {
   return cities.filter((c) => c.countrySlug === countrySlug);
@@ -763,6 +920,31 @@ export function getSearchIndexPayload() {
         image: d.image,
         url: `/deal/${d.slug}/`,
         offerUrl: travianetHotelUrl({ name: hotel?.name ?? d.shortTitle, regionSlug: d.regionSlug, countrySlug: d.countrySlug }),
+      };
+    }),
+    sights: sights.map((s) => {
+      const country = getCountryBySlug(s.countrySlug);
+      return {
+        type: 'sehenswuerdigkeit' as const,
+        slug: s.slug,
+        name: s.name,
+        citySlug: s.citySlug,
+        countryName: country?.name ?? s.countrySlug,
+        category: s.category,
+        url: `/sehenswuerdigkeiten/${s.citySlug}/${s.slug}/`,
+      };
+    }),
+    excursions: excursions.slice(0, 200).map((e) => {
+      const country = getCountryBySlug(e.countrySlug);
+      const targetSlug = e.citySlugs[0] || e.regionSlug;
+      return {
+        type: 'erlebnis' as const,
+        slug: e.id,
+        name: e.title,
+        countryName: country?.name ?? e.countrySlug,
+        category: e.category,
+        priceFrom: e.priceFrom,
+        url: `/erlebnisse/${targetSlug}/${e.id}/`,
       };
     }),
   };

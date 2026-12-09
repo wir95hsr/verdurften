@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import HotelCard from '../../../../components/HotelCard.astro';
+import FaqAccordion from '../../../../components/FaqAccordion.astro';
+import {
+  SITE_URL,
+  formatPrice,
+  getCityBySlug,
+  getCountryBySlug,
+  getExcursionsByCity,
+  getHotelsByRegion,
+  getRegionOnlyBySlug,
+  sights,
+  type Sight,
+} from '../../../../lib/travel';
+
+export function getStaticPaths() {
+  return sights.map((sight) => ({
+    params: { ziel: sight.citySlug, slug: sight.slug },
+    props: { sight },
+  }));
+}
+
+interface Props {
+  sight: Sight;
+}
+
+const { sight } = Astro.props;
+const country = getCountryBySlug(sight.countrySlug);
+const region = getRegionOnlyBySlug(sight.regionSlug);
+const city = getCityBySlug(sight.regionSlug, sight.citySlug);
+const nearbyExcursions = getExcursionsByCity(sight.regionSlug, sight.citySlug).slice(0, 3);
+const nearbyHotels = getHotelsByRegion(sight.regionSlug).slice(0, 3);
+
+const attractionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristAttraction',
+  name: sight.name,
+  description: sight.description,
+  url: `${SITE_URL}/sehenswuerdigkeiten/${sight.citySlug}/${sight.slug}/`,
+  isAccessibleForFree: sight.priceFrom === 0,
+};
+---
+
+<BaseLayout
+  title={`${sight.name} (${city?.name ?? sight.citySlug}) — Tickets, Zeiten & Tipps | www.verduften.de`}
+  description={`${sight.name} in ${city?.name ?? sight.citySlug}: ${sight.ticketInfo} · Beste Besuchszeit: ${sight.bestTime} · Dauer: ${sight.visitDuration}.`}
+  ogImage={sight.image}
+  searchInitialQuery={city?.name ?? sight.citySlug}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(attractionSchema)} />
+  </Fragment>
+
+  <section class="bg-ocean-950 py-10 text-white">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        dark
+        items={[
+          { label: 'Startseite', href: '/' },
+          ...(country ? [{ label: country.name, href: `/urlaub/${country.slug}/` }] : []),
+          ...(city && region ? [{ label: city.name, href: `/urlaub/${sight.countrySlug}/${region.slug}/${city.slug}/` }] : []),
+          { label: 'Sehenswürdigkeiten', href: `/sehenswuerdigkeiten/${sight.citySlug}/` },
+          { label: sight.name },
+        ]}
+      />
+      <span class="mt-4 inline-block rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold text-white">
+        {sight.category}
+      </span>
+      <h1 class="mt-3 font-display text-3xl font-extrabold sm:text-4xl">{sight.name}</h1>
+      <p class="mt-2 text-sm text-white/80">
+        📍 {sight.district} · {city?.name ?? sight.citySlug}, {country?.name ?? sight.countrySlug}
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="grid gap-8 md:grid-cols-3">
+      <div class="space-y-5 rounded-2xl border border-sand-200 bg-white p-6 md:col-span-2">
+        <img
+          src={sight.image}
+          alt={sight.name}
+          class="aspect-[16/9] w-full rounded-xl object-cover"
+          onerror="this.onerror=null;this.src='/images/sardinia.jpg';"
+        />
+        <h2 class="font-display text-xl font-bold text-ocean-950">Überblick &amp; Insider-Tipps</h2>
+        <p class="text-sm leading-relaxed text-ocean-900/80">{sight.description}</p>
+        <ul class="space-y-2 text-sm text-ocean-900/80">
+          {sight.insiderTips.map((tip) => (
+            <li>✓ {tip}</li>
+          ))}
+        </ul>
+      </div>
+
+      <aside class="space-y-4 rounded-2xl border border-sand-200 bg-sand-50 p-6">
+        <h2 class="font-display text-lg font-bold text-ocean-950">Kurzsteckbrief</h2>
+        <dl class="space-y-3 text-sm">
+          <div>
+            <dt class="text-xs font-bold uppercase text-ocean-900/60">Lage / Stadtteil</dt>
+            <dd class="font-medium text-ocean-950">{sight.district}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase text-ocean-900/60">Besuchsdauer</dt>
+            <dd class="font-medium text-ocean-950">{sight.visitDuration}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase text-ocean-900/60">Beste Besuchszeit</dt>
+            <dd class="font-medium text-ocean-950">{sight.bestTime}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase text-ocean-900/60">Eintritt &amp; Tickets</dt>
+            <dd class="font-medium text-ocean-950">
+              {sight.priceFrom > 0 ? `ab ${formatPrice(sight.priceFrom)} · ` : 'Freier Eintritt · '}
+              {sight.ticketInfo}
+            </dd>
+          </div>
+        </dl>
+
+        <div class="pt-2">
+          <a
+            href={`/erlebnisse/${sight.citySlug}/`}
+            class="inline-flex w-full items-center justify-center rounded-xl bg-coral-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-coral-600"
+          >
+            Passende Touren &amp; Tickets →
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    {nearbyExcursions.length > 0 && (
+      <div class="mt-12">
+        <h2 class="font-display text-2xl font-extrabold text-ocean-950">
+          Passende Erlebnisse rund um {sight.name}
+        </h2>
+        <div class="mt-6 grid gap-4 md:grid-cols-3">
+          {nearbyExcursions.map((exc) => (
+            <a
+              href={`/erlebnisse/${sight.citySlug}/${exc.id}/`}
+              class="rounded-2xl border border-sand-200 bg-white p-5 transition hover:border-ocean-950/30"
+            >
+              <span class="text-xs font-bold uppercase text-coral-500">{exc.category}</span>
+              <h3 class="mt-1 font-display text-base font-bold text-ocean-950">{exc.title}</h3>
+              <p class="mt-2 text-xs text-ocean-900/70">⏱ {exc.duration} · ab {formatPrice(exc.priceFrom)}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {nearbyHotels.length > 0 && (
+      <div class="mt-12">
+        <h2 class="font-display text-2xl font-extrabold text-ocean-950">
+          Hotels in der Nähe ({city?.name ?? sight.citySlug})
+        </h2>
+        <div class="mt-6 grid gap-6 md:grid-cols-3">
+          {nearbyHotels.map((hotel) => (
+            <HotelCard hotel={hotel} />
+          ))}
+        </div>
+      </div>
+    )}
+
+    <div class="mt-12">
+      <FaqAccordion faqs={sight.faqs} heading={`Häufige Fragen zu ${sight.name}`} />
+    </div>
+  </section>
+</BaseLayout>

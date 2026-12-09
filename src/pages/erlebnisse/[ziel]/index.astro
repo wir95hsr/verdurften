@@ -1,0 +1,197 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import HotelCard from '../../../components/HotelCard.astro';
+import FaqAccordion from '../../../components/FaqAccordion.astro';
+import {
+  SITE_URL,
+  formatPrice,
+  getAllTargetDestinations,
+  getExcursionsForTarget,
+  getHotelsByCountry,
+  getHotelsByRegion,
+  getSightsForTarget,
+  type TargetDestination,
+} from '../../../lib/travel';
+
+export function getStaticPaths() {
+  return getAllTargetDestinations()
+    .filter((dest) => getExcursionsForTarget(dest).length > 0)
+    .map((dest) => ({
+      params: { ziel: dest.slug },
+      props: { dest },
+    }));
+}
+
+interface Props {
+  dest: TargetDestination;
+}
+
+const { dest } = Astro.props;
+const destExcursions = getExcursionsForTarget(dest);
+const destSights = getSightsForTarget(dest).slice(0, 6);
+const destHotels = (
+  dest.kind === 'country'
+    ? getHotelsByCountry(dest.countrySlug)
+    : getHotelsByRegion(dest.regionSlug ?? dest.slug)
+).slice(0, 3);
+
+const cheapest = destExcursions.length > 0 ? Math.min(...destExcursions.map((e) => e.priceFrom)) : 29;
+
+const faqs = [
+  {
+    q: `Welche Erlebnisse in ${dest.name} sind besonders beliebt?`,
+    a: `In ${dest.name} gehören ${destExcursions.slice(0, 3).map((e) => e.title).join(', ')} zu den am besten bewerteten Aktivitäten.`,
+  },
+  {
+    q: `Ab welchem Preis starten Touren und Erlebnisse in ${dest.name}?`,
+    a: `Ausgewählte Stadtführungen, Bootstouren und Tickets in ${dest.name} starten bereits ab ${formatPrice(cheapest)} pro Person.`,
+  },
+];
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `Erlebnisse & Touren in ${dest.name}`,
+  url: `${SITE_URL}/erlebnisse/${dest.slug}/`,
+  description: `Die besten Erlebnisse, Stadtführungen & Aktivitäten in ${dest.name} ab ${formatPrice(cheapest)}.`,
+};
+---
+
+<BaseLayout
+  title={`Erlebnisse & Touren in ${dest.name} (${dest.countryName}) | www.verduften.de`}
+  description={`Die ${destExcursions.length} besten Erlebnisse, Stadtführungen & Aktivitäten in ${dest.name} ab ${formatPrice(cheapest)} entdecken und direkt buchen.`}
+  ogImage={dest.heroImage}
+  searchInitialQuery={dest.name}
+  searchPlaceholder={`Hotels & Erlebnisse in ${dest.name} suchen…`}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(collectionSchema)} />
+  </Fragment>
+
+  <section class="relative overflow-hidden bg-ocean-950 text-white">
+    <img
+      src={dest.heroImage}
+      alt={`Erlebnisse in ${dest.name}`}
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+      loading="lazy"
+      onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
+    />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/75 to-ocean-950/50" />
+
+    <div class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        dark
+        items={[
+          { label: 'Startseite', href: '/' },
+          { label: dest.countryName, href: `/urlaub/${dest.countrySlug}/` },
+          { label: dest.name, href: dest.parentUrl },
+          { label: 'Erlebnisse & Touren' },
+        ]}
+      />
+
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-mint-500 px-3.5 py-1 text-xs font-extrabold text-white">
+            🎟️ Erlebnisse · {dest.flag} {dest.name}
+          </span>
+          <h1 class="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
+            Erlebnisse &amp; Aktivitäten in {dest.name}
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-white/85">
+            {destExcursions.length} geprüfte Stadtführungen, kulinarische Touren, Bootsausflüge und Tickets in {dest.name} — inklusive Dauer, bester Tageszeit und direkter Buchung.
+          </p>
+        </div>
+
+        <div class="shrink-0 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md">
+          <span class="text-xs font-semibold text-white/75">Erlebnisse ab</span>
+          <div class="mt-0.5 font-display text-3xl font-extrabold text-mint-400 tabular-price">
+            {formatPrice(cheapest)}
+          </div>
+          <a href={dest.parentUrl} class="mt-1 inline-block text-xs font-bold text-coral-400 hover:underline">
+            Urlaub &amp; Hotels in {dest.name} →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {destExcursions.map((exc) => (
+        <article class="flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <a href={`/erlebnisse/${dest.slug}/${exc.id}/`} class="block aspect-[16/10] overflow-hidden bg-sand-100">
+            <img
+              src={exc.image}
+              alt={exc.title}
+              class="h-full w-full object-cover transition duration-300 hover:scale-105"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
+            />
+          </a>
+          <div class="flex flex-1 flex-col p-5">
+            <span class="text-xs font-bold uppercase tracking-wider text-coral-500">{exc.category}</span>
+            <h2 class="mt-1 font-display text-lg font-bold text-ocean-950">
+              <a href={`/erlebnisse/${dest.slug}/${exc.id}/`} class="hover:text-coral-500">
+                {exc.title}
+              </a>
+            </h2>
+            <p class="mt-2 line-clamp-3 text-sm text-ocean-900/75">{exc.description}</p>
+            <div class="mt-4 flex items-center justify-between border-t border-sand-100 pt-3 text-xs text-ocean-900/70">
+              <span>⏱ {exc.duration} · ⭐ {exc.rating.toFixed(1)}</span>
+              <span class="font-display text-base font-extrabold text-ocean-950">ab {formatPrice(exc.priceFrom)}</span>
+            </div>
+            <a
+              href={`/erlebnisse/${dest.slug}/${exc.id}/`}
+              class="mt-3 inline-flex items-center justify-center rounded-xl bg-ocean-950 px-4 py-2 text-xs font-bold text-white transition hover:bg-coral-500"
+            >
+              Details &amp; Buchen →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {destSights.length > 0 && (
+    <section class="border-t border-sand-200 bg-sand-50 py-12">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 class="font-display text-2xl font-extrabold text-ocean-950">
+            Passende Sehenswürdigkeiten in {dest.name}
+          </h2>
+          <a href={`/sehenswuerdigkeiten/${dest.slug}/`} class="text-sm font-bold text-coral-500 hover:underline">
+            Alle Sehenswürdigkeiten ansehen →
+          </a>
+        </div>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {destSights.map((sight) => (
+            <a
+              href={`/sehenswuerdigkeiten/${sight.citySlug}/${sight.slug}/`}
+              class="rounded-2xl border border-sand-200 bg-white p-5 transition hover:border-ocean-950/30"
+            >
+              <span class="text-xs font-bold uppercase tracking-wider text-mint-600">{sight.category}</span>
+              <h3 class="mt-1 font-display text-base font-bold text-ocean-950">{sight.name}</h3>
+              <p class="mt-1 text-xs text-ocean-900/70">{sight.district} · {sight.visitDuration}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {destHotels.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <h2 class="font-display text-2xl font-extrabold text-ocean-950">Passende Hotels in {dest.name}</h2>
+      <div class="mt-6 grid gap-6 md:grid-cols-3">
+        {destHotels.map((hotel) => (
+          <HotelCard hotel={hotel} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
+    <FaqAccordion faqs={faqs} heading={`Häufige Fragen zu Erlebnissen in ${dest.name}`} />
+  </section>
+</BaseLayout>
