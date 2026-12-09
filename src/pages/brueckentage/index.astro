@@ -1,0 +1,226 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import HotelCard from '../../components/HotelCard.astro';
+import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
+import { SITE_URL, hotels } from '../../lib/travel';
+import { BRIDGE_OPPORTUNITIES, BUNDESLAENDER } from '../../lib/travelTools';
+
+applyEdgeCacheHeaders(Astro.response);
+const featuredHotels = hotels.slice(0, 6);
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Brückentage-Rechner 2027 & 2028',
+  url: `${SITE_URL}/brueckentage/`,
+  applicationCategory: 'TravelApplication',
+  operatingSystem: 'All',
+};
+---
+
+<BaseLayout
+  title="Brückentage 2027 & 2028 Urlaubsplaner — Wenig Urlaubstage, viel frei | www.verduften.de"
+  description="Brückentage-Rechner 2027 & 2028 für alle 16 Bundesländer: Mit 1 Urlaubstag 4 Tage frei, als .ics in den Kalender speichern, per WhatsApp teilen & Deals buchen."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+  </Fragment>
+
+  <section class="bg-ocean-950 py-10 text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        dark
+        items={[
+          { label: 'Startseite', href: '/' },
+          { label: 'Reise-Tools', href: '/brueckentage/' },
+          { label: 'Brückentage-Rechner 2027 & 2028' },
+        ]}
+      />
+      <span class="mt-4 inline-flex items-center rounded-full bg-mint-500 px-3 py-1 text-xs font-extrabold text-white">
+        📅 Brückentage-Planer 2027 &amp; 2028
+      </span>
+      <h1 class="mt-3 font-display text-3xl font-extrabold sm:text-5xl">
+        Wenig Urlaubstage, viel frei 2027 &amp; 2028
+      </h1>
+      <p class="mt-3 max-w-3xl text-base text-white/85">
+        Bundesland per Klick wählen, Hebel-Effekte im Mini-Kalender sehen, als .ics exportieren, per WhatsApp teilen &amp; direkt Kurzurlaub buchen.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap gap-2" id="bl-buttons">
+        {BUNDESLAENDER.map((bl, idx) => (
+          <button
+            type="button"
+            data-state={bl.code}
+            class={`bl-btn cursor-pointer rounded-full px-3.5 py-2 text-xs font-bold transition ${
+              idx === 0
+                ? 'bg-ocean-900 text-white'
+                : 'border border-sand-200 bg-white text-ocean-900 hover:border-ocean-900/30'
+            }`}
+          >
+            {bl.name}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" data-year="all" class="yr-btn cursor-pointer rounded-full bg-ocean-900 px-3.5 py-1.5 text-xs font-bold text-white">2027 &amp; 2028</button>
+        <button type="button" data-year="2027" class="yr-btn cursor-pointer rounded-full border border-sand-200 bg-white px-3.5 py-1.5 text-xs font-bold text-ocean-900">2027</button>
+        <button type="button" data-year="2028" class="yr-btn cursor-pointer rounded-full border border-sand-200 bg-white px-3.5 py-1.5 text-xs font-bold text-ocean-900">2028</button>
+      </div>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-2" id="bridge-grid">
+      {BRIDGE_OPPORTUNITIES.map((opp) => (
+        <article
+          data-states={opp.states === 'all' ? 'all' : opp.states.join(',')}
+          data-year={String(opp.year)}
+          class="bridge-card flex flex-col justify-between rounded-3xl border border-sand-200 bg-white p-6 shadow-sm"
+        >
+          <div>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-coral-500">{opp.dateRangeLabel}</span>
+                <h2 class="mt-1 font-display text-xl font-extrabold text-ocean-950">{opp.title}</h2>
+              </div>
+              <span class="rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-600">
+                {opp.vacationDays} Urlaubstag{opp.vacationDays === 1 ? '' : 'e'} → {opp.freeDays} Tage frei
+              </span>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {opp.days.map((d) => (
+                <div
+                  class={`flex min-w-[42px] flex-col items-center rounded-xl px-2 py-2 text-center text-xs ${
+                    d.type === 'holiday'
+                      ? 'bg-mint-500 text-white'
+                      : d.type === 'bridge'
+                        ? 'bg-coral-500 text-white'
+                        : 'bg-sand-100 text-ocean-900/80'
+                  }`}
+                >
+                  <span class="text-[10px] font-bold uppercase">{d.label}</span>
+                  <span class="font-extrabold">{d.num}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-2 border-t border-sand-100 pt-4">
+            <a
+              href="/pauschalreisen/"
+              class="inline-flex flex-1 items-center justify-center rounded-xl bg-coral-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-coral-600"
+            >
+              Passende Deals ansehen →
+            </a>
+            <button
+              type="button"
+              data-ics-title={opp.title}
+              data-ics-start={opp.startDate}
+              data-ics-end={opp.endDate}
+              data-ics-id={opp.id}
+              class="ics-btn cursor-pointer rounded-xl border border-sand-200 bg-sand-50 px-3.5 py-2.5 text-xs font-bold text-ocean-900 hover:bg-white"
+            >
+              📅 .ics speichern
+            </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`Schau mal: ${opp.title} (${opp.dateRangeLabel}) – mit ${opp.vacationDays} Urlaubstag(en) haben wir ${opp.freeDays} Tage frei! https://www.verduften.de/brueckentage/`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-xl border border-sand-200 bg-white px-3.5 py-2.5 text-xs font-bold text-mint-600 hover:border-mint-500"
+            >
+              WhatsApp
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-14">
+      <h2 class="font-display text-2xl font-extrabold text-ocean-950">Beliebte Hotels für deinen Brückentag-Kurzurlaub</h2>
+      <div class="mt-6 grid gap-6 md:grid-cols-3">
+        {featuredHotels.map((hotel) => (
+          <HotelCard hotel={hotel} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var activeState = 'all';
+      var activeYear = 'all';
+
+      function applyFilter() {
+        document.querySelectorAll('.bridge-card').forEach(function (card) {
+          var states = card.getAttribute('data-states') || 'all';
+          var year = card.getAttribute('data-year') || '';
+          var stateOk = activeState === 'all' ? states === 'all' : (states === 'all' || states.split(',').indexOf(activeState) !== -1);
+          var yearOk = activeYear === 'all' || year === activeYear;
+          card.style.display = stateOk && yearOk ? '' : 'none';
+        });
+      }
+
+      document.querySelectorAll('.bl-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeState = btn.getAttribute('data-state') || 'all';
+          document.querySelectorAll('.bl-btn').forEach(function (b) {
+            b.className = b === btn
+              ? 'bl-btn cursor-pointer rounded-full px-3.5 py-2 text-xs font-bold transition bg-ocean-900 text-white'
+              : 'bl-btn cursor-pointer rounded-full px-3.5 py-2 text-xs font-bold transition border border-sand-200 bg-white text-ocean-900 hover:border-ocean-900/30';
+          });
+          applyFilter();
+        });
+      });
+
+      document.querySelectorAll('.yr-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeYear = btn.getAttribute('data-year') || 'all';
+          document.querySelectorAll('.yr-btn').forEach(function (b) {
+            b.className = b === btn
+              ? 'yr-btn cursor-pointer rounded-full bg-ocean-900 px-3.5 py-1.5 text-xs font-bold text-white'
+              : 'yr-btn cursor-pointer rounded-full border border-sand-200 bg-white px-3.5 py-1.5 text-xs font-bold text-ocean-900';
+          });
+          applyFilter();
+        });
+      });
+
+      document.querySelectorAll('.ics-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-ics-id') || 'brueckentag';
+          var title = btn.getAttribute('data-ics-title') || 'Brückentag';
+          var start = (btn.getAttribute('data-ics-start') || '').replace(/-/g, '');
+          var endRaw = btn.getAttribute('data-ics-end') || '';
+          var d = new Date(endRaw + 'T00:00:00Z');
+          d.setUTCDate(d.getUTCDate() + 1);
+          var end = d.toISOString().slice(0, 10).replace(/-/g, '');
+          var ics = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//verduften.de//Brueckentage//DE',
+            'BEGIN:VEVENT',
+            'UID:' + id + '@verduften.de',
+            'DTSTART;VALUE=DATE:' + start,
+            'DTEND;VALUE=DATE:' + end,
+            'SUMMARY:' + title + ' (verduften.de)',
+            'END:VEVENT',
+            'END:VCALENDAR',
+          ].join('\r\n');
+          var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = id + '.ics';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

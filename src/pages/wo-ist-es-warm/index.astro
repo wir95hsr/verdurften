@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
+import { SITE_URL, formatPrice } from '../../lib/travel';
+import { MONTHS_META, getWarmDestinationsForMonth } from '../../lib/travelTools';
+
+applyEdgeCacheHeaders(Astro.response);
+const defaultMonthIndex = new Date().getMonth();
+const initialResults = getWarmDestinationsForMonth(defaultMonthIndex, 18);
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Wo ist es warm? Reisezeit- & Klima-Finder',
+  url: `${SITE_URL}/wo-ist-es-warm/`,
+  applicationCategory: 'TravelApplication',
+  operatingSystem: 'All',
+};
+---
+
+<BaseLayout
+  title="Wo ist es warm? Reisezeit- & Klima-Finder für jeden Monat | www.verduften.de"
+  description="Finde sofort die wärmsten Reiseziele für jeden Monat nach Lufttemperatur, Wassertemperatur, Flugzeit und Preis – mit direkten Pauschalreise-Angeboten."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+  </Fragment>
+
+  <section class="bg-ocean-950 py-10 text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        dark
+        items={[
+          { label: 'Startseite', href: '/' },
+          { label: 'Reise-Tools', href: '/wo-ist-es-warm/' },
+          { label: 'Wo ist es warm?' },
+        ]}
+      />
+      <span class="mt-4 inline-flex rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold text-white">
+        ☀️ Klima- &amp; Sonnenfinder
+      </span>
+      <h1 class="mt-3 font-display text-3xl font-extrabold sm:text-5xl">
+        Wo ist es warm? Der Monats-Finder
+      </h1>
+      <p class="mt-3 max-w-3xl text-base text-white/85">
+        Wähle deinen Reisemonat, deine Wunschtemperatur und die maximale Flugzeit — wir filtern sofort alle {initialResults.length}+ Sonnenziele weltweit.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-sand-200 bg-white p-6 shadow-sm">
+      <h2 class="font-display text-sm font-extrabold uppercase tracking-wider text-ocean-900/60">
+        Monat direkt wählen (eigene Monats-Guides)
+      </h2>
+      <div class="mt-3 flex flex-wrap gap-2">
+        {MONTHS_META.map((m) => (
+          <a
+            href={`/wo-ist-es-warm/${m.slug}/`}
+            class="rounded-full border border-sand-200 bg-sand-50 px-3.5 py-2 text-xs font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-500 hover:text-white"
+          >
+            {m.name}
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-6 grid gap-4 border-t border-sand-100 pt-6 sm:grid-cols-3">
+        <div>
+          <label for="warm-min-temp" class="block text-xs font-bold uppercase text-ocean-900/60">Mindesttemperatur</label>
+          <select id="warm-min-temp" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900">
+            <option value="18">ab 18 °C (Mild &amp; Frühlingshaft)</option>
+            <option value="22" selected>ab 22 °C (Angenehm warm)</option>
+            <option value="25">ab 25 °C (Badewetter)</option>
+            <option value="28">ab 28 °C (Tropisch heiß)</option>
+          </select>
+        </div>
+        <div>
+          <label for="warm-max-flight" class="block text-xs font-bold uppercase text-ocean-900/60">Max. Flugzeit</label>
+          <select id="warm-max-flight" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900">
+            <option value="99" selected>Weltweit (alle Flugzeiten)</option>
+            <option value="4">Bis 4 Stunden (Mittelmeer / Kurzstrecke)</option>
+            <option value="7">Bis 7 Stunden (Kanaren, Ägypten, Orient)</option>
+          </select>
+        </div>
+        <div>
+          <label for="warm-max-budget" class="block text-xs font-bold uppercase text-ocean-900/60">Max. Einstiegspreis</label>
+          <select id="warm-max-budget" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900">
+            <option value="9999" selected>Alle Budgets</option>
+            <option value="400">Bis 400 € p. P.</option>
+            <option value="700">Bis 700 € p. P.</option>
+            <option value="1000">Bis 1.000 € p. P.</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3" id="warm-grid">
+      {initialResults.map((item) => (
+        <article
+          data-temp={String(item.airTemp)}
+          data-flight={String(item.flightHours)}
+          data-price={String(item.country.startingPrice)}
+          class="warm-card flex flex-col justify-between rounded-2xl border border-sand-200 bg-white p-5 shadow-sm"
+        >
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-display text-lg font-extrabold text-ocean-950">
+                {item.country.flag} {item.country.name}
+              </h3>
+              <span class="rounded-full bg-coral-500/10 px-2.5 py-1 text-xs font-extrabold text-coral-600">
+                ☀️ {item.airTemp} °C
+              </span>
+            </div>
+            <p class="mt-1 text-xs text-ocean-900/70">{item.country.subtitle}</p>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs text-ocean-900/80">
+              <span>✈️ {item.country.flightTime}</span>
+              <span>·</span>
+              <span>🌞 {item.sunHours} Std. Sonne/Tag</span>
+              {item.waterTemp && (
+                <>
+                  <span>·</span>
+                  <span>🌊 {item.waterTemp} °C Wasser</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between border-t border-sand-100 pt-3">
+            <span class="font-display text-sm font-extrabold text-ocean-950">
+              ab {formatPrice(item.country.startingPrice)}
+            </span>
+            <a
+              href={`/urlaub/${item.country.slug}/`}
+              class="rounded-xl bg-ocean-950 px-3.5 py-2 text-xs font-bold text-white hover:bg-coral-500"
+            >
+              Angebote ansehen →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var tempSel = document.getElementById('warm-min-temp');
+      var flightSel = document.getElementById('warm-max-flight');
+      var budgetSel = document.getElementById('warm-max-budget');
+      function filterWarm() {
+        var minT = Number(tempSel.value || 18);
+        var maxF = Number(flightSel.value || 99);
+        var maxP = Number(budgetSel.value || 9999);
+        document.querySelectorAll('.warm-card').forEach(function (c) {
+          var t = Number(c.getAttribute('data-temp') || 0);
+          var f = Number(c.getAttribute('data-flight') || 0);
+          var p = Number(c.getAttribute('data-price') || 0);
+          c.style.display = t >= minT && f <= maxF && p <= maxP ? '' : 'none';
+        });
+      }
+      tempSel.addEventListener('change', filterWarm);
+      flightSel.addEventListener('change', filterWarm);
+      budgetSel.addEventListener('change', filterWarm);
+      filterWarm();
+    })();
+  </script>
+</BaseLayout>

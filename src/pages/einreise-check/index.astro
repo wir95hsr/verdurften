@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
+import { SITE_URL, countries } from '../../lib/travel';
+
+applyEdgeCacheHeaders(Astro.response);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Einreise- & Visum-Check',
+  url: `${SITE_URL}/einreise-check/`,
+  applicationCategory: 'TravelApplication',
+};
+---
+
+<BaseLayout
+  title="Einreise- & Visum-Check für 69 Reiseländer | www.verduften.de"
+  description="Prüfe Einreisebestimmungen, Reisepass-Pflicht, Währung, Trinkgeld, Steckdosen & Gesundheitshinweise für 69 Urlaubsländer weltweit."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </Fragment>
+
+  <section class="bg-ocean-950 py-10 text-white">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'Einreise- & Visum-Check' }]} />
+      <span class="mt-4 inline-flex rounded-full bg-mint-500 px-3 py-1 text-xs font-extrabold text-white">🛂 Einreise- &amp; Reiseinfos</span>
+      <h1 class="mt-3 font-display text-3xl font-extrabold sm:text-5xl">Einreise-, Visum- &amp; Reiseinfo-Check</h1>
+      <p class="mt-3 text-base text-white/85">Land auswählen und alle wichtigen Fakten zu Reisepass, Visum, Währung, Steckdosen und Gesundheit auf einen Blick erhalten.</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-sand-200 bg-white p-6 shadow-sm">
+      <label for="ei-country" class="block text-xs font-bold uppercase text-ocean-900/60">Reiseland wählen ({countries.length} Länder)</label>
+      <select id="ei-country" class="mt-2 w-full rounded-xl border border-sand-200 bg-sand-50 px-4 py-3 text-sm font-bold text-ocean-900 sm:max-w-md">
+        {countries.map((c) => (
+          <option value={c.slug}>{c.flag} {c.name}</option>
+        ))}
+      </select>
+    </div>
+
+    <div class="mt-6">
+      {countries.map((c, idx) => (
+        <article
+          data-ei-slug={c.slug}
+          style={idx === 0 ? '' : 'display:none'}
+          class="ei-card rounded-3xl border border-sand-200 bg-white p-6 shadow-sm sm:p-8"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sand-100 pb-4">
+            <div>
+              <h2 class="font-display text-2xl font-extrabold text-ocean-950">{c.flag} {c.name}</h2>
+              <p class="text-xs text-ocean-900/70">Flugzeit: {c.flightTime} · Beste Reisezeit: {c.bestTime} · Währung: {c.currency}</p>
+            </div>
+            <a href={`/urlaub/${c.slug}/`} class="rounded-xl bg-coral-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-coral-600">
+              Urlaubsangebote {c.name} →
+            </a>
+          </div>
+
+          <dl class="mt-6 grid gap-5 sm:grid-cols-2">
+            <div class="rounded-2xl bg-sand-50 p-4">
+              <dt class="text-xs font-extrabold uppercase text-ocean-900/60">🛂 Einreise &amp; Visum</dt>
+              <dd class="mt-1 text-sm text-ocean-900">{c.travelFacts?.entryVisa ?? 'Gültiger Reisepass bzw. Personalausweis erforderlich.'}</dd>
+            </div>
+            <div class="rounded-2xl bg-sand-50 p-4">
+              <dt class="text-xs font-extrabold uppercase text-ocean-900/60">💶 Währung &amp; Trinkgeld</dt>
+              <dd class="mt-1 text-sm text-ocean-900">{c.travelFacts?.currencyTipping ?? `Landeswährung: ${c.currency}.`}</dd>
+            </div>
+            <div class="rounded-2xl bg-sand-50 p-4">
+              <dt class="text-xs font-extrabold uppercase text-ocean-900/60">🔌 Steckdosen &amp; Strom</dt>
+              <dd class="mt-1 text-sm text-ocean-900">{c.travelFacts?.powerSockets ?? 'Je nach Region ggf. Reiseadapter mitnehmen.'}</dd>
+            </div>
+            <div class="rounded-2xl bg-sand-50 p-4">
+              <dt class="text-xs font-extrabold uppercase text-ocean-900/60">🩺 Gesundheit &amp; Wasser</dt>
+              <dd class="mt-1 text-sm text-ocean-900">{c.travelFacts?.healthWater ?? 'Reiseapotheke & Auslandskrankenversicherung empfohlen.'}</dd>
+            </div>
+          </dl>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <script is:inline>
+    document.getElementById('ei-country').addEventListener('change', function (e) {
+      var slug = e.target.value;
+      document.querySelectorAll('.ei-card').forEach(function (card) {
+        card.style.display = card.getAttribute('data-ei-slug') === slug ? '' : 'none';
+      });
+    });
+  </script>
+</BaseLayout>

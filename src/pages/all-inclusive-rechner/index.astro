@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
+import { SITE_URL } from '../../lib/travel';
+
+applyEdgeCacheHeaders(Astro.response);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'All-Inclusive vs. Halbpension-Rechner',
+  url: `${SITE_URL}/all-inclusive-rechner/`,
+  applicationCategory: 'TravelApplication',
+};
+---
+
+<BaseLayout
+  title="All-Inclusive vs. Halbpension-Rechner — Wann lohnt sich All Inclusive? | www.verduften.de"
+  description="Berechne exakt, ob All-Inclusive oder Halbpension für deinen Urlaub günstiger ist – inklusive Getränke, Snacks, Mittagessen & Kinder-Faktor."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </Fragment>
+
+  <section class="bg-ocean-950 py-10 text-white">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'All-Inclusive-Rechner' }]} />
+      <span class="mt-4 inline-flex rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold text-white">🍹 Verpflegungs-Check</span>
+      <h1 class="mt-3 font-display text-3xl font-extrabold sm:text-5xl">All-Inclusive oder Halbpension?</h1>
+      <p class="mt-3 text-base text-white/85">Vergleiche den All-Inclusive-Aufpreis mit deinen realistischen Ausgaben für Mittagessen, Getränke und Snacks im Hotel.</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-2">
+      <div class="space-y-4 rounded-3xl border border-sand-200 bg-white p-6">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="ai-nights" class="block text-xs font-bold uppercase text-ocean-900/60">Reisedauer (Nächte)</label>
+            <input id="ai-nights" type="number" min="2" max="28" value="7" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900" />
+          </div>
+          <div>
+            <label for="ai-persons" class="block text-xs font-bold uppercase text-ocean-900/60">Personen</label>
+            <input id="ai-persons" type="number" min="1" max="8" value="2" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900" />
+          </div>
+        </div>
+        <div>
+          <label for="ai-surcharge" class="block text-xs font-bold uppercase text-ocean-900/60">All-Inclusive Aufpreis p. P. / Nacht (€)</label>
+          <input id="ai-surcharge" type="number" min="5" max="150" value="28" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label for="ai-drinks" class="block text-xs font-bold uppercase text-ocean-900/60">Getränke / Tag p. P.</label>
+            <input id="ai-drinks" type="number" min="0" max="100" value="18" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900" />
+          </div>
+          <div>
+            <label for="ai-lunch" class="block text-xs font-bold uppercase text-ocean-900/60">Mittag / Snacks / Tag</label>
+            <input id="ai-lunch" type="number" min="0" max="100" value="16" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900" />
+          </div>
+          <div>
+            <label for="ai-ice" class="block text-xs font-bold uppercase text-ocean-900/60">Kaffee / Eis / Extras</label>
+            <input id="ai-ice" type="number" min="0" max="60" value="6" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col justify-between rounded-3xl border border-sand-200 bg-ocean-950 p-6 text-white">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mint-400">Ergebnis</span>
+          <h2 id="ai-verdict" class="mt-2 font-display text-2xl font-extrabold"></h2>
+          <p id="ai-detail" class="mt-2 text-sm text-white/80"></p>
+          <div class="mt-6 space-y-2 border-t border-white/10 pt-4 text-sm">
+            <div class="flex justify-between"><span class="text-white/70">All-Inclusive Mehrpreis gesamt</span><strong id="ai-cost"></strong></div>
+            <div class="flex justify-between"><span class="text-white/70">Geschätzte Einzelausgaben vor Ort</span><strong id="ai-onsite"></strong></div>
+          </div>
+        </div>
+        <a href="/all-inclusive/" class="mt-6 inline-flex items-center justify-center rounded-xl bg-coral-500 px-5 py-3 text-sm font-bold text-white hover:bg-coral-600">
+          Top All-Inclusive-Angebote ansehen →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var ids = ['ai-nights', 'ai-persons', 'ai-surcharge', 'ai-drinks', 'ai-lunch', 'ai-ice'];
+      function fmt(n) { return Math.round(n).toLocaleString('de-DE') + ' €'; }
+      function calc() {
+        var nights = Math.max(1, Number(document.getElementById('ai-nights').value || 7));
+        var persons = Math.max(1, Number(document.getElementById('ai-persons').value || 2));
+        var surcharge = Math.max(0, Number(document.getElementById('ai-surcharge').value || 28));
+        var drinks = Math.max(0, Number(document.getElementById('ai-drinks').value || 18));
+        var lunch = Math.max(0, Number(document.getElementById('ai-lunch').value || 16));
+        var ice = Math.max(0, Number(document.getElementById('ai-ice').value || 6));
+
+        var aiCost = nights * persons * surcharge;
+        var onsiteCost = nights * persons * (drinks + lunch + ice);
+        var diff = onsiteCost - aiCost;
+
+        document.getElementById('ai-cost').textContent = fmt(aiCost);
+        document.getElementById('ai-onsite').textContent = fmt(onsiteCost);
+        if (diff >= 0) {
+          document.getElementById('ai-verdict').textContent = 'All-Inclusive lohnt sich! Du sparst ca. ' + fmt(diff);
+          document.getElementById('ai-detail').textContent = 'Deine Einzelausgaben vor Ort übersteigen den All-Inclusive-Aufpreis deutlich.';
+        } else {
+          document.getElementById('ai-verdict').textContent = 'Halbpension ist ca. ' + fmt(Math.abs(diff)) + ' günstiger';
+          document.getElementById('ai-detail').textContent = 'Wenn ihr tagsüber viel unterwegs seid und auswärts esst, spart ihr mit Halbpension.';
+        }
+      }
+      ids.forEach(function (id) {
+        var el = document.getElementById(id);
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</BaseLayout>

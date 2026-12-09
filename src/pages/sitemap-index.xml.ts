@@ -15,7 +15,9 @@ const SITEMAP_TYPES = [
 
 export const GET: APIRoute = () => {
   const lastmod = new Date().toISOString().split('T')[0];
-  const sitemaps: string[] = [];
+  const sitemaps: string[] = [
+    `${SITE_URL}/sitemaps/sitemap-tools.xml`,
+  ];
 
   for (const type of SITEMAP_TYPES) {
     const count = getSitemapUrlsByType(type).length;
