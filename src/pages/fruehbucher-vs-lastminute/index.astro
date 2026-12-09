@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PrintResultHeader from '../../components/PrintResultHeader.astro';
+import PrintResultButton from '../../components/PrintResultButton.astro';
+import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
+import { SITE_URL } from '../../lib/travel';
+
+applyEdgeCacheHeaders(Astro.response);
+const schema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Frühbucher vs. Last-Minute Check', url: `${SITE_URL}/fruehbucher-vs-lastminute/`, applicationCategory: 'TravelApplication' };
+---
+
+<BaseLayout
+  title="Frühbucher vs. Last-Minute: Wann bucht man günstiger? | www.verduften.de"
+  description="Finde in 10 Sekunden heraus, ob sich für deine Reisezeit und Flexibilität Frühbucher-Rabatte oder Last-Minute-Deals mehr lohnen."
+>
+  <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(schema)} /></Fragment>
+
+  <section class="bg-ocean-950 py-10 text-white print:hidden">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'Reise-Tools', href: '/reise-tools/' }, { label: 'Frühbucher vs. Last Minute' }]} />
+      <h1 class="mt-4 font-display text-3xl font-extrabold sm:text-5xl">Frühbucher oder Last Minute?</h1>
+      <p class="mt-3 text-base text-white/85">Drei Fragen beantworten — wir geben dir eine klare Preisstrategie für deine Buchung.</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-2">
+      <div class="space-y-4 rounded-3xl border border-sand-200 bg-white p-6 print:hidden">
+        <div>
+          <label for="fl-season" class="block text-xs font-bold uppercase text-ocean-900/60">Reisezeit</label>
+          <select id="fl-season" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900">
+            <option value="ferien">Schulferien / Brückentage</option>
+            <option value="neben" selected>Nebensaison (Mai, Juni, Sep, Okt, Nov)</option>
+          </select>
+        </div>
+        <div>
+          <label for="fl-flex" class="block text-xs font-bold uppercase text-ocean-900/60">Flexibilität bei Hotel &amp; Abflughafen</label>
+          <select id="fl-flex" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900">
+            <option value="fix">Bestimmtes Wunschhotel / Familienzimmer nötig</option>
+            <option value="flex" selected>Flexibel beim Ziel &amp; Abflughafen</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="print-result-area flex flex-col justify-between rounded-3xl border border-sand-200 bg-ocean-950 p-6 text-white">
+        <div>
+          <PrintResultHeader title="Buchungsstrategie: Frühbucher vs. Last Minute" />
+          <span class="text-xs font-bold uppercase tracking-wider text-mint-400">Empfehlung</span>
+          <h2 id="fl-res" class="mt-2 font-display text-2xl font-extrabold"></h2>
+          <p id="fl-desc" class="mt-2 text-sm text-white/80"></p>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-2 print:hidden">
+          <a href="/fruehbucher/" class="rounded-xl bg-coral-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-coral-600">Frühbucher-Deals →</a>
+          <a href="/last-minute/" class="rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20">Last-Minute-Deals →</a>
+          <PrintResultButton />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var sEl = document.getElementById('fl-season');
+      var fEl = document.getElementById('fl-flex');
+      function calc() {
+        var s = sEl.value;
+        var f = fEl.value;
+        if (s === 'ferien' || f === 'fix') {
+          document.getElementById('fl-res').textContent = 'Klarer Fall für Frühbucher!';
+          document.getElementById('fl-desc').textContent = 'In den Ferien und bei festen Wunschhotels werden Restplätze teurer statt billiger. Frühbucher-Rabatte (bis 35 %) sichern den besten Preis.';
+        } else {
+          document.getElementById('fl-res').textContent = 'Last-Minute hat hohes Sparpotenzial!';
+          document.getElementById('fl-desc').textContent = 'Außerhalb der Ferien und mit Flexibilität bei Hotel & Abflughafen findest du 2–3 Wochen vor Abflug echte Restplatz-Schnäppchen.';
+        }
+      }
+      sEl.addEventListener('change', calc);
+      fEl.addEventListener('change', calc);
+      calc();
+    })();
+  </script>
+</BaseLayout>

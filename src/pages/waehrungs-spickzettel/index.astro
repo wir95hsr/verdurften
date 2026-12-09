@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PrintResultHeader from '../../components/PrintResultHeader.astro';
+import PrintResultButton from '../../components/PrintResultButton.astro';
+import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
+import { SITE_URL } from '../../lib/travel';
+import { TIPPING_COUNTRIES } from '../../lib/travelToolsExtra';
+
+applyEdgeCacheHeaders(Astro.response);
+const nonEur = TIPPING_COUNTRIES.filter((c) => c.currency !== 'EUR');
+const amounts = [5, 10, 20, 50, 100, 200];
+const schema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Währungs-Spickzettel', url: `${SITE_URL}/waehrungs-spickzettel/`, applicationCategory: 'TravelApplication' };
+---
+
+<BaseLayout
+  title="Urlaubsgeld & Währungs-Spickzettel zum Ausdrucken | www.verduften.de"
+  description="Praktischer Währungs-Spickzettel für Türkei, Ägypten, Thailand, USA, Japan, Großbritannien, Schweiz & Dubai – direkt ausdrucken."
+>
+  <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(schema)} /></Fragment>
+
+  <section class="bg-ocean-950 py-10 text-white print:hidden">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'Reise-Tools', href: '/reise-tools/' }, { label: 'Währungs-Spickzettel' }]} />
+      <h1 class="mt-4 font-display text-3xl font-extrabold sm:text-5xl">Währungs-Spickzettel fürs Portemonnaie</h1>
+      <p class="mt-3 text-base text-white/85">Land wählen und handliche Euro-Umrechnungstabelle mit dem verduften.de-Logo ausdrucken.</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 rounded-3xl border border-sand-200 bg-white p-6 print:hidden">
+      <div class="w-full sm:max-w-md">
+        <label for="ws-cur" class="block text-xs font-bold uppercase text-ocean-900/60">Zielland / Währung</label>
+        <select id="ws-cur" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900">
+          {nonEur.map((c) => (
+            <option value={c.slug}>{c.name} ({c.currency})</option>
+          ))}
+        </select>
+      </div>
+      <PrintResultButton />
+    </div>
+
+    <div class="print-result-area mt-6 rounded-3xl border border-sand-200 bg-white p-6 shadow-sm">
+      <PrintResultHeader title="Währungs-Spickzettel (Richtwerte)" />
+      {nonEur.map((c, idx) => (
+        <div data-ws={c.slug} style={idx === 0 ? '' : 'display:none'} class="ws-card">
+          <h2 class="font-display text-xl font-extrabold text-ocean-950">{c.name} — 1 € ≈ {c.ratePerEur} {c.currency}</h2>
+          <p class="mt-1 text-xs text-ocean-900/70">Richtwert für schnelle Preischecks vor Ort (Kartenzahlung in Landeswährung wählen, nie „in EUR“ abrechnen lassen).</p>
+          <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {amounts.map((eur) => (
+              <div class="rounded-2xl border border-sand-200 bg-sand-50 p-4 text-center">
+                <div class="text-xs font-bold text-ocean-900/60">{eur} €</div>
+                <div class="mt-1 font-display text-lg font-extrabold text-ocean-950">
+                  {Math.round(eur * c.ratePerEur).toLocaleString('de-DE')} {c.currency}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script is:inline>
+    document.getElementById('ws-cur').addEventListener('change', function (e) {
+      var slug = e.target.value;
+      document.querySelectorAll('.ws-card').forEach(function (card) {
+        card.style.display = card.getAttribute('data-ws') === slug ? '' : 'none';
+      });
+    });
+  </script>
+</BaseLayout>

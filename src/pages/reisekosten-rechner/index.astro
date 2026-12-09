@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PrintResultHeader from '../../components/PrintResultHeader.astro';
+import PrintResultButton from '../../components/PrintResultButton.astro';
 import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
 import { SITE_URL, countries } from '../../lib/travel';
 
@@ -29,7 +31,7 @@ const schema = {
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </Fragment>
 
-  <section class="bg-ocean-950 py-10 text-white">
+  <section class="bg-ocean-950 py-10 text-white print:hidden">
     <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
       <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'Reisekosten-Rechner' }]} />
       <span class="mt-4 inline-flex rounded-full bg-mint-500 px-3 py-1 text-xs font-extrabold text-white">💰 Urlaubsbudget-Rechner</span>
@@ -40,7 +42,7 @@ const schema = {
 
   <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
     <div class="grid gap-8 lg:grid-cols-5">
-      <div class="space-y-4 rounded-3xl border border-sand-200 bg-white p-6 lg:col-span-3">
+      <div class="space-y-4 rounded-3xl border border-sand-200 bg-white p-6 lg:col-span-3 print:hidden">
         <div>
           <label for="rk-country" class="block text-xs font-bold uppercase text-ocean-900/60">Reiseziel</label>
           <select id="rk-country" class="mt-1.5 w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-bold text-ocean-900">
@@ -85,8 +87,9 @@ const schema = {
         </div>
       </div>
 
-      <aside class="flex flex-col justify-between rounded-3xl border border-sand-200 bg-ocean-950 p-6 text-white lg:col-span-2">
+      <aside class="print-result-area flex flex-col justify-between rounded-3xl border border-sand-200 bg-ocean-950 p-6 text-white lg:col-span-2">
         <div>
+          <PrintResultHeader title="Urlaubsbudget- & Reisekosten-Ergebnis" />
           <span class="text-xs font-bold uppercase tracking-wider text-mint-400">Geschätztes Gesamtbudget</span>
           <div id="rk-total" class="mt-2 font-display text-4xl font-extrabold tabular-price">0 €</div>
           <p id="rk-per-person" class="mt-1 text-xs text-white/75"></p>
@@ -96,9 +99,12 @@ const schema = {
             <div class="flex justify-between"><dt class="text-white/70">Ausflüge &amp; Transfer</dt><dd id="rk-extra" class="font-bold"></dd></div>
           </dl>
         </div>
-        <a id="rk-cta" href="/urlaub/spanien/" class="mt-6 inline-flex items-center justify-center rounded-xl bg-coral-500 px-5 py-3 text-sm font-bold text-white hover:bg-coral-600">
-          Passende Angebote ansehen →
-        </a>
+        <div class="mt-6 flex flex-col gap-2 print:hidden">
+          <a id="rk-cta" href="/urlaub/spanien/" class="inline-flex items-center justify-center rounded-xl bg-coral-500 px-5 py-3 text-sm font-bold text-white hover:bg-coral-600">
+            Passende Angebote ansehen →
+          </a>
+          <PrintResultButton />
+        </div>
       </aside>
     </div>
   </section>

@@ -2,6 +2,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../components/HotelCard.astro';
+import PrintResultHeader from '../../../components/PrintResultHeader.astro';
+import PrintResultButton from '../../../components/PrintResultButton.astro';
 import { applyEdgeCacheHeaders } from '../../../lib/d1Catalog';
 import { SITE_URL, formatPrice, getHotelsByCountry, getHotelsByRegion } from '../../../lib/travel';
 import { resolveComparisonTarget } from '../../../lib/travelTools';
@@ -37,7 +39,7 @@ const schema = {
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </Fragment>
 
-  <section class="bg-ocean-950 py-10 text-white">
+  <section class="bg-ocean-950 py-10 text-white print:hidden">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <Breadcrumbs
         dark
@@ -57,7 +59,11 @@ const schema = {
   </section>
 
   <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-    <div class="overflow-hidden rounded-3xl border border-sand-200 bg-white shadow-sm">
+    <div class="mb-4 flex justify-end print:hidden">
+      <PrintResultButton />
+    </div>
+    <div class="print-result-area overflow-hidden rounded-3xl border border-sand-200 bg-white shadow-sm">
+      <PrintResultHeader title={`Reiseziel-Vergleich: ${left.name} vs. ${right.name}`} />
       <table class="w-full text-left text-sm">
         <thead class="bg-sand-50 text-xs font-extrabold uppercase tracking-wider text-ocean-900">
           <tr>
@@ -109,7 +115,7 @@ const schema = {
       </table>
     </div>
 
-    <div class="mt-12 grid gap-8 lg:grid-cols-2">
+    <div class="mt-12 grid gap-8 lg:grid-cols-2 print:hidden">
       <div>
         <h2 class="font-display text-xl font-extrabold text-ocean-950">Top-Hotels in {left.name}</h2>
         <div class="mt-4 grid gap-4">

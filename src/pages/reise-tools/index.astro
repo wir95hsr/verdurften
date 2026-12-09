@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
+import { SITE_URL } from '../../lib/travel';
+
+applyEdgeCacheHeaders(Astro.response);
+
+const groups = [
+  {
+    title: 'Urlaubs- & Zeitplanung',
+    tools: [
+      { href: '/brueckentage/', title: '📅 Brückentage-Rechner 2027 & 2028', desc: 'Mit wenig Urlaubstagen maximal frei haben inkl. .ics-Export.' },
+      { href: '/schulferien-rechner/', title: '🏫 Schulferien-Rechner 2027', desc: 'Alle Ferientermine nach Bundesland inkl. Spartipps.' },
+      { href: '/wo-ist-es-warm/', title: '☀️ Wo ist es warm?', desc: 'Monatsfinder nach Lufttemperatur, Wasser & Flugzeit.' },
+      { href: '/flugzeit-finder/', title: '✈️ Flugzeit-Finder', desc: 'Erreichbare Sonnenziele ab deinem Heimatflughafen.' },
+      { href: '/urlaubs-countdown/', title: '⏳ Urlaubs-Countdown', desc: 'Tage bis zum Abflug + To-Do-Timeline.' },
+    ],
+  },
+  {
+    title: 'Flug, Gepäck & Flughafen',
+    tools: [
+      { href: '/handgepaeck-check/', title: '🧳 Handgepäck-Maße-Checker', desc: 'Maße & Gewicht für Lufthansa, Ryanair, Eurowings & Co.' },
+      { href: '/flugverspaetung-rechner/', title: '💶 EU-Flugentschädigungs-Rechner', desc: '250 €, 400 € oder 600 € Anspruch bei Verspätung prüfen.' },
+      { href: '/parken-vs-bahn/', title: '🅿️ Parken vs. Zug zum Flug', desc: 'Auto + Parkgebühr vs. Rail&Fly direkt vergleichen.' },
+      { href: '/airline-sitzabstand/', title: '💺 Airline Sitzabstand-Vergleich', desc: 'Beinfreiheit, Breite & Bordservice der Ferienflieger.' },
+      { href: '/jetlag-rechner/', title: '😴 Jetlag-Planer', desc: 'Zeitverschiebung & Schlafplan für Fernreisen.' },
+    ],
+  },
+  {
+    title: 'Geld, Steuern & Preisvergleiche',
+    tools: [
+      { href: '/reisekosten-rechner/', title: '💰 Reisekosten-Rechner', desc: 'Gesamtbudget für Hotel, Flug, Essen & Ausflüge.' },
+      { href: '/all-inclusive-rechner/', title: '🍹 All-Inclusive-Rechner', desc: 'Wann lohnt sich All-Inclusive vs. Halbpension?' },
+      { href: '/trinkgeld-rechner/', title: '🪙 Trinkgeld-Rechner weltweit', desc: 'Angemessene Trinkgelder & Benimmregeln pro Land.' },
+      { href: '/waehrungs-spickzettel/', title: '💵 Währungs-Spickzettel', desc: 'Euro-Umrechnungstabelle für das Portemonnaie.' },
+      { href: '/touristensteuer-rechner/', title: '🏛️ Kurtaxe & Touristensteuer', desc: 'Vor Ort fällige City-Tax vorab berechnen.' },
+      { href: '/fruehbucher-vs-lastminute/', title: '🔥 Frühbucher vs. Last Minute', desc: 'Welche Buchungsstrategie spart wann am meisten?' },
+      { href: '/reisekasse-aufteilen/', title: '🤝 Gruppenurlaub-Kostenaufteiler', desc: 'Ausgaben zwischen Freunden fair ausgleichen.' },
+      { href: '/vergleich/', title: '⚖️ Reiseziel-Vergleich', desc: 'Zwei Urlaubsländer oder Regionen im 1:1-Duell.' },
+    ],
+  },
+  {
+    title: 'Strand, Dokumente & Vorbereitung',
+    tools: [
+      { href: '/wassertemperatur/', title: '🌊 Wassertemperatur-Finder', desc: 'Wo hat das Meer mindestens 23 °C oder 26 °C?' },
+      { href: '/sonnenschutz-rechner/', title: '🧴 Sonnenschutz-Rechner (LSF)', desc: 'Richtiger LSF nach Hauttyp und UV-Index.' },
+      { href: '/muecken-check/', title: '🦟 Mückenschutz-Check', desc: 'Saisonales Risiko & Schutzempfehlung nach Land.' },
+      { href: '/schneesicherheit/', title: '⛷️ Schneesicherheits-Finder', desc: 'Schneesichere Skigebiete in den Alpen.' },
+      { href: '/badewetter-check/', title: '🏄 Badewetter- & Wellen-Guide', desc: 'Ruhige Familienbuchten vs. Wind-/Surferküsten.' },
+      { href: '/einreise-check/', title: '🛂 Einreise- & Visum-Check', desc: 'Einreiseinfos, Währung & Strom für 69 Länder.' },
+      { href: '/reisepass-check/', title: '📘 Reisepass-Gültigkeits-Check', desc: 'Prüfen, ob dein Pass die Restgültigkeit erfüllt.' },
+      { href: '/packliste/', title: '🎒 Packlisten-Generator', desc: 'Abhakbare Urlaubs-Checkliste zum Ausdrucken.' },
+      { href: '/mietwagen-check/', title: '🚗 Mietwagen-Versicherungs-Check', desc: 'Selbstbeteiligung, Tankregelung & Kaution prüfen.' },
+      { href: '/roaming-check/', title: '📱 Roaming- & eSIM-Check', desc: 'EU-Roaming vs. teure Weltzonen sofort erkennen.' },
+      { href: '/hotelsterne-vergleich/', title: '⭐ Hotel-Sterne-Übersetzer', desc: 'Was 4★ in Spanien, Türkei & Ägypten bedeuten.' },
+    ],
+  },
+];
+
+const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Alle 29 kostenlosen Reise-Tools', url: `${SITE_URL}/reise-tools/` };
+---
+
+<BaseLayout
+  title="Alle 29 kostenlosen Reise-Tools & Urlaubsrechner | www.verduften.de"
+  description="Alle kostenlosen Reise-Tools auf verduften.de: Brückentage, Handgepäck, Flugentschädigung, Reisekosten, Wassertemperatur, Reisepass-Check & mehr."
+>
+  <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(schema)} /></Fragment>
+
+  <section class="bg-ocean-950 py-10 text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'Alle Reise-Tools' }]} />
+      <span class="mt-4 inline-flex rounded-full bg-mint-500 px-3 py-1 text-xs font-extrabold text-white">🧭 29 kostenlose Tools</span>
+      <h1 class="mt-3 font-display text-3xl font-extrabold sm:text-5xl">Alle Reise-Tools &amp; Urlaubsrechner</h1>
+      <p class="mt-3 max-w-3xl text-base text-white/85">Schnelle Helfer für Planung, Budget, Flug &amp; Strand — jedes Ergebnis lässt sich sauber mit dem verduften.de-Logo drucken oder als PDF speichern.</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
+    {groups.map((g) => (
+      <div>
+        <h2 class="font-display text-2xl font-extrabold text-ocean-950">{g.title}</h2>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {g.tools.map((t) => (
+            <a href={t.href} class="rounded-2xl border border-sand-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-coral-500">
+              <h3 class="font-display text-base font-extrabold text-ocean-950">{t.title}</h3>
+              <p class="mt-1.5 text-xs text-ocean-900/75">{t.desc}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+</BaseLayout>

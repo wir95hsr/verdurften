@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import HotelCard from '../../components/HotelCard.astro';
+import PrintResultHeader from '../../components/PrintResultHeader.astro';
+import PrintResultButton from '../../components/PrintResultButton.astro';
 import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
 import { SITE_URL, hotels } from '../../lib/travel';
 import { BRIDGE_OPPORTUNITIES, BUNDESLAENDER } from '../../lib/travelTools';
@@ -27,7 +29,7 @@ const appSchema = {
     <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
   </Fragment>
 
-  <section class="bg-ocean-950 py-10 text-white">
+  <section class="bg-ocean-950 py-10 text-white print:hidden">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <Breadcrumbs
         dark
@@ -50,7 +52,7 @@ const appSchema = {
   </section>
 
   <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-4 print:hidden">
       <div class="flex flex-wrap gap-2" id="bl-buttons">
         {BUNDESLAENDER.map((bl, idx) => (
           <button
@@ -67,14 +69,17 @@ const appSchema = {
         ))}
       </div>
 
-      <div class="flex gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button type="button" data-year="all" class="yr-btn cursor-pointer rounded-full bg-ocean-900 px-3.5 py-1.5 text-xs font-bold text-white">2027 &amp; 2028</button>
         <button type="button" data-year="2027" class="yr-btn cursor-pointer rounded-full border border-sand-200 bg-white px-3.5 py-1.5 text-xs font-bold text-ocean-900">2027</button>
         <button type="button" data-year="2028" class="yr-btn cursor-pointer rounded-full border border-sand-200 bg-white px-3.5 py-1.5 text-xs font-bold text-ocean-900">2028</button>
+        <PrintResultButton />
       </div>
     </div>
 
-    <div class="mt-8 grid gap-6 lg:grid-cols-2" id="bridge-grid">
+    <div class="print-result-area mt-8 rounded-3xl">
+      <PrintResultHeader title="Brückentage-Übersicht 2027 & 2028" />
+      <div class="grid gap-6 lg:grid-cols-2" id="bridge-grid">
       {BRIDGE_OPPORTUNITIES.map((opp) => (
         <article
           data-states={opp.states === 'all' ? 'all' : opp.states.join(',')}
@@ -110,7 +115,7 @@ const appSchema = {
             </div>
           </div>
 
-          <div class="mt-6 flex flex-wrap gap-2 border-t border-sand-100 pt-4">
+          <div class="mt-6 flex flex-wrap gap-2 border-t border-sand-100 pt-4 print:hidden">
             <a
               href="/pauschalreisen/"
               class="inline-flex flex-1 items-center justify-center rounded-xl bg-coral-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-coral-600"
@@ -138,9 +143,10 @@ const appSchema = {
           </div>
         </article>
       ))}
+      </div>
     </div>
 
-    <div class="mt-14">
+    <div class="mt-14 print:hidden">
       <h2 class="font-display text-2xl font-extrabold text-ocean-950">Beliebte Hotels für deinen Brückentag-Kurzurlaub</h2>
       <div class="mt-6 grid gap-6 md:grid-cols-3">
         {featuredHotels.map((hotel) => (

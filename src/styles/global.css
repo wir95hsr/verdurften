@@ -70,3 +70,32 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0b192c !important;
+  }
+
+  header,
+  footer,
+  #flucht-modus-modal,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .print-result-area {
+    background: #ffffff !important;
+    color: #0b192c !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  .print-result-area * {
+    color: #0b192c !important;
+  }
+}

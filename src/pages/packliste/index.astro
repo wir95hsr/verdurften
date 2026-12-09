@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PrintResultHeader from '../../components/PrintResultHeader.astro';
 import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
 import { SITE_URL } from '../../lib/travel';
 
@@ -47,7 +48,10 @@ const schema = {
       </div>
     </div>
 
-    <div id="pk-list" class="mt-8 grid gap-6 md:grid-cols-2"></div>
+    <div class="print-result-area mt-8 rounded-3xl">
+      <PrintResultHeader title="Persönliche Urlaubs-Packliste" />
+      <div id="pk-list" class="grid gap-6 md:grid-cols-2"></div>
+    </div>
   </section>
 
   <script is:inline>

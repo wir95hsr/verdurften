@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PrintResultHeader from '../../components/PrintResultHeader.astro';
+import PrintResultButton from '../../components/PrintResultButton.astro';
+import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
+import { SITE_URL } from '../../lib/travel';
+import { AIRLINE_SEATS } from '../../lib/travelToolsExtra';
+
+applyEdgeCacheHeaders(Astro.response);
+const schema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Airline Sitzabstand & Beinfreiheit', url: `${SITE_URL}/airline-sitzabstand/`, applicationCategory: 'TravelApplication' };
+---
+
+<BaseLayout
+  title="Airline Sitzabstand & Beinfreiheit im Vergleich | www.verduften.de"
+  description="Vergleiche Sitzabstand, Sitzbreite, Verpflegung und Bordunterhaltung bei Lufthansa, Condor, TUI fly, Eurowings, Ryanair & Emirates."
+>
+  <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(schema)} /></Fragment>
+
+  <section class="bg-ocean-950 py-10 text-white print:hidden">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'Reise-Tools', href: '/reise-tools/' }, { label: 'Sitzabstand-Vergleich' }]} />
+      <h1 class="mt-4 font-display text-3xl font-extrabold sm:text-5xl">Airline Sitzabstand &amp; Bordservice</h1>
+      <p class="mt-3 text-base text-white/85">Wo sitzt man am bequemsten? Alle wichtigen Ferienflieger und Linienairlines im Überblick.</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="mb-4 flex justify-end print:hidden"><PrintResultButton /></div>
+    <div class="print-result-area overflow-x-auto rounded-3xl border border-sand-200 bg-white p-4 shadow-sm sm:p-6">
+      <PrintResultHeader title="Airline Sitzabstand & Bordservice" />
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead class="bg-sand-50 text-xs font-extrabold uppercase text-ocean-900">
+          <tr>
+            <th class="px-4 py-3">Airline</th>
+            <th class="px-4 py-3">Sitzabstand</th>
+            <th class="px-4 py-3">Sitzbreite</th>
+            <th class="px-4 py-3">Verpflegung</th>
+            <th class="px-4 py-3">Entertainment</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-sand-100">
+          {AIRLINE_SEATS.map((s) => (
+            <tr>
+              <td class="px-4 py-3 font-bold text-ocean-950">{s.name}</td>
+              <td class="px-4 py-3 font-semibold">{s.pitchCm}</td>
+              <td class="px-4 py-3">{s.widthCm}</td>
+              <td class="px-4 py-3">{s.catering}</td>
+              <td class="px-4 py-3 text-ocean-900/75">{s.entertainment}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

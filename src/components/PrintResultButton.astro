@@ -1,0 +1,15 @@
+---
+interface Props {
+  label?: string;
+}
+
+const { label = '🖨️ Ergebnis drucken / als PDF speichern' } = Astro.props;
+---
+
+<button
+  type="button"
+  onclick="window.print()"
+  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-sand-200 bg-white px-4 py-2.5 text-xs font-bold text-ocean-900 transition hover:border-ocean-900/30 hover:bg-sand-50 print:hidden"
+>
+  {label}
+</button>

@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PrintResultHeader from '../../components/PrintResultHeader.astro';
+import PrintResultButton from '../../components/PrintResultButton.astro';
 import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
 import { SITE_URL } from '../../lib/travel';
 
@@ -22,7 +24,7 @@ const schema = {
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </Fragment>
 
-  <section class="bg-ocean-950 py-10 text-white">
+  <section class="bg-ocean-950 py-10 text-white print:hidden">
     <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
       <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'All-Inclusive-Rechner' }]} />
       <span class="mt-4 inline-flex rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold text-white">🍹 Verpflegungs-Check</span>
@@ -33,7 +35,7 @@ const schema = {
 
   <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
     <div class="grid gap-8 lg:grid-cols-2">
-      <div class="space-y-4 rounded-3xl border border-sand-200 bg-white p-6">
+      <div class="space-y-4 rounded-3xl border border-sand-200 bg-white p-6 print:hidden">
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
             <label for="ai-nights" class="block text-xs font-bold uppercase text-ocean-900/60">Reisedauer (Nächte)</label>
@@ -64,8 +66,9 @@ const schema = {
         </div>
       </div>
 
-      <div class="flex flex-col justify-between rounded-3xl border border-sand-200 bg-ocean-950 p-6 text-white">
+      <div class="print-result-area flex flex-col justify-between rounded-3xl border border-sand-200 bg-ocean-950 p-6 text-white">
         <div>
+          <PrintResultHeader title="All-Inclusive vs. Halbpension Ergebnis" />
           <span class="text-xs font-bold uppercase tracking-wider text-mint-400">Ergebnis</span>
           <h2 id="ai-verdict" class="mt-2 font-display text-2xl font-extrabold"></h2>
           <p id="ai-detail" class="mt-2 text-sm text-white/80"></p>
@@ -74,9 +77,12 @@ const schema = {
             <div class="flex justify-between"><span class="text-white/70">Geschätzte Einzelausgaben vor Ort</span><strong id="ai-onsite"></strong></div>
           </div>
         </div>
-        <a href="/all-inclusive/" class="mt-6 inline-flex items-center justify-center rounded-xl bg-coral-500 px-5 py-3 text-sm font-bold text-white hover:bg-coral-600">
-          Top All-Inclusive-Angebote ansehen →
-        </a>
+        <div class="mt-6 flex flex-col gap-2 print:hidden">
+          <a href="/all-inclusive/" class="inline-flex items-center justify-center rounded-xl bg-coral-500 px-5 py-3 text-sm font-bold text-white hover:bg-coral-600">
+            Top All-Inclusive-Angebote ansehen →
+          </a>
+          <PrintResultButton />
+        </div>
       </div>
     </div>
   </section>
