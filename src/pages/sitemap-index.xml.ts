@@ -17,6 +17,7 @@ export const GET: APIRoute = () => {
   const lastmod = new Date().toISOString().split('T')[0];
   const sitemaps: string[] = [
     `${SITE_URL}/sitemaps/sitemap-tools.xml`,
+    `${SITE_URL}/sitemaps/sitemap-bestenlisten.xml`,
   ];
 
   for (const type of SITEMAP_TYPES) {
