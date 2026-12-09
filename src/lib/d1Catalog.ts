@@ -1,4 +1,5 @@
 import {
+  enrichHotelSavings,
   getAllTargetDestinations,
   getCityBySlug,
   getCountryBySlug,
@@ -84,7 +85,7 @@ export async function resolveHotel(slug: string, db?: D1DatabaseLike): Promise<H
   if (db) {
     try {
       const row = await db.prepare('SELECT data FROM hotels WHERE slug = ? LIMIT 1').bind(slug).first<{ data: string }>();
-      if (row?.data) return JSON.parse(row.data) as Hotel;
+      if (row?.data) return enrichHotelSavings(JSON.parse(row.data) as Hotel);
     } catch {
       // Fallback to bundled catalog
     }
@@ -172,7 +173,7 @@ export async function resolveTopBargainHotels(
     for (const row of rows) {
       if (!row?.data) continue;
       try {
-        const hotel = JSON.parse(row.data) as Hotel;
+        const hotel = enrichHotelSavings(JSON.parse(row.data) as Hotel);
         if (isTopBargainHotel(hotel)) parsed.push(hotel);
       } catch {
         // Ignore malformed row

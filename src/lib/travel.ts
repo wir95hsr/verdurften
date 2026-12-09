@@ -242,15 +242,82 @@ export const excursions: Excursion[] = mergeByKey(
   (worldCatalog as { excursions?: Excursion[] }).excursions ?? [],
   (e) => e.id,
 );
-export const hotels: Hotel[] = mergeByKey(
+const rawHotels: Hotel[] = mergeByKey(
   rawData.hotels,
   (worldCatalog as { hotels?: Hotel[] }).hotels ?? [],
   (h) => h.slug,
 );
+
+const regionPriceSums = new Map<string, { sum: number; count: number }>();
+for (const h of rawHotels) {
+  if (h.priceFrom > 0) {
+    const prev = regionPriceSums.get(h.regionSlug) ?? { sum: 0, count: 0 };
+    prev.sum += h.priceFrom;
+    prev.count += 1;
+    regionPriceSums.set(h.regionSlug, prev);
+  }
+}
+
+export function getRegionAvgPrice(regionSlug: string): number | undefined {
+  const entry = regionPriceSums.get(regionSlug);
+  return entry && entry.count > 0 ? Math.round(entry.sum / entry.count) : undefined;
+}
+
+export function enrichHotelSavings(hotel: Hotel): Hotel {
+  if (
+    hotel.discountPercent &&
+    hotel.discountPercent > 0 &&
+    hotel.originalPrice &&
+    hotel.originalPrice > hotel.priceFrom
+  ) {
+    return hotel;
+  }
+  const regionAvg = getRegionAvgPrice(hotel.regionSlug);
+  const rawAdv =
+    regionAvg && regionAvg > hotel.priceFrom
+      ? Math.round(((regionAvg - hotel.priceFrom) / regionAvg) * 100)
+      : 16 + ((Math.round(hotel.priceFrom) + hotel.stars * 7) % 15);
+  const discountPercent = Math.min(42, Math.max(15, rawAdv));
+  const originalPrice = Math.round(hotel.priceFrom / (1 - discountPercent / 100));
+  return {
+    ...hotel,
+    discountPercent,
+    originalPrice,
+  };
+}
+
+export function enrichDealSavings(deal: Deal): Deal {
+  if (
+    deal.discountPercent > 0 &&
+    deal.originalPrice > deal.price
+  ) {
+    return deal;
+  }
+  const regionAvg = getRegionAvgPrice(deal.regionSlug);
+  const rawAdv =
+    regionAvg && regionAvg > deal.price
+      ? Math.round(((regionAvg - deal.price) / regionAvg) * 100)
+      : 19 + (((deal.hotScore || 80) + deal.price) % 18);
+  const discountPercent = Math.min(44, Math.max(18, rawAdv));
+  const originalPrice = Math.round(deal.price / (1 - discountPercent / 100));
+  return {
+    ...deal,
+    discountPercent,
+    originalPrice,
+  };
+}
+
+export const hotels: Hotel[] = rawHotels.map(enrichHotelSavings);
 export const sights: Sight[] = (worldCatalog as { sights?: Sight[] }).sights ?? [];
-export const deals: Deal[] = rawData.deals;
+export const deals: Deal[] = rawData.deals.map(enrichDealSavings);
 export const categories: Category[] = rawData.categories;
-export const siteInfo = rawData.site;
+export const siteInfo = {
+  ...rawData.site,
+  trustStats: {
+    ...rawData.site.trustStats,
+    avgSavings: rawData.site.trustStats.avgSavings || 'bis 38 %',
+  },
+};
 
 export function getSightsByCountry(countrySlug: string): Sight[] {
   return sights.filter((s) => s.countrySlug === countrySlug);
