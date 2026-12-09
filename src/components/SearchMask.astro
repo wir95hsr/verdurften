@@ -38,44 +38,49 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
   ]}
 >
   {isHero && (
-    <div class="mb-4 flex flex-col gap-3 border-b border-ocean-900/10 pb-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto" role="tablist" aria-label="Reisesparte wählen">
-        {heroSparten.map((sp, idx) => (
+    <div class="mb-4 border-b border-ocean-900/10 pb-3">
+      <div class="no-scrollbar flex items-center gap-2 overflow-x-auto" role="tablist" aria-label="Reisesparte oder KI-Suche wählen">
+        {heroSparten.slice(0, 1).map((sp) => (
           <button
             type="button"
             role="tab"
-            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-selected="true"
             data-sparte-tab={sp.slug}
             data-sparte-site={sp.site}
             data-sparte-path={sp.path}
-            class:list={[
-              'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition',
-              idx === 0
-                ? 'bg-ocean-900 text-white shadow-sm'
-                : 'bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600',
-            ]}
+            class="sparte-tab-btn shrink-0 cursor-pointer rounded-xl bg-ocean-900 px-3.5 py-2 font-display text-xs font-extrabold text-white shadow-sm transition"
           >
             {sp.icon} {sp.label}
           </button>
         ))}
-      </div>
 
-      <!-- Suchmodus-Wahl: Normale Suche vs. KI-Suche -->
-      <div class="inline-flex shrink-0 self-start rounded-xl border border-ocean-900/15 bg-sand-100 p-1 sm:self-auto" role="group" aria-label="Suchmodus wählen">
+        <!-- Prominenter KI-Suche Reiter -->
         <button
           type="button"
-          data-search-mode-btn="normal"
-          class="cursor-pointer rounded-lg bg-white px-3 py-1.5 font-display text-xs font-extrabold text-ocean-900 shadow-xs transition"
+          role="tab"
+          aria-selected="false"
+          data-ki-tab
+          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-coral-500/40 bg-gradient-to-r from-coral-50 to-amber-50 px-3.5 py-2 font-display text-xs font-extrabold text-coral-600 shadow-2xs transition hover:border-coral-500 hover:from-coral-500 hover:to-coral-600 hover:text-white"
         >
-          🔍 Normale Suche
+          <span>✨ KI-Suche</span>
+          <span class="rounded-full bg-coral-500 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">
+            Neu
+          </span>
         </button>
-        <button
-          type="button"
-          data-search-mode-btn="ki"
-          class="cursor-pointer rounded-lg px-3 py-1.5 font-display text-xs font-extrabold text-ocean-900/75 transition hover:text-coral-600"
-        >
-          ✨ KI-Suche
-        </button>
+
+        {heroSparten.slice(1).map((sp) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-sparte-tab={sp.slug}
+            data-sparte-site={sp.site}
+            data-sparte-path={sp.path}
+            class="sparte-tab-btn shrink-0 cursor-pointer rounded-xl bg-sand-100 px-3.5 py-2 font-display text-xs font-extrabold text-ocean-900/80 transition hover:bg-coral-50 hover:text-coral-600"
+          >
+            {sp.icon} {sp.label}
+          </button>
+        ))}
       </div>
     </div>
   )}
@@ -368,24 +373,30 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
         if (!heroForm) return;
 
         const kiForm = document.querySelector('form[data-ki-search-form]');
-        const modeBtns = document.querySelectorAll('[data-search-mode-btn]');
+        const kiTab = document.querySelector('[data-ki-tab]');
         const kiPromptInput = document.getElementById('hero-ki-prompt');
+        const sparteInput = heroForm.querySelector('[data-selected-sparte]');
+        const siteInput = heroForm.querySelector('[data-selected-site]');
+        const sparteTabs = document.querySelectorAll('[data-sparte-tab]');
+        let selectedPath = '/pauschalreisen/';
 
-        modeBtns.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const mode = btn.getAttribute('data-search-mode-btn');
-            const isKi = mode === 'ki';
-            if (kiForm) kiForm.classList.toggle('hidden', !isKi);
-            heroForm.classList.toggle('hidden', isKi);
-            modeBtns.forEach((b) => {
-              const active = b === btn;
-              b.className = active
-                ? 'cursor-pointer rounded-lg bg-white px-3 py-1.5 font-display text-xs font-extrabold text-ocean-900 shadow-xs transition'
-                : 'cursor-pointer rounded-lg px-3 py-1.5 font-display text-xs font-extrabold text-ocean-900/75 transition hover:text-coral-600';
-            });
-            if (isKi && kiPromptInput) kiPromptInput.focus();
+        function activateKiTab() {
+          if (kiForm) kiForm.classList.remove('hidden');
+          heroForm.classList.add('hidden');
+          sparteTabs.forEach((t) => {
+            t.setAttribute('aria-selected', 'false');
+            t.className = 'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600';
           });
-        });
+          if (kiTab) {
+            kiTab.setAttribute('aria-selected', 'true');
+            kiTab.className = 'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-ocean-900 to-coral-500 px-3.5 py-2 font-display text-xs font-extrabold text-white shadow-md transition';
+          }
+          if (kiPromptInput) kiPromptInput.focus();
+        }
+
+        if (kiTab) {
+          kiTab.addEventListener('click', activateKiTab);
+        }
 
         document.querySelectorAll('[data-ki-example]').forEach((chip) => {
           chip.addEventListener('click', () => {
@@ -395,13 +406,14 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
           });
         });
 
-        const sparteInput = heroForm.querySelector('[data-selected-sparte]');
-        const siteInput = heroForm.querySelector('[data-selected-site]');
-        const sparteTabs = document.querySelectorAll('[data-sparte-tab]');
-        let selectedPath = '/pauschalreisen/';
-
         sparteTabs.forEach((tab) => {
           tab.addEventListener('click', () => {
+            if (kiForm) kiForm.classList.add('hidden');
+            heroForm.classList.remove('hidden');
+            if (kiTab) {
+              kiTab.setAttribute('aria-selected', 'false');
+              kiTab.className = 'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-coral-500/40 bg-gradient-to-r from-coral-50 to-amber-50 px-3.5 py-2 font-display text-xs font-extrabold text-coral-600 shadow-2xs transition hover:border-coral-500 hover:from-coral-500 hover:to-coral-600 hover:text-white';
+            }
             const slug = tab.getAttribute('data-sparte-tab') || 'pauschalreisen';
             const site = tab.getAttribute('data-sparte-site') || 'pauschal';
             selectedPath = tab.getAttribute('data-sparte-path') || '/suche/';

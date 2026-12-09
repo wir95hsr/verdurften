@@ -430,9 +430,15 @@ const escapeDeals = deals
                   </div>
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                      <span class="rounded-md bg-mint-500 px-2 py-0.5 text-white">
-                        {formatPrice(savings)} gespart
-                      </span>
+                      {savings > 0 ? (
+                        <span class="rounded-md bg-mint-500 px-2 py-0.5 text-white">
+                          {formatPrice(savings)} gespart
+                        </span>
+                      ) : (
+                        <span class="rounded-md bg-coral-500 px-2 py-0.5 text-white">
+                          🔥 Top-Preis
+                        </span>
+                      )}
                       <span class="text-white/75">📍 {reg?.name}</span>
                       <span class="text-white/40">·</span>
                       <span class="text-mint-400">★ {hotel?.recommendationRate ?? 93} % Empf.</span>
@@ -448,7 +454,9 @@ const escapeDeals = deals
 
                 <div class="flex shrink-0 items-center justify-between gap-4 border-t border-dashed border-white/15 pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
                   <div class="sm:text-right">
-                    <span class="block text-[11px] text-white/50 line-through tabular-price">{formatPrice(deal.originalPrice)}</span>
+                    {savings > 0 && (
+                      <span class="block text-[11px] text-white/50 line-through tabular-price">{formatPrice(deal.originalPrice)}</span>
+                    )}
                     <span class="font-display text-2xl font-extrabold text-white tabular-price">ab {formatPrice(deal.price)}</span>
                     <span class="block text-[10px] text-white/60">p. P. inkl. Flug</span>
                   </div>
@@ -708,7 +716,7 @@ const escapeDeals = deals
                 <a href="${d.url}" class="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 transition hover:bg-coral-50">
                   <div class="min-w-0">
                     <div class="truncate text-xs font-bold text-ocean-900">🔥 ${escapeHtml(d.shortTitle)}</div>
-                    <div class="truncate text-[11px] text-ocean-900/60">${escapeHtml(d.regionName)} · ${escapeHtml(d.board)} · ${formatEur(d.originalPrice - d.price)} gespart</div>
+                    <div class="truncate text-[11px] text-ocean-900/60">${escapeHtml(d.regionName)} · ${escapeHtml(d.board)}${d.originalPrice > d.price ? ` · ${formatEur(d.originalPrice - d.price)} gespart` : ''}</div>
                   </div>
                   <span class="shrink-0 rounded-lg bg-coral-500 px-2 py-1 text-xs font-extrabold text-white">${formatEur(d.price)}</span>
                 </a>`

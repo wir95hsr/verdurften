@@ -161,9 +161,16 @@ const REASONS = [
       <h3 class="mt-4 font-display text-lg font-extrabold text-ocean-900">
         Vielen Dank für dein Feedback!
       </h3>
-      <p class="mt-1.5 text-sm text-ocean-900/70">
+      <p id="verduften-survey-success-text" class="mt-1.5 text-sm text-ocean-900/70">
         Deine Rückmeldung wurde erfolgreich übermittelt und hilft uns, verduften.de besser zu machen.
       </p>
+      <a
+        id="verduften-survey-mailto-fallback"
+        href="mailto:matthiashofmann@gmx.de"
+        class="mt-4 hidden inline-flex items-center justify-center rounded-xl border border-coral-500/35 bg-coral-50 px-4 py-2 text-xs font-extrabold text-coral-600 transition hover:bg-coral-500 hover:text-white"
+      >
+        ✉️ Zusätzlich direkt per E-Mail-Programm senden
+      </a>
       <button
         type="button"
         id="verduften-survey-done-close"
@@ -280,29 +287,50 @@ const REASONS = [
       let formSubmitOk = false;
       if (!emailedByServer) {
         try {
+          const fsData = new FormData();
+          fsData.append('_subject', 'verduften.de Umfrage: Was hält Kunden vom Buchen ab?');
+          fsData.append('_template', 'table');
+          fsData.append('_captcha', 'false');
+          fsData.append('Gruende', checked.length ? checked.join(' | ') : 'Keine Auswahl');
+          fsData.append('Nachricht', message || '(leer)');
+          fsData.append('Rueckfrage_Email', email || '(nicht angegeben)');
+          fsData.append('Seite', window.location.href);
+
           const fsRes = await fetch('https://formsubmit.co/ajax/matthiashofmann@gmx.de', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
-            body: JSON.stringify({
-              _subject: 'verduften.de Umfrage: Was hält Kunden vom Buchen ab?',
-              _template: 'table',
-              _captcha: 'false',
-              Gruende: checked.length ? checked.join(' | ') : 'Keine Auswahl',
-              Nachricht: message || '(leer)',
-              Rueckfrage_Email: email || '(nicht angegeben)',
-              Seite: window.location.href,
-            }),
+            headers: { Accept: 'application/json' },
+            body: fsData,
           });
-          formSubmitOk = fsRes.ok;
+          if (fsRes.ok) {
+            const fsJson = await fsRes.json();
+            formSubmitOk = fsJson && (fsJson.success === true || fsJson.success === 'true');
+          }
         } catch (_) {}
       }
 
       if (serverOk || formSubmitOk) {
         form.classList.add('hidden');
         if (successBox) successBox.classList.remove('hidden');
+        const mailtoBtn = document.getElementById('verduften-survey-mailto-fallback');
+        if (mailtoBtn && !emailedByServer && !formSubmitOk) {
+          const mailBody = [
+            'Hallo,',
+            '',
+            'hier ist mein Feedback zu verduften.de:',
+            'Gründe: ' + (checked.length ? checked.join(', ') : 'Keine Auswahl'),
+            'Nachricht: ' + (message || '(leer)'),
+            'E-Mail: ' + (email || '(nicht angegeben)'),
+            'Seite: ' + window.location.href,
+          ].join('\n');
+          mailtoBtn.setAttribute(
+            'href',
+            'mailto:matthiashofmann@gmx.de?subject=' +
+              encodeURIComponent('verduften.de Umfrage: Was hält Kunden vom Buchen ab?') +
+              '&body=' +
+              encodeURIComponent(mailBody),
+          );
+          mailtoBtn.classList.remove('hidden');
+        }
         hideBannerForDays(30);
       } else {
         if (errorBox) {

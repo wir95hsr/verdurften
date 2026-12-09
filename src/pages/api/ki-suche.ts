@@ -350,7 +350,7 @@ function scoreDeal(deal: Deal, intent: ParsedIntent) {
 function scoreHotel(hotel: Hotel, intent: ParsedIntent) {
   const country = getCountryBySlug(hotel.countrySlug);
   const region = getRegionOnlyBySlug(hotel.regionSlug);
-  const text = `${hotel.name} ${hotel.location} ${hotel.shortDescription} ${hotel.tags.join(' ')} ${hotel.highlights.join(' ')} ${hotel.boardTypes.join(' ')} ${country?.name ?? ''} ${region?.name ?? ''} ${region?.bestMonths ?? ''}`.toLowerCase();
+  const text = `${hotel.name} ${hotel.location} ${hotel.description} ${hotel.tags.join(' ')} ${hotel.highlights.join(' ')} ${hotel.boardTypes.join(' ')} ${country?.name ?? ''} ${region?.name ?? ''} ${region?.bestMonths ?? ''}`.toLowerCase();
 
   let score = hotel.recommendationRate * 0.25;
   const reasons: string[] = [];

@@ -19,10 +19,8 @@ interface RuntimeEnv {
     };
   };
   RESEND_API_KEY?: string;
+  WEB3FORMS_ACCESS_KEY?: string;
   SURVEY_FROM_EMAIL?: string;
-  EMAIL?: {
-    send(message: unknown): Promise<unknown>;
-  };
 }
 
 function cleanText(value: unknown, maxLen: number): string {
@@ -124,6 +122,63 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }
     } catch (err) {
       console.error('Resend fetch error:', err);
+    }
+  }
+
+  // 3. Send via Web3Forms if WEB3FORMS_ACCESS_KEY is configured
+  if (!emailed && env?.WEB3FORMS_ACCESS_KEY) {
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          access_key: env.WEB3FORMS_ACCESS_KEY,
+          subject,
+          from_name: 'verduften.de Umfrage',
+          Gruende: reasons.length > 0 ? reasons.join(' | ') : 'Keine Auswahl',
+          Nachricht: message || '(leer)',
+          Rueckfrage_Email: userEmail || '(nicht angegeben)',
+          Seite: pageUrl,
+        }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { success?: boolean };
+        if (json.success) emailed = true;
+      }
+    } catch (err) {
+      console.error('Web3Forms fetch error:', err);
+    }
+  }
+
+  // 4. Server-side FormSubmit attempt with verduften.de Origin/Referer
+  if (!emailed) {
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Origin: 'https://www.verduften.de',
+          Referer: pageUrl.startsWith('http') ? pageUrl : 'https://www.verduften.de/',
+        },
+        body: JSON.stringify({
+          _subject: subject,
+          _template: 'table',
+          _captcha: 'false',
+          Gruende: reasons.length > 0 ? reasons.join(' | ') : 'Keine Auswahl',
+          Nachricht: message || '(leer)',
+          Rueckfrage_Email: userEmail || '(nicht angegeben)',
+          Seite: pageUrl,
+        }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { success?: boolean | string };
+        if (json.success === true || json.success === 'true') {
+          emailed = true;
+        }
+      }
+    } catch (err) {
+      console.error('FormSubmit server error:', err);
     }
   }
 
