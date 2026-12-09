@@ -38,25 +38,45 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
   ]}
 >
   {isHero && (
-    <div class="no-scrollbar mb-4 flex items-center gap-1.5 overflow-x-auto border-b border-ocean-900/10 pb-3" role="tablist" aria-label="Reisesparte wählen">
-      {heroSparten.map((sp, idx) => (
+    <div class="mb-4 flex flex-col gap-3 border-b border-ocean-900/10 pb-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto" role="tablist" aria-label="Reisesparte wählen">
+        {heroSparten.map((sp, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-sparte-tab={sp.slug}
+            data-sparte-site={sp.site}
+            data-sparte-path={sp.path}
+            class:list={[
+              'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition',
+              idx === 0
+                ? 'bg-ocean-900 text-white shadow-sm'
+                : 'bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600',
+            ]}
+          >
+            {sp.icon} {sp.label}
+          </button>
+        ))}
+      </div>
+
+      <!-- Suchmodus-Wahl: Normale Suche vs. KI-Suche -->
+      <div class="inline-flex shrink-0 self-start rounded-xl border border-ocean-900/15 bg-sand-100 p-1 sm:self-auto" role="group" aria-label="Suchmodus wählen">
         <button
           type="button"
-          role="tab"
-          aria-selected={idx === 0 ? 'true' : 'false'}
-          data-sparte-tab={sp.slug}
-          data-sparte-site={sp.site}
-          data-sparte-path={sp.path}
-          class:list={[
-            'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition',
-            idx === 0
-              ? 'bg-ocean-900 text-white shadow-sm'
-              : 'bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600',
-          ]}
+          data-search-mode-btn="normal"
+          class="cursor-pointer rounded-lg bg-white px-3 py-1.5 font-display text-xs font-extrabold text-ocean-900 shadow-xs transition"
         >
-          {sp.icon} {sp.label}
+          🔍 Normale Suche
         </button>
-      ))}
+        <button
+          type="button"
+          data-search-mode-btn="ki"
+          class="cursor-pointer rounded-lg px-3 py-1.5 font-display text-xs font-extrabold text-ocean-900/75 transition hover:text-coral-600"
+        >
+          ✨ KI-Suche
+        </button>
+      </div>
     </div>
   )}
 
@@ -257,27 +277,123 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
         </div>
       )}
 
-      <button
-        type="submit"
-        class:list={[
-          'flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-md shadow-coral-500/25 transition hover:bg-coral-600 active:scale-[0.99]',
-          isHero ? 'h-12 w-full sm:w-auto sm:min-w-[210px]' : 'h-10 w-full px-3',
-        ]}
-      >
-        <span>Angebote finden</span>
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M5 12h14" />
-          <path d="m12 5 7 7-7 7" />
-        </svg>
-      </button>
+      <div class:list={[!isHero && 'flex items-center gap-1.5']}>
+        <button
+          type="submit"
+          class:list={[
+            'flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-md shadow-coral-500/25 transition hover:bg-coral-600 active:scale-[0.99]',
+            isHero ? 'h-12 w-full sm:w-auto sm:min-w-[210px]' : 'h-10 flex-1 px-3',
+          ]}
+        >
+          <span>Angebote finden</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+        {!isHero && (
+          <a
+            href="/suche/?mode=ki"
+            title="Zur KI-gestützten Reisesuche wechseln"
+            class="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl border border-ocean-900/15 bg-ocean-900 px-2.5 font-display text-xs font-extrabold text-white transition hover:bg-ocean-800"
+          >
+            <span>✨ KI</span>
+          </a>
+        )}
+      </div>
     </div>
   </form>
+
+  {isHero && (
+    <form
+      action="/suche/"
+      method="get"
+      data-ki-search-form
+      class="hidden space-y-4"
+      role="search"
+      aria-label="KI-gestützte Reisesuche"
+    >
+      <input type="hidden" name="mode" value="ki" />
+      <div>
+        <label for="hero-ki-prompt" class="mb-1.5 flex items-center gap-2 text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          <span>✨ Beschreibe deine Wunschreise in eigenen Worten</span>
+          <span class="rounded-full bg-mint-100 px-2 py-0.5 text-[10px] font-extrabold text-mint-700 normal-case">
+            KI-Reiseberater
+          </span>
+        </label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <input
+            id="hero-ki-prompt"
+            type="text"
+            name="prompt"
+            required
+            placeholder="z. B. 7 Tage im Oktober warm mit All Inclusive am Sandstrand unter 800 € ab Frankfurt…"
+            class="h-12 flex-1 rounded-xl border border-ocean-900/15 bg-sand-50/90 px-4 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 transition focus:border-coral-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coral-500/20"
+          />
+          <button
+            type="submit"
+            class="flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-ocean-900 to-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-[0.99]"
+          >
+            <span>✨ Mit KI finden</span>
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-extrabold tracking-wide text-ocean-900/65 uppercase">Beispiele:</span>
+        <button type="button" data-ki-example="7 Tage im Oktober warm mit All Inclusive unter 800 €" class="cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+          ☀️ Warm im Oktober unter 800 €
+        </button>
+        <button type="button" data-ki-example="Familienhotel mit Wasserrutschen und All Inclusive" class="cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+          👨‍👩‍👧‍👦 Familienhotel mit Wasserrutschen
+        </button>
+        <button type="button" data-ki-example="Adults Only Wellness Hotel 5 Sterne direkt am Meer" class="cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+          🧘 Adults Only Wellness 5★
+        </button>
+        <button type="button" data-ki-example="Günstiger Last Minute Urlaub ab München unter 600 €" class="cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+          🔥 Günstig ab München unter 600 €
+        </button>
+      </div>
+    </form>
+  )}
 
   {isHero && (
     <script is:inline>
       (function () {
         const heroForm = document.querySelector('form[data-hero-booking="1"]');
         if (!heroForm) return;
+
+        const kiForm = document.querySelector('form[data-ki-search-form]');
+        const modeBtns = document.querySelectorAll('[data-search-mode-btn]');
+        const kiPromptInput = document.getElementById('hero-ki-prompt');
+
+        modeBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.getAttribute('data-search-mode-btn');
+            const isKi = mode === 'ki';
+            if (kiForm) kiForm.classList.toggle('hidden', !isKi);
+            heroForm.classList.toggle('hidden', isKi);
+            modeBtns.forEach((b) => {
+              const active = b === btn;
+              b.className = active
+                ? 'cursor-pointer rounded-lg bg-white px-3 py-1.5 font-display text-xs font-extrabold text-ocean-900 shadow-xs transition'
+                : 'cursor-pointer rounded-lg px-3 py-1.5 font-display text-xs font-extrabold text-ocean-900/75 transition hover:text-coral-600';
+            });
+            if (isKi && kiPromptInput) kiPromptInput.focus();
+          });
+        });
+
+        document.querySelectorAll('[data-ki-example]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            if (!kiPromptInput) return;
+            kiPromptInput.value = chip.getAttribute('data-ki-example') || '';
+            kiPromptInput.focus();
+          });
+        });
 
         const sparteInput = heroForm.querySelector('[data-selected-sparte]');
         const siteInput = heroForm.querySelector('[data-selected-site]');

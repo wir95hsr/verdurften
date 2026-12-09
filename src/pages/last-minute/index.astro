@@ -1,9 +1,14 @@
 ---
 import ThemeLandingPage from '../../components/ThemeLandingPage.astro';
+import { applyEdgeCacheHeaders, getD1FromLocals, resolveTopBargainHotels } from '../../lib/d1Catalog';
+import { filterAndSortTopBargainHotels, filterAndSortTopDeals } from '../../lib/dealFilter';
 import { getLastMinuteDeals, getLastMinuteHotels } from '../../lib/travel';
 
-const matchingDeals = getLastMinuteDeals();
-const matchingHotels = getLastMinuteHotels();
+applyEdgeCacheHeaders(Astro.response);
+const db = getD1FromLocals(Astro.locals);
+const matchingDeals = filterAndSortTopDeals(getLastMinuteDeals());
+const liveTopHotels = await resolveTopBargainHotels(db, { limit: 60 });
+const matchingHotels = liveTopHotels ?? filterAndSortTopBargainHotels(getLastMinuteHotels());
 ---
 
 <ThemeLandingPage

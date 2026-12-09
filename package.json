@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "sync:specials": "node scripts/syncSpecialsData.mjs",
+    "sync:bargains": "node scripts/syncBargainsToD1.mjs --apply",
     "cf:dev": "wrangler dev",
     "cf:deploy": "astro build && wrangler deploy"
   },

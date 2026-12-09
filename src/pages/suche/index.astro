@@ -30,6 +30,16 @@ import { AIRPORTS } from '../../lib/travel';
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Suchmodus-Wahl: Normale Suche vs. KI-Suche -->
+        <div class="inline-flex rounded-xl border border-ocean-900/15 bg-sand-100 p-1 text-xs font-extrabold" role="group" aria-label="Suchmodus wählen">
+          <button type="button" data-page-mode="normal" class="page-mode-btn cursor-pointer rounded-lg bg-white px-3 py-1.5 text-ocean-900 shadow-xs transition">
+            🔍 Normale Suche
+          </button>
+          <button type="button" data-page-mode="ki" class="page-mode-btn cursor-pointer rounded-lg px-3 py-1.5 text-ocean-900/75 transition hover:text-coral-600">
+            ✨ KI-Suche
+          </button>
+        </div>
+
         <!-- Result Type Tabs -->
         <div class="inline-flex rounded-xl border border-ocean-900/10 bg-white p-1 text-xs font-bold">
           <button type="button" data-result-tab="alle" class="result-tab-btn cursor-pointer rounded-lg bg-ocean-900 px-3 py-1.5 text-white">
@@ -54,6 +64,64 @@ import { AIRPORTS } from '../../lib/travel';
           <option value="price-desc">Preis: Höchste zuerst</option>
           <option value="rating-desc">Bewertung: Beste zuerst</option>
         </select>
+      </div>
+    </div>
+
+    <!-- KI-Suche Panel -->
+    <div id="ki-search-panel" class="mt-5 hidden rounded-3xl border border-coral-500/25 bg-gradient-to-br from-ocean-900 via-ocean-900 to-ocean-800 p-5 text-white shadow-xl sm:p-6">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+            ✨ KI-Reiseberater
+          </span>
+          <h2 class="mt-2 font-display text-lg font-extrabold sm:text-xl">
+            Beschreibe deinen Traumurlaub in eigenen Worten
+          </h2>
+        </div>
+        <button
+          type="button"
+          id="ki-switch-normal"
+          class="self-start cursor-pointer rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20 sm:self-auto"
+        >
+          Zur normalen Suche wechseln
+        </button>
+      </div>
+
+      <form id="ki-page-form" class="mt-4 flex flex-col gap-3 sm:flex-row">
+        <input
+          id="ki-page-input"
+          type="text"
+          placeholder="z. B. 7 Tage im Oktober warm mit All Inclusive unter 800 € ab Frankfurt…"
+          class="h-12 flex-1 rounded-xl border border-white/20 bg-white px-4 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 focus:border-coral-400 focus:outline-none focus:ring-2 focus:ring-coral-400/30"
+        />
+        <button
+          type="submit"
+          id="ki-page-submit"
+          class="flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-md transition hover:bg-coral-600 disabled:opacity-60"
+        >
+          <span>✨ Angebote mit KI finden</span>
+        </button>
+      </form>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-bold text-white/70">Beispiele:</span>
+        <button type="button" data-ki-page-example="7 Tage im Oktober warm mit All Inclusive unter 800 €" class="cursor-pointer rounded-full border border-white/20 bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white/20">
+          ☀️ Warm im Oktober unter 800 €
+        </button>
+        <button type="button" data-ki-page-example="Familienhotel mit Wasserrutschen und All Inclusive" class="cursor-pointer rounded-full border border-white/20 bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white/20">
+          👨‍👩‍👧‍👦 Familie &amp; Wasserrutschen
+        </button>
+        <button type="button" data-ki-page-example="Adults Only Wellness 5 Sterne direkt am Strand" class="cursor-pointer rounded-full border border-white/20 bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white/20">
+          🧘 Adults Only Wellness 5★
+        </button>
+        <button type="button" data-ki-page-example="Günstiger Last Minute Urlaub ab München unter 600 €" class="cursor-pointer rounded-full border border-white/20 bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white/20">
+          🔥 Günstig ab München
+        </button>
+      </div>
+
+      <div id="ki-explanation-box" class="mt-4 hidden rounded-2xl border border-mint-400/35 bg-white/10 px-4 py-3 text-sm text-white/95">
+        <span class="font-extrabold text-mint-400">KI-Analyse:</span>
+        <span id="ki-explanation-text" class="ml-1"></span>
       </div>
     </div>
 
@@ -304,6 +372,12 @@ import { AIRPORTS } from '../../lib/travel';
           boards: params.get('board') ? [params.get('board')] : [],
           sort: 'popular',
           tab: 'alle',
+          kiMode: params.get('mode') === 'ki',
+          kiPrompt: (params.get('prompt') || '').trim(),
+          kiDealReasons: new Map(),
+          kiHotelReasons: new Map(),
+          kiDealOrder: new Map(),
+          kiHotelOrder: new Map(),
         };
 
         // Elements
@@ -490,6 +564,11 @@ import { AIRPORTS } from '../../lib/travel';
             });
 
           matchedDeals.sort((a, b) => {
+            if (state.kiMode && state.kiDealOrder.size > 0 && state.sort === 'popular') {
+              const idxA = state.kiDealOrder.has(a.slug) ? state.kiDealOrder.get(a.slug) : 9999;
+              const idxB = state.kiDealOrder.has(b.slug) ? state.kiDealOrder.get(b.slug) : 9999;
+              if (idxA !== idxB) return idxA - idxB;
+            }
             if (state.sort === 'price-asc') return a.adjustedPrice - b.adjustedPrice;
             if (state.sort === 'price-desc') return b.adjustedPrice - a.adjustedPrice;
             if (state.sort === 'rating-desc') return b.hotelRating - a.hotelRating;
@@ -513,6 +592,11 @@ import { AIRPORTS } from '../../lib/travel';
             });
 
           matchedHotels.sort((a, b) => {
+            if (state.kiMode && state.kiHotelOrder.size > 0 && state.sort === 'popular') {
+              const idxA = state.kiHotelOrder.has(a.slug) ? state.kiHotelOrder.get(a.slug) : 9999;
+              const idxB = state.kiHotelOrder.has(b.slug) ? state.kiHotelOrder.get(b.slug) : 9999;
+              if (idxA !== idxB) return idxA - idxB;
+            }
             if (state.sort === 'price-asc') return a.adjustedPrice - b.adjustedPrice;
             if (state.sort === 'price-desc') return b.adjustedPrice - a.adjustedPrice;
             if (state.sort === 'rating-desc') return b.rating - a.rating;
@@ -592,6 +676,7 @@ import { AIRPORTS } from '../../lib/travel';
                         <span class="rounded-lg bg-lagoon-50 px-2 py-1 text-lagoon-600">🍽️ ${esc(d.board)}</span>
                         <span class="rounded-lg bg-sand-100 px-2 py-1">✈️ Flug inkl.</span>
                       </div>
+                      ${state.kiMode && state.kiDealReasons.has(d.slug) ? `<div class="mt-2 rounded-lg bg-coral-50 px-2.5 py-1 text-[11px] font-bold text-coral-600">✨ ${esc(state.kiDealReasons.get(d.slug))}</div>` : ''}
                       <div class="mt-auto flex items-end justify-between gap-2 border-t border-ocean-900/10 pt-3.5">
                         <div>
                           <div class="font-display text-2xl font-extrabold text-ocean-900 tabular-price">ab ${fmt(d.adjustedPrice)} <span class="text-xs font-medium text-ocean-900/55">p. P.</span></div>
@@ -645,6 +730,7 @@ import { AIRPORTS } from '../../lib/travel';
                               .map((t) => `<span class="rounded-lg bg-sand-100 px-2 py-0.5 text-[11px] font-semibold text-ocean-900/75">${esc(t)}</span>`)
                               .join('')}
                           </div>
+                          ${state.kiMode && state.kiHotelReasons.has(h.slug) ? `<div class="mt-2.5 inline-block rounded-lg bg-coral-50 px-2.5 py-1 text-xs font-bold text-coral-600">✨ KI-Empfehlung: ${esc(state.kiHotelReasons.get(h.slug))}</div>` : ''}
                         </div>
                       </div>
                       <div class="flex flex-col justify-between border-t border-ocean-900/10 bg-sand-50/70 p-4 sm:p-5 md:col-span-3 md:border-l md:border-t-0">
@@ -769,8 +855,135 @@ import { AIRPORTS } from '../../lib/travel';
           });
         });
 
+        // KI-Suche Mode Controller
+        const kiPanel = document.getElementById('ki-search-panel');
+        const kiForm = document.getElementById('ki-page-form');
+        const kiInput = document.getElementById('ki-page-input');
+        const kiSubmit = document.getElementById('ki-page-submit');
+        const kiExplanationBox = document.getElementById('ki-explanation-box');
+        const kiExplanationText = document.getElementById('ki-explanation-text');
+        const kiSwitchNormal = document.getElementById('ki-switch-normal');
+        const pageModeBtns = document.querySelectorAll('[data-page-mode]');
+
+        function setKiMode(enabled) {
+          state.kiMode = enabled;
+          if (kiPanel) kiPanel.classList.toggle('hidden', !enabled);
+          pageModeBtns.forEach((btn) => {
+            const active = (btn.getAttribute('data-page-mode') === 'ki') === enabled;
+            btn.className = active
+              ? 'page-mode-btn cursor-pointer rounded-lg bg-white px-3 py-1.5 text-ocean-900 shadow-xs transition'
+              : 'page-mode-btn cursor-pointer rounded-lg px-3 py-1.5 text-ocean-900/75 transition hover:text-coral-600';
+          });
+          if (!enabled) {
+            state.kiDealReasons.clear();
+            state.kiHotelReasons.clear();
+            state.kiDealOrder.clear();
+            state.kiHotelOrder.clear();
+            if (kiExplanationBox) kiExplanationBox.classList.add('hidden');
+          }
+        }
+
+        async function runKiSearch(promptText) {
+          const clean = (promptText || '').trim();
+          if (!clean) return;
+          state.kiPrompt = clean;
+          if (kiInput) kiInput.value = clean;
+          if (kiSubmit) {
+            kiSubmit.disabled = true;
+            kiSubmit.innerHTML = '<span>✨ KI analysiert…</span>';
+          }
+          try {
+            const res = await fetch('/api/ki-suche/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ prompt: clean }),
+            });
+            const json = await res.json();
+            if (res.ok && json && json.ok) {
+              state.kiDealReasons.clear();
+              state.kiHotelReasons.clear();
+              state.kiDealOrder.clear();
+              state.kiHotelOrder.clear();
+
+              (json.dealMatches || []).forEach((m, idx) => {
+                state.kiDealOrder.set(m.slug, idx);
+                state.kiDealReasons.set(m.slug, m.reason);
+              });
+              (json.hotelMatches || []).forEach((m, idx) => {
+                state.kiHotelOrder.set(m.slug, idx);
+                state.kiHotelReasons.set(m.slug, m.reason);
+              });
+
+              const ef = json.extractedFilters || {};
+              state.q = ef.q || '';
+              state.maxPrice = ef.maxPrice || 2000;
+              state.minStars = ef.minStars || 0;
+              state.boards = ef.board ? [ef.board] : [];
+              state.days = ef.days || 7;
+              state.hasExplicitDays = Boolean(ef.days);
+              state.airport = ef.airport || '';
+              state.sort = 'popular';
+
+              if (kiExplanationBox && kiExplanationText) {
+                kiExplanationText.textContent = json.explanation || '';
+                kiExplanationBox.classList.remove('hidden');
+              }
+              syncControlsFromState();
+              render();
+            }
+          } catch (err) {
+            console.error('KI-Suche error:', err);
+          } finally {
+            if (kiSubmit) {
+              kiSubmit.disabled = false;
+              kiSubmit.innerHTML = '<span>✨ Angebote mit KI finden</span>';
+            }
+          }
+        }
+
+        pageModeBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const isKi = btn.getAttribute('data-page-mode') === 'ki';
+            setKiMode(isKi);
+            if (isKi && kiInput) kiInput.focus();
+            if (!isKi) render();
+          });
+        });
+
+        if (kiSwitchNormal) {
+          kiSwitchNormal.addEventListener('click', () => {
+            setKiMode(false);
+            render();
+          });
+        }
+
+        if (kiForm && kiInput) {
+          kiForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = kiInput.value.trim();
+            if (val) {
+              window.history.replaceState({}, '', `/suche/?mode=ki&prompt=${encodeURIComponent(val)}`);
+              runKiSearch(val);
+            }
+          });
+        }
+
+        document.querySelectorAll('[data-ki-page-example]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const example = chip.getAttribute('data-ki-page-example') || '';
+            if (kiInput) kiInput.value = example;
+            window.history.replaceState({}, '', `/suche/?mode=ki&prompt=${encodeURIComponent(example)}`);
+            runKiSearch(example);
+          });
+        });
+
         syncControlsFromState();
-        render();
+        setKiMode(state.kiMode);
+        if (state.kiMode && state.kiPrompt) {
+          runKiSearch(state.kiPrompt);
+        } else {
+          render();
+        }
       }
 
       if (document.readyState === 'loading') {

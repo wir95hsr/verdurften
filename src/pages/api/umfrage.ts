@@ -1,0 +1,144 @@
+import type { APIRoute } from 'astro';
+
+const RECIPIENT_EMAIL = 'matthiashofmann@gmx.de';
+
+interface SurveyPayload {
+  reasons?: string[];
+  message?: string;
+  email?: string;
+  pageUrl?: string;
+}
+
+interface RuntimeEnv {
+  DB?: {
+    prepare(query: string): {
+      run(): Promise<unknown>;
+      bind(...values: unknown[]): {
+        run(): Promise<unknown>;
+      };
+    };
+  };
+  RESEND_API_KEY?: string;
+  SURVEY_FROM_EMAIL?: string;
+  EMAIL?: {
+    send(message: unknown): Promise<unknown>;
+  };
+}
+
+function cleanText(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLen);
+}
+
+export const POST: APIRoute = async ({ request, locals }) => {
+  let body: SurveyPayload;
+  try {
+    body = (await request.json()) as SurveyPayload;
+  } catch {
+    return new Response(JSON.stringify({ ok: false, error: 'Ungültige Anfrage' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    });
+  }
+
+  const reasons = Array.isArray(body.reasons)
+    ? body.reasons
+        .filter((r): r is string => typeof r === 'string' && r.trim().length > 0)
+        .map((r) => r.trim().slice(0, 140))
+        .slice(0, 10)
+    : [];
+  const message = cleanText(body.message, 2000);
+  const userEmail = cleanText(body.email, 200);
+  const pageUrl = cleanText(body.pageUrl, 500) || 'https://www.verduften.de/';
+
+  if (reasons.length === 0 && !message) {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'Bitte wähle mindestens einen Grund aus oder schreibe eine kurze Nachricht.' }),
+      { status: 400, headers: { 'Content-Type': 'application/json; charset=utf-8' } },
+    );
+  }
+
+  const env = (locals as { runtime?: { env?: RuntimeEnv } })?.runtime?.env;
+  const createdAt = new Date().toISOString();
+  let savedToDb = false;
+  let emailed = false;
+
+  // 1. Persist in D1 so no feedback is ever lost
+  if (env?.DB) {
+    try {
+      await env.DB.prepare(
+        `CREATE TABLE IF NOT EXISTS survey_responses (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          created_at TEXT NOT NULL,
+          reasons TEXT NOT NULL,
+          message TEXT NOT NULL,
+          user_email TEXT NOT NULL,
+          page_url TEXT NOT NULL
+        )`,
+      ).run();
+
+      await env.DB.prepare(
+        `INSERT INTO survey_responses (created_at, reasons, message, user_email, page_url)
+         VALUES (?, ?, ?, ?, ?)`,
+      )
+        .bind(createdAt, JSON.stringify(reasons), message, userEmail, pageUrl)
+        .run();
+      savedToDb = true;
+    } catch (err) {
+      console.error('Survey D1 error:', err);
+    }
+  }
+
+  const subject = 'verduften.de Umfrage: Was hält Kunden vom Buchen ab?';
+  const textBody = [
+    'Neue Antwort aus der verduften.de Buchungs-Umfrage:',
+    '',
+    `Zeitpunkt: ${createdAt}`,
+    `Seite: ${pageUrl}`,
+    `Ausgewählte Gründe: ${reasons.length > 0 ? reasons.join(' | ') : 'Keine Auswahl'}`,
+    `Freitext: ${message || '(leer)'}`,
+    `Rückfrage-E-Mail: ${userEmail || '(nicht angegeben)'}`,
+  ].join('\n');
+
+  // 2. Send via Resend if RESEND_API_KEY is configured
+  if (!emailed && env?.RESEND_API_KEY) {
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: env.SURVEY_FROM_EMAIL || 'verduften.de Umfrage <onboarding@resend.dev>',
+          to: [RECIPIENT_EMAIL],
+          ...(userEmail ? { reply_to: userEmail } : {}),
+          subject,
+          text: textBody,
+        }),
+      });
+      if (res.ok) {
+        emailed = true;
+      } else {
+        console.error('Resend API error:', res.status, await res.text());
+      }
+    } catch (err) {
+      console.error('Resend fetch error:', err);
+    }
+  }
+
+  return new Response(
+    JSON.stringify({
+      ok: true,
+      savedToDb,
+      emailed,
+    }),
+    {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      },
+    },
+  );
+};

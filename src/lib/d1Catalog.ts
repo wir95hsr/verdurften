@@ -18,6 +18,7 @@ import {
   type Sight,
   type TargetDestination,
 } from './travel';
+import { filterAndSortTopBargainHotels, isTopBargainHotel } from './dealFilter';
 
 export interface D1DatabaseLike {
   prepare(query: string): {
@@ -33,10 +34,10 @@ export function getD1FromLocals(locals: unknown): D1DatabaseLike | undefined {
   return runtime?.env?.DB;
 }
 
-export function applyEdgeCacheHeaders(response: { headers: Headers }, maxAge = 3600, sMaxAge = 86400): void {
+export function applyEdgeCacheHeaders(response: { headers: Headers }, maxAge = 1800, sMaxAge = 3600): void {
   response.headers.set(
     'Cache-Control',
-    `public, max-age=${maxAge}, s-maxage=${sMaxAge}, stale-while-revalidate=604800`,
+    `public, max-age=${maxAge}, s-maxage=${sMaxAge}, stale-while-revalidate=7200`,
   );
 }
 
@@ -136,4 +137,49 @@ export function resolveDeal(slug: string): Deal | undefined {
 
 export function resolveTargetSights(dest: TargetDestination): Sight[] {
   return getSightsForTarget(dest);
+}
+
+/**
+ * Loads live-synced top bargain hotels from D1 (`city_slug = '__live__'`),
+ * strictly filtered to qualified top offers and sorted by bargain score.
+ */
+export async function resolveTopBargainHotels(
+  db?: D1DatabaseLike,
+  options?: { maxBudget?: number; limit?: number },
+): Promise<Hotel[] | undefined> {
+  if (!db) return undefined;
+  const limit = options?.limit ?? 120;
+  try {
+    const res =
+      options?.maxBudget && options.maxBudget > 0
+        ? await db
+            .prepare(
+              `SELECT data FROM hotels WHERE city_slug = '__live__' AND price_from > 0 AND price_from <= ? ORDER BY price_from ASC LIMIT ?`,
+            )
+            .bind(options.maxBudget, limit)
+            .all<{ data: string }>()
+        : await db
+            .prepare(
+              `SELECT data FROM hotels WHERE city_slug = '__live__' AND price_from > 0 ORDER BY price_from ASC LIMIT ?`,
+            )
+            .bind(limit)
+            .all<{ data: string }>();
+
+    const rows = res?.results ?? [];
+    if (rows.length === 0) return undefined;
+
+    const parsed: Hotel[] = [];
+    for (const row of rows) {
+      if (!row?.data) continue;
+      try {
+        const hotel = JSON.parse(row.data) as Hotel;
+        if (isTopBargainHotel(hotel)) parsed.push(hotel);
+      } catch {
+        // Ignore malformed row
+      }
+    }
+    return parsed.length > 0 ? filterAndSortTopBargainHotels(parsed) : undefined;
+  } catch {
+    return undefined;
+  }
 }

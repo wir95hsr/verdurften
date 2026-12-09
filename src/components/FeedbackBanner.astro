@@ -1,0 +1,319 @@
+---
+const REASONS = [
+  'Preise zu hoch / woanders günstiger gesehen',
+  'Passendes Reiseziel oder Hotel nicht gefunden',
+  'Unsicherheit bei Buchung / Vertrauen fehlt noch',
+  'Fehlende Infos zu Storno, Gepäck oder Zahlung',
+  'Seite unübersichtlich oder technische Probleme',
+  'Schaue mich nur um / buche erst später',
+];
+---
+
+<!-- Site-wide Booking Survey Banner -->
+<div
+  id="verduften-survey-banner"
+  class="print:hidden relative z-50 border-b border-coral-600/30 bg-gradient-to-r from-coral-500 via-coral-600 to-ocean-900 text-white"
+  role="region"
+  aria-label="Kurze Kundenumfrage"
+>
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-2 sm:px-6 lg:px-8">
+    <div class="flex min-w-0 flex-1 items-center gap-2.5 text-xs sm:text-sm">
+      <span class="hidden shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white sm:inline-block">
+        Umfrage
+      </span>
+      <p class="truncate font-semibold text-white">
+        Was hält dich davon ab, bei <span class="font-extrabold underline decoration-white/50 underline-offset-2">verduften.de</span> zu buchen?
+      </p>
+    </div>
+
+    <div class="flex shrink-0 items-center gap-2">
+      <button
+        type="button"
+        id="verduften-survey-open"
+        class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-ocean-900 shadow-sm transition hover:bg-sand-100"
+      >
+        <span>Kurz antworten</span>
+        <span aria-hidden="true">→</span>
+      </button>
+      <button
+        type="button"
+        id="verduften-survey-dismiss"
+        aria-label="Umfrage-Banner ausblenden"
+        class="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Survey Modal -->
+<div
+  id="verduften-survey-modal"
+  class="print:hidden fixed inset-0 z-[70] hidden items-center justify-center bg-ocean-950/70 p-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="verduften-survey-title"
+>
+  <div class="relative w-full max-w-lg overflow-hidden rounded-3xl border border-ocean-900/10 bg-white shadow-2xl">
+    <div class="bg-gradient-to-r from-ocean-900 to-ocean-800 px-6 py-5 text-white">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="inline-block rounded-full bg-coral-500 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+            20-Sekunden-Umfrage
+          </span>
+          <h2 id="verduften-survey-title" class="mt-2 font-display text-lg font-extrabold leading-snug sm:text-xl">
+            Was hält dich davon ab, bei verduften.de zu buchen?
+          </h2>
+        </div>
+        <button
+          type="button"
+          id="verduften-survey-close"
+          aria-label="Umfrage schließen"
+          class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="mt-1.5 text-xs text-white/80">
+        Dein ehrliches Feedback hilft uns enorm, die Seite und Angebote direkt zu verbessern.
+      </p>
+    </div>
+
+    <form id="verduften-survey-form" class="space-y-4 p-6">
+      <div>
+        <div class="mb-2 text-xs font-bold uppercase tracking-wider text-ocean-900/60">
+          Wähle alles, was zutrifft:
+        </div>
+        <div class="grid gap-2">
+          {REASONS.map((reason) => (
+            <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-ocean-900/12 bg-sand-50 px-3.5 py-2.5 text-sm font-medium text-ocean-900 transition hover:border-coral-500/50 hover:bg-coral-50/40 has-[:checked]:border-coral-500 has-[:checked]:bg-coral-50">
+              <input
+                type="checkbox"
+                name="reasons"
+                value={reason}
+                class="mt-0.5 h-4 w-4 shrink-0 accent-coral-500"
+              />
+              <span>{reason}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label for="verduften-survey-message" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ocean-900/60">
+          Was können wir konkret besser machen? (optional)
+        </label>
+        <textarea
+          id="verduften-survey-message"
+          name="message"
+          rows="3"
+          maxlength="2000"
+          placeholder="z. B. welches Reiseziel fehlt, was unklar war oder wo es hakt..."
+          class="w-full rounded-xl border border-ocean-900/15 bg-white px-3.5 py-2.5 text-sm text-ocean-900 placeholder:text-ocean-900/40 focus:border-coral-500 focus:outline-none focus:ring-2 focus:ring-coral-500/20"
+        ></textarea>
+      </div>
+
+      <div>
+        <label for="verduften-survey-email" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ocean-900/60">
+          Deine E-Mail für Rückfragen (optional)
+        </label>
+        <input
+          id="verduften-survey-email"
+          name="email"
+          type="email"
+          maxlength="200"
+          placeholder="name@beispiel.de"
+          class="w-full rounded-xl border border-ocean-900/15 bg-white px-3.5 py-2 text-sm text-ocean-900 placeholder:text-ocean-900/40 focus:border-coral-500 focus:outline-none focus:ring-2 focus:ring-coral-500/20"
+        />
+      </div>
+
+      <p id="verduften-survey-error" class="hidden rounded-xl bg-coral-50 px-3 py-2 text-xs font-semibold text-coral-600"></p>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          id="verduften-survey-cancel"
+          class="cursor-pointer rounded-xl px-4 py-2.5 text-sm font-bold text-ocean-900/70 transition hover:bg-sand-100"
+        >
+          Abbrechen
+        </button>
+        <button
+          type="submit"
+          id="verduften-survey-submit"
+          class="inline-flex cursor-pointer items-center justify-center rounded-xl bg-coral-500 px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-coral-600 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Feedback absenden
+        </button>
+      </div>
+    </form>
+
+    <div id="verduften-survey-success" class="hidden p-8 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-mint-100 text-mint-600">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      </div>
+      <h3 class="mt-4 font-display text-lg font-extrabold text-ocean-900">
+        Vielen Dank für dein Feedback!
+      </h3>
+      <p class="mt-1.5 text-sm text-ocean-900/70">
+        Deine Rückmeldung wurde erfolgreich übermittelt und hilft uns, verduften.de besser zu machen.
+      </p>
+      <button
+        type="button"
+        id="verduften-survey-done-close"
+        class="mt-5 inline-flex cursor-pointer items-center justify-center rounded-xl bg-ocean-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-ocean-800"
+      >
+        Zurück zur Seite
+      </button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const STORAGE_KEY = 'verduften_survey_hidden_until';
+    const banner = document.getElementById('verduften-survey-banner');
+    const modal = document.getElementById('verduften-survey-modal');
+    const openBtn = document.getElementById('verduften-survey-open');
+    const dismissBtn = document.getElementById('verduften-survey-dismiss');
+    const closeBtn = document.getElementById('verduften-survey-close');
+    const cancelBtn = document.getElementById('verduften-survey-cancel');
+    const doneCloseBtn = document.getElementById('verduften-survey-done-close');
+    const form = document.getElementById('verduften-survey-form');
+    const successBox = document.getElementById('verduften-survey-success');
+    const errorBox = document.getElementById('verduften-survey-error');
+    const submitBtn = document.getElementById('verduften-survey-submit');
+
+    if (!banner || !modal || !form) return;
+
+    try {
+      const hiddenUntil = Number(localStorage.getItem(STORAGE_KEY) || '0');
+      if (hiddenUntil > Date.now()) {
+        banner.classList.add('hidden');
+      }
+    } catch (_) {}
+
+    function hideBannerForDays(days) {
+      banner.classList.add('hidden');
+      try {
+        localStorage.setItem(STORAGE_KEY, String(Date.now() + days * 24 * 60 * 60 * 1000));
+      } catch (_) {}
+    }
+
+    function setModalOpen(open) {
+      modal.classList.toggle('hidden', !open);
+      modal.classList.toggle('flex', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    if (openBtn) openBtn.addEventListener('click', () => setModalOpen(true));
+    if (dismissBtn) dismissBtn.addEventListener('click', () => hideBannerForDays(7));
+    if (closeBtn) closeBtn.addEventListener('click', () => setModalOpen(false));
+    if (cancelBtn) cancelBtn.addEventListener('click', () => setModalOpen(false));
+    if (doneCloseBtn) doneCloseBtn.addEventListener('click', () => setModalOpen(false));
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) setModalOpen(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        setModalOpen(false);
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (errorBox) {
+        errorBox.classList.add('hidden');
+        errorBox.textContent = '';
+      }
+
+      const checked = Array.from(form.querySelectorAll('input[name="reasons"]:checked')).map((el) => el.value);
+      const messageEl = document.getElementById('verduften-survey-message');
+      const emailEl = document.getElementById('verduften-survey-email');
+      const message = messageEl ? messageEl.value.trim() : '';
+      const email = emailEl ? emailEl.value.trim() : '';
+
+      if (checked.length === 0 && !message) {
+        if (errorBox) {
+          errorBox.textContent = 'Bitte wähle mindestens einen Grund aus oder schreibe eine kurze Nachricht.';
+          errorBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Wird gesendet...';
+      }
+
+      const payload = {
+        reasons: checked,
+        message,
+        email,
+        pageUrl: window.location.href,
+      };
+
+      let emailedByServer = false;
+      let serverOk = false;
+
+      try {
+        const res = await fetch('/api/umfrage/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          serverOk = Boolean(data && data.ok);
+          emailedByServer = Boolean(data && data.emailed);
+        }
+      } catch (_) {}
+
+      let formSubmitOk = false;
+      if (!emailedByServer) {
+        try {
+          const fsRes = await fetch('https://formsubmit.co/ajax/matthiashofmann@gmx.de', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              _subject: 'verduften.de Umfrage: Was hält Kunden vom Buchen ab?',
+              _template: 'table',
+              _captcha: 'false',
+              Gruende: checked.length ? checked.join(' | ') : 'Keine Auswahl',
+              Nachricht: message || '(leer)',
+              Rueckfrage_Email: email || '(nicht angegeben)',
+              Seite: window.location.href,
+            }),
+          });
+          formSubmitOk = fsRes.ok;
+        } catch (_) {}
+      }
+
+      if (serverOk || formSubmitOk) {
+        form.classList.add('hidden');
+        if (successBox) successBox.classList.remove('hidden');
+        hideBannerForDays(30);
+      } else {
+        if (errorBox) {
+          errorBox.textContent = 'Senden fehlgeschlagen. Bitte versuche es gleich noch einmal.';
+          errorBox.classList.remove('hidden');
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Feedback absenden';
+        }
+      }
+    });
+  })();
+</script>

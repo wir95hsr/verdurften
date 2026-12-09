@@ -10,6 +10,9 @@ export default defineConfig({
       enabled: true,
     },
     imageService: 'passthrough',
+    workerEntryPoint: {
+      path: 'src/worker.ts',
+    },
   }),
   trailingSlash: 'always',
   build: {

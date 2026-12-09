@@ -31,10 +31,16 @@
   --color-lagoon-100: #d8f8ec;
   --color-lagoon-50: #eefcf7;
 
-  /* Clean Pure White / Cool Light Gray Canvas (#F8FAFC) */
-  --color-sand-50: #f8fafc;
-  --color-sand-100: #f1f5f9;
-  --color-sand-200: #e2e8f0;
+  /* Sonniges Urlaubsgold & Himmelblau für ab-in-den-urlaub.de Feeling */
+  --color-sun-400: #fbbf24;
+  --color-sun-500: #f59e0b;
+  --color-azure-500: #0ea5e9;
+  --color-azure-600: #0284c7;
+
+  /* Warmer Sonnen-Sand Canvas (#FFFDF8) statt kaltem Grau */
+  --color-sand-50: #fffdf8;
+  --color-sand-100: #f8f5ee;
+  --color-sand-200: #ebe5d8;
 }
 
 @layer base {
@@ -42,6 +48,11 @@
     scroll-behavior: smooth;
     background-color: var(--color-sand-50);
     color: var(--color-ocean-900);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {

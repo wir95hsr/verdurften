@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import HotelCard from '../../components/HotelCard.astro';
 import DealCard from '../../components/DealCard.astro';
-import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
+import { applyEdgeCacheHeaders, getD1FromLocals, resolveTopBargainHotels } from '../../lib/d1Catalog';
+import { filterAndSortTopBargainHotels, filterAndSortTopDeals } from '../../lib/dealFilter';
 import { SITE_URL, deals, formatPrice, hotels } from '../../lib/travel';
 
 const ALLOWED_BUDGETS = new Set([300, 400, 500, 750]);
@@ -12,15 +13,14 @@ if (!ALLOWED_BUDGETS.has(budgetNum)) {
   return new Response('Budget-Seite nicht gefunden', { status: 404 });
 }
 applyEdgeCacheHeaders(Astro.response);
+const db = getD1FromLocals(Astro.locals);
 
-const matchingDeals = deals
-  .filter((d) => d.price <= budgetNum)
-  .sort((a, b) => a.price - b.price || b.hotScore - a.hotScore);
+const matchingDeals = filterAndSortTopDeals(deals.filter((d) => d.price <= budgetNum));
 
-const matchingHotels = hotels
-  .filter((h) => h.priceFrom <= budgetNum)
-  .sort((a, b) => b.rating - a.rating || a.priceFrom - b.priceFrom)
-  .slice(0, 24);
+const liveBudgetHotels = await resolveTopBargainHotels(db, { maxBudget: budgetNum, limit: 24 });
+const matchingHotels = (
+  liveBudgetHotels ?? filterAndSortTopBargainHotels(hotels.filter((h) => h.priceFrom <= budgetNum))
+).slice(0, 24);
 
 const schema = {
   '@context': 'https://schema.org',

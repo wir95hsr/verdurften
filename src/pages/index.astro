@@ -4,6 +4,8 @@ import SearchMask from '../components/SearchMask.astro';
 import DealCard from '../components/DealCard.astro';
 import HotelCard from '../components/HotelCard.astro';
 import { SPARTEN } from '../utils/travianet';
+import { applyEdgeCacheHeaders, getD1FromLocals, resolveTopBargainHotels } from '../lib/d1Catalog';
+import { filterAndSortTopBargainHotels, filterAndSortTopDeals } from '../lib/dealFilter';
 import {
   GERMAN_AIRPORTS,
   SEO_THEMES,
@@ -24,12 +26,13 @@ import {
   siteInfo,
 } from '../lib/travel';
 
-const topDeal = deals[0];
+applyEdgeCacheHeaders(Astro.response);
+const db = getD1FromLocals(Astro.locals);
+const sortedDeals = filterAndSortTopDeals(deals);
+const topDeal = sortedDeals[0] ?? deals[0];
 const topDealHotel = getHotelBySlug(topDeal.hotelSlug);
-const sortedDeals = [...deals].sort((a, b) => b.hotScore - a.hotScore);
-const featuredHotels = [...hotels]
-  .sort((a, b) => b.rating - a.rating || b.recommendationRate - a.recommendationRate)
-  .slice(0, 6);
+const liveTopHotels = await resolveTopBargainHotels(db, { limit: 60 });
+const featuredHotels = (liveTopHotels ?? filterAndSortTopBargainHotels(hotels)).slice(0, 6);
 
 const themeCards = [
   {
@@ -213,82 +216,81 @@ const popularExcursionGuides = [
   description={siteInfo.description}
   showCompactSearch={false}
 >
-  <!-- HERO SECTION with Own Brand Identity, High-Contrast Spotlight Card & SearchMask -->
-  <section class="relative overflow-hidden bg-ocean-950 text-white">
+  <!-- HERO SECTION: Sonnige Urlaubsstimmung wie ab-in-den-urlaub.de -->
+  <section class="relative overflow-hidden bg-sky-900 text-white">
     <img
       src="/images/mallorca.jpg"
-      alt="Sonnenverwöhnte Mittelmeerküste"
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
+      alt="Sonnenverwöhnte Mittelmeerküste mit türkisblauem Meer"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90 saturate-125" loading="eager" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
     />
-    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-ocean-950/80 via-ocean-950/65 to-ocean-950/95" />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-sky-950/60 via-sky-900/35 to-sky-950/75" />
 
-    <div class="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:px-8 lg:pb-20 lg:pt-16">
+    <div class="relative mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 lg:px-8 lg:pb-16 lg:pt-14">
       <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
         <!-- Hero Left Copy -->
         <div class="lg:col-span-7">
-          <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-amber-300 backdrop-blur-sm">
-            <span>✓ Dein Online-Reiseportal · Direkt online buchen</span>
-            <span class="h-1 w-1 rounded-full bg-white/40"></span>
-            <span class="text-white/90">Ø {siteInfo.trustStats.avgSavings} Sparpotenzial</span>
+          <div class="inline-flex items-center gap-2 rounded-full border border-amber-300/50 bg-amber-400 px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-ocean-950 shadow-md">
+            <span>☀️ Raus in die Sonne · Direkt online buchen</span>
+            <span class="h-1 w-1 rounded-full bg-ocean-950/40"></span>
+            <span>Ø {siteInfo.trustStats.avgSavings} Urlaubs-Ersparnis</span>
           </div>
 
-          <h1 class="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Schluss mit Alltag. <span class="bg-gradient-to-r from-coral-400 via-coral-500 to-mint-400 bg-clip-text text-transparent">Einfach verduften.</span>
+          <h1 class="mt-5 font-display text-4xl font-extrabold tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl">
+            Ab in die Sonne. <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-coral-400 bg-clip-text text-transparent">Einfach verduften!</span>
           </h1>
 
-          <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg">
-            Handverlesene Pauschalreisen &amp; Last-Minute-Fluchten zum Direktpreis – alle großen Veranstalter im echten Preis-Check.
+          <p class="mt-4 max-w-2xl text-base font-medium leading-relaxed text-white drop-shadow-sm sm:text-lg">
+            Türkisblaues Meer, warmer Sandstrand &amp; All-Inclusive-Komfort: Vergleiche tausende Traumreisen aller Top-Veranstalter zum sofortigen Online-Bestpreis.
           </p>
 
           <!-- Theme Quick Links -->
-          <div class="mt-6 flex flex-wrap gap-2.5 text-xs font-semibold text-white/90">
-            <a href="/pauschalreisen/" class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+          <div class="mt-6 flex flex-wrap gap-2.5 text-xs font-bold text-white">
+            <a href="/pauschalreisen/" class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-ocean-950/45 px-3.5 py-2 backdrop-blur-md transition hover:border-amber-300 hover:bg-coral-500">
               ✈️ Pauschalreisen
             </a>
-            <a href="/last-minute/" class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+            <a href="/last-minute/" class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-ocean-950/45 px-3.5 py-2 backdrop-blur-md transition hover:border-amber-300 hover:bg-coral-500">
               🔥 Last Minute
             </a>
-            <a href="/all-inclusive/" class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+            <a href="/all-inclusive/" class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-ocean-950/45 px-3.5 py-2 backdrop-blur-md transition hover:border-amber-300 hover:bg-coral-500">
               🍹 All Inclusive
             </a>
-            <a href="/familienurlaub/" class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+            <a href="/familienurlaub/" class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-ocean-950/45 px-3.5 py-2 backdrop-blur-md transition hover:border-amber-300 hover:bg-coral-500">
               👨‍👩‍👧‍👦 Familienurlaub
             </a>
-            <a href="/adults-only/" class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-coral-500">
+            <a href="/adults-only/" class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-ocean-950/45 px-3.5 py-2 backdrop-blur-md transition hover:border-amber-300 hover:bg-coral-500">
               🌅 Adults Only
             </a>
           </div>
         </div>
 
-        <!-- Hero Right: High-Contrast Top-Deal Spotlight Card -->
+        <!-- Hero Right: Bright Sunny Top-Deal Spotlight Card -->
         <div class="lg:col-span-5">
           <a
             href={`/deal/${topDeal.slug}/`}
-            class="group block overflow-hidden rounded-3xl border border-white/20 bg-ocean-950/80 p-3 shadow-2xl backdrop-blur-md transition hover:border-coral-400/60"
+            class="group block overflow-hidden rounded-3xl border-2 border-amber-300/70 bg-white p-3 text-ocean-900 shadow-2xl transition hover:-translate-y-0.5 hover:border-amber-400"
           >
-            <div class="relative aspect-[16/10] overflow-hidden rounded-2xl bg-ocean-950">
+            <div class="relative aspect-[16/10] overflow-hidden rounded-2xl bg-sky-900">
               <img
                 src={topDeal.image}
                 alt={topDeal.shortTitle}
-                class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="eager" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
               />
-              <!-- Strengthened multi-stop bottom gradient for razor-sharp WCAG AAA contrast -->
-              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/85 via-50% to-ocean-950/20" />
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950/80 via-ocean-950/20 to-transparent" />
 
               <div class="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
-                <span class="rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold text-white shadow-md">
-                  🏆 {topDeal.badge}
+                <span class="rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-ocean-950 shadow-md">
+                  ☀️ {topDeal.badge}
                 </span>
-                <span class="inline-flex -rotate-2 items-center rounded-lg bg-mint-500 px-2.5 py-1 font-display text-xs font-extrabold text-white shadow-lg ring-1 ring-white/25">
+                <span class="inline-flex -rotate-2 items-center rounded-lg bg-coral-500 px-2.5 py-1 font-display text-xs font-extrabold text-white shadow-lg ring-1 ring-white/40">
                   {formatPrice(topDeal.originalPrice - topDeal.price)} gespart
                 </span>
               </div>
 
               <div class="absolute inset-x-0 bottom-0 p-4">
-                <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-ocean-950/90 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/20 backdrop-blur-sm">
-                  <span class="text-mint-400">★ {topDealHotel?.recommendationRate ?? 97} % Weiterempfehlung</span>
+                <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-ocean-950/80 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                  <span class="text-amber-300">★ {topDealHotel?.recommendationRate ?? 97} % Empfehlung</span>
                   <span class="text-white/40">·</span>
-                  <span class="text-white">{topDeal.nights} Nächte</span>
+                  <span>{topDeal.nights} Nächte</span>
                   <span class="text-white/40">·</span>
                   <span class="text-mint-400">{topDeal.board}</span>
                 </div>
@@ -298,23 +300,23 @@ const popularExcursionGuides = [
               </div>
             </div>
 
-            <div class="mt-3 flex items-end justify-between gap-3 border-t-2 border-dashed border-white/20 px-2 pb-1 pt-3">
+            <div class="mt-3 flex items-end justify-between gap-3 border-t-2 border-dashed border-sand-200 px-2 pb-1 pt-3">
               <div>
                 <div class="flex items-center gap-2 text-xs">
-                  <span class="text-white/60 line-through tabular-price">{formatPrice(topDeal.originalPrice)}</span>
-                  <span class="font-bold text-mint-400">
+                  <span class="text-ocean-900/45 line-through tabular-price">{formatPrice(topDeal.originalPrice)}</span>
+                  <span class="font-bold text-mint-600">
                     nur {formatPrice(Math.round(topDeal.price / Math.max(1, topDeal.nights)))} / Nacht inkl. Flug
                   </span>
                 </div>
-                <div class="font-display text-2xl font-extrabold text-white tabular-price">
+                <div class="font-display text-2xl font-extrabold text-ocean-900 tabular-price">
                   ab {formatPrice(topDeal.price)}
                 </div>
-                <span class="block text-[11px] font-medium text-white/75">
+                <span class="block text-[11px] font-semibold text-ocean-900/60">
                   p. P. inkl. Flug · Direkt online buchen
                 </span>
               </div>
-              <span class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-coral-500 px-4 py-2.5 font-display text-sm font-extrabold text-white shadow-md transition group-hover:bg-coral-400">
-                Jetzt verduften →
+              <span class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-coral-500 px-4 py-2.5 font-display text-sm font-extrabold text-white shadow-md transition group-hover:bg-coral-600">
+                Zum Sonnen-Deal →
               </span>
             </div>
           </a>
@@ -322,8 +324,38 @@ const popularExcursionGuides = [
       </div>
 
       <!-- Global Hero SearchMask -->
-      <div class="mt-10">
+      <div class="mt-9">
         <SearchMask variant="hero" />
+      </div>
+    </div>
+  </section>
+
+  <!-- SONNIGE URLAUBSSTIMMUNG: Beliebte Sonnenziele & Temperaturen -->
+  <section class="border-b border-sand-200 bg-gradient-to-r from-amber-50 via-white to-sky-50 py-4">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ocean-900/75">
+        <span class="text-base">🌴</span>
+        <span>Jetzt Urlaubsstimmung tanken:</span>
+      </div>
+      <div class="no-scrollbar flex items-center gap-2 overflow-x-auto text-xs font-bold">
+        <a href="/urlaub/spanien/mallorca/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
+          🇪🇸 Mallorca <span class="text-amber-600">· ☀️ 27 °C</span>
+        </a>
+        <a href="/urlaub/griechenland/kreta/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
+          🇬🇷 Kreta <span class="text-amber-600">· ☀️ 29 °C</span>
+        </a>
+        <a href="/urlaub/aegypten/hurghada/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
+          🇪🇬 Hurghada <span class="text-amber-600">· ☀️ 31 °C</span>
+        </a>
+        <a href="/urlaub/tuerkei/tuerkische-riviera/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
+          🇹🇷 Türkische Riviera <span class="text-amber-600">· ☀️ 28 °C</span>
+        </a>
+        <a href="/urlaub/spanien/kanaren/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
+          🏝️ Kanaren <span class="text-amber-600">· ☀️ 25 °C</span>
+        </a>
+        <a href="/urlaub/malediven/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
+          🇲🇻 Malediven <span class="text-amber-600">· ☀️ 30 °C</span>
+        </a>
       </div>
     </div>
   </section>

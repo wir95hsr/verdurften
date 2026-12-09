@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
+import FeedbackBanner from '../components/FeedbackBanner.astro';
 import SearchMask from '../components/SearchMask.astro';
 import Footer from '../components/Footer.astro';
 import {
@@ -104,6 +105,7 @@ const escapeDeals = deals
     </script>
   </head>
   <body class="flex min-h-screen flex-col bg-sand-50 font-sans text-ocean-900 antialiased selection:bg-coral-500 selection:text-white">
+    <FeedbackBanner />
     <!-- Top Trust USP Bar -->
     <div class="bg-ocean-900 text-xs text-white/95">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
@@ -122,11 +124,26 @@ const escapeDeals = deals
 
     <!-- Main Sticky Navigation -->
     <header class="sticky top-0 z-40 border-b border-ocean-900/10 bg-white/95 backdrop-blur-md">
-      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-        <!-- Custom SVG Windswept Wordmark Logo -->
-        <a href="/" class="flex shrink-0 items-center transition hover:opacity-90" aria-label="www.verduften.de Startseite">
-          <BrandLogo />
-        </a>
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+        <!-- Left: Mobile Menu Button (on <lg) + Custom SVG Windswept Wordmark Logo -->
+        <div class="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            aria-label="Menü öffnen"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-ocean-900/15 text-ocean-900 transition hover:bg-sand-100 sm:h-10 sm:w-10 lg:hidden"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <a href="/" class="flex shrink-0 items-center transition hover:opacity-90" aria-label="www.verduften.de Startseite">
+            <BrandLogo />
+          </a>
+        </div>
 
         <!-- Desktop Navigation -->
         <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Hauptnavigation">
@@ -290,32 +307,35 @@ const escapeDeals = deals
             aria-haspopup="dialog"
             aria-expanded="false"
             aria-controls="flucht-modus-modal"
-            class="group inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-ocean-900 px-3.5 py-2 font-display text-xs font-extrabold tracking-wide text-white shadow-md shadow-ocean-900/20 ring-1 ring-coral-500/40 transition hover:bg-coral-500 hover:shadow-coral-500/30 active:scale-[0.98] sm:text-sm"
+            class="group inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-ocean-900 px-2.5 py-1.5 font-display text-[11px] font-extrabold tracking-wide text-white shadow-md shadow-ocean-900/20 ring-1 ring-coral-500/40 transition hover:bg-coral-500 hover:shadow-coral-500/30 active:scale-[0.98] sm:gap-2 sm:px-3.5 sm:py-2 sm:text-sm"
           >
-            <span class="relative flex h-2.5 w-2.5">
+            <span class="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5">
               <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-coral-400 opacity-75"></span>
-              <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-coral-500 group-hover:bg-white"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-coral-500 group-hover:bg-white sm:h-2.5 sm:w-2.5"></span>
             </span>
             <span>FLUCHT-MODUS</span>
           </button>
-
-          <!-- Mobile menu button -->
-          <button
-            type="button"
-            id="mobile-menu-btn"
-            aria-label="Menü öffnen"
-            aria-expanded="false"
-            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-ocean-900/15 text-ocean-900 lg:hidden"
-          >
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
         </div>
       </div>
+    </header>
 
-      <!-- Mobile Navigation Drawer -->
-      <div id="mobile-menu" class="hidden max-h-[80vh] overflow-y-auto border-t border-ocean-900/10 bg-white px-4 py-4 lg:hidden">
+    <!-- Mobile Navigation Left Drawer -->
+    <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Mobile Navigation" class="fixed inset-0 z-50 hidden lg:hidden">
+      <div id="mobile-menu-backdrop" class="fixed inset-0 bg-ocean-950/60 backdrop-blur-xs"></div>
+      <nav aria-label="Mobile Hauptnavigation" class="relative z-10 flex h-full w-80 max-w-[85vw] flex-col overflow-y-auto bg-white px-4 py-4 shadow-2xl">
+        <div class="mb-3 flex items-center justify-between border-b border-ocean-900/10 pb-3">
+          <a href="/" class="flex items-center" aria-label="www.verduften.de Startseite">
+            <BrandLogo compact={true} />
+          </a>
+          <button
+            type="button"
+            id="mobile-menu-close"
+            aria-label="Menü schließen"
+            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-ocean-900/15 text-lg font-bold text-ocean-900 transition hover:bg-sand-100"
+          >
+            ×
+          </button>
+        </div>
         <div class="flex flex-col gap-1">
           <a href="/suche/" class="rounded-xl px-3 py-2 text-sm font-bold text-ocean-900 hover:bg-sand-100">🔍 Alle Angebote suchen</a>
           <a href="/pauschalreisen/" class="rounded-xl px-3 py-2 text-sm font-semibold text-ocean-900 hover:bg-sand-100">✈️ Pauschalreisen</a>
@@ -357,8 +377,8 @@ const escapeDeals = deals
             </div>
           </div>
         </div>
-      </div>
-    </header>
+      </nav>
+    </div>
 
     <!-- SIGNATURE FLUCHT-MODUS HIGH-IMPACT OVERLAY (Top 5 Escapes < 399 € inkl. Flug) -->
     <div
@@ -479,13 +499,34 @@ const escapeDeals = deals
 
     <script is:inline>
       (function () {
-        // Mobile Menu Toggle
+        // Mobile Menu Left Drawer Toggle
         const mobileBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
+        const mobileClose = document.getElementById('mobile-menu-close');
+        const mobileBackdrop = document.getElementById('mobile-menu-backdrop');
+
+        function setMobileMenuOpen(open) {
+          if (!mobileBtn || !mobileMenu) return;
+          mobileMenu.classList.toggle('hidden', !open);
+          mobileBtn.setAttribute('aria-expanded', String(open));
+          document.body.style.overflow = open ? 'hidden' : '';
+        }
+
         if (mobileBtn && mobileMenu) {
           mobileBtn.addEventListener('click', () => {
-            const isHidden = mobileMenu.classList.toggle('hidden');
-            mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+            const isOpen = !mobileMenu.classList.contains('hidden');
+            setMobileMenuOpen(!isOpen);
+          });
+          if (mobileClose) {
+            mobileClose.addEventListener('click', () => setMobileMenuOpen(false));
+          }
+          if (mobileBackdrop) {
+            mobileBackdrop.addEventListener('click', () => setMobileMenuOpen(false));
+          }
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+              setMobileMenuOpen(false);
+            }
           });
         }
 
