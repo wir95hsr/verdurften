@@ -1,0 +1,1 @@
+import{n as e}from"./server-B5MpoRdu.js";import{a as t}from"./dealsService-CdZ3vrKX.js";var n=`force-dynamic`;async function r(n){let{searchParams:r}=n.nextUrl,i=r.get(`vibe`)||`alle`,a=r.get(`wann`)||`egal`,o=r.get(`budget`)||`alle`,s=await t({vibe:i,wann:a,budget:o});return e.json(s,{headers:{"Cache-Control":`no-store`}})}export{r as GET,n as dynamic};

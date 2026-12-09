@@ -1,0 +1,223 @@
+{
+  "_B0PXqnjO.js": {
+    "file": "_next/static/chunks/B0PXqnjO.js",
+    "name": "framework",
+    "imports": [
+      "_CcyWYbDU.js"
+    ]
+  },
+  "_BruJjtod.js": {
+    "file": "_next/static/chunks/BruJjtod.js",
+    "name": "specials",
+    "imports": [
+      "_stUa5u-b.js"
+    ]
+  },
+  "_C0VVWd-Y.js": {
+    "file": "_next/static/chunks/C0VVWd-Y.js",
+    "name": "moon",
+    "imports": [
+      "_stUa5u-b.js"
+    ]
+  },
+  "_CTS6I_bW.js": {
+    "file": "_next/static/chunks/CTS6I_bW.js",
+    "name": "arrow-left",
+    "imports": [
+      "_stUa5u-b.js"
+    ]
+  },
+  "_CcyWYbDU.js": {
+    "file": "_next/static/chunks/CcyWYbDU.js",
+    "name": "rolldown-runtime"
+  },
+  "_CubSZBtS.js": {
+    "file": "_next/static/chunks/CubSZBtS.js",
+    "name": "WishlistProvider",
+    "imports": [
+      "_CcyWYbDU.js",
+      "_B0PXqnjO.js",
+      "_stUa5u-b.js"
+    ]
+  },
+  "_DGPmRUh9.js": {
+    "file": "_next/static/chunks/DGPmRUh9.js",
+    "name": "vinext",
+    "imports": [
+      "_CcyWYbDU.js",
+      "_B0PXqnjO.js"
+    ],
+    "dynamicImports": [
+      "node_modules/vinext/dist/shims/internal/hybrid-client-route-owner.js",
+      "_DGPmRUh9.js"
+    ]
+  },
+  "_DUTBEmuq.js": {
+    "file": "_next/static/chunks/DUTBEmuq.js",
+    "name": "DealCard",
+    "imports": [
+      "_stUa5u-b.js",
+      "_BruJjtod.js",
+      "_CubSZBtS.js",
+      "_C0VVWd-Y.js",
+      "_B0PXqnjO.js"
+    ]
+  },
+  "_h8hmw7b3.js": {
+    "file": "_next/static/chunks/h8hmw7b3.js",
+    "name": "message-circle",
+    "imports": [
+      "_stUa5u-b.js"
+    ]
+  },
+  "_ivW4wTXL.js": {
+    "file": "_next/static/chunks/ivW4wTXL.js",
+    "name": "sparkles",
+    "imports": [
+      "_stUa5u-b.js"
+    ]
+  },
+  "_stUa5u-b.js": {
+    "file": "_next/static/chunks/stUa5u-b.js",
+    "name": "createLucideIcon",
+    "imports": [
+      "_CcyWYbDU.js",
+      "_B0PXqnjO.js",
+      "_DGPmRUh9.js"
+    ],
+    "dynamicImports": [
+      "_DGPmRUh9.js"
+    ]
+  },
+  "node_modules/vinext/dist/shims/internal/hybrid-client-route-owner.js": {
+    "file": "_next/static/chunks/Cb55thNb.js",
+    "name": "hybrid-client-route-owner",
+    "src": "node_modules/vinext/dist/shims/internal/hybrid-client-route-owner.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_DGPmRUh9.js"
+    ]
+  },
+  "virtual:vinext-app-browser-entry": {
+    "file": "_next/static/chunks/DhYG9-TH.js",
+    "name": "index",
+    "src": "virtual:vinext-app-browser-entry",
+    "isEntry": true,
+    "imports": [
+      "_CcyWYbDU.js",
+      "_B0PXqnjO.js",
+      "_DGPmRUh9.js"
+    ],
+    "dynamicImports": [
+      "virtual:vinext-app-route-manifest"
+    ]
+  },
+  "virtual:vinext-app-route-manifest": {
+    "file": "_next/static/chunks/DD3lCxtp.js",
+    "name": "_virtual_vinext-app-route-manifest",
+    "src": "virtual:vinext-app-route-manifest",
+    "isDynamicEntry": true
+  },
+  "virtual:vinext-client-reference-chunks": {
+    "file": "_next/static/chunks/B9mS1x3R.js",
+    "name": "_virtual_vinext-client-reference-chunks",
+    "src": "virtual:vinext-client-reference-chunks",
+    "isEntry": true,
+    "imports": [
+      "_DGPmRUh9.js"
+    ],
+    "dynamicImports": [
+      "virtual:vinext-client-reference-group-24c20f32ad",
+      "virtual:vinext-client-reference-module/15c18cfaeeff/layout-segment-context",
+      "virtual:vinext-client-reference-module/53f6d80c7c98/WishlistPageClient",
+      "virtual:vinext-client-reference-module/ad1282120a7f/DealDetailClient",
+      "virtual:vinext-client-reference-module/d03ad1f2a40f/BrueckentageClient",
+      "virtual:vinext-client-reference-module/df9c6aeaea8d/DealFeed"
+    ]
+  },
+  "virtual:vinext-client-reference-group-24c20f32ad": {
+    "file": "_next/static/chunks/DNAiyCO7.js",
+    "name": "_virtual_vinext-client-reference-group-24c20f32ad",
+    "src": "virtual:vinext-client-reference-group-24c20f32ad",
+    "isDynamicEntry": true,
+    "imports": [
+      "_CcyWYbDU.js",
+      "_DGPmRUh9.js",
+      "_stUa5u-b.js",
+      "_B0PXqnjO.js",
+      "_CubSZBtS.js"
+    ]
+  },
+  "virtual:vinext-client-reference-module/15c18cfaeeff/layout-segment-context": {
+    "file": "_next/static/chunks/Bok-xi_z.js",
+    "name": "layout-segment-context",
+    "src": "virtual:vinext-client-reference-module/15c18cfaeeff/layout-segment-context",
+    "isDynamicEntry": true,
+    "imports": [
+      "_CcyWYbDU.js",
+      "_DGPmRUh9.js",
+      "_B0PXqnjO.js"
+    ]
+  },
+  "virtual:vinext-client-reference-module/53f6d80c7c98/WishlistPageClient": {
+    "file": "_next/static/chunks/C28IwQIv.js",
+    "name": "WishlistPageClient",
+    "src": "virtual:vinext-client-reference-module/53f6d80c7c98/WishlistPageClient",
+    "isDynamicEntry": true,
+    "imports": [
+      "_DGPmRUh9.js",
+      "_stUa5u-b.js",
+      "_CTS6I_bW.js",
+      "_CubSZBtS.js",
+      "_h8hmw7b3.js",
+      "_BruJjtod.js",
+      "_DUTBEmuq.js",
+      "_B0PXqnjO.js"
+    ]
+  },
+  "virtual:vinext-client-reference-module/ad1282120a7f/DealDetailClient": {
+    "file": "_next/static/chunks/DLVqdY6e.js",
+    "name": "DealDetailClient",
+    "src": "virtual:vinext-client-reference-module/ad1282120a7f/DealDetailClient",
+    "isDynamicEntry": true,
+    "imports": [
+      "_CcyWYbDU.js",
+      "_DGPmRUh9.js",
+      "_B0PXqnjO.js",
+      "_stUa5u-b.js",
+      "_CTS6I_bW.js",
+      "_BruJjtod.js",
+      "_CubSZBtS.js",
+      "_h8hmw7b3.js",
+      "_C0VVWd-Y.js",
+      "_ivW4wTXL.js"
+    ]
+  },
+  "virtual:vinext-client-reference-module/d03ad1f2a40f/BrueckentageClient": {
+    "file": "_next/static/chunks/BTiDwJa9.js",
+    "name": "BrueckentageClient",
+    "src": "virtual:vinext-client-reference-module/d03ad1f2a40f/BrueckentageClient",
+    "isDynamicEntry": true,
+    "imports": [
+      "_CcyWYbDU.js",
+      "_DGPmRUh9.js",
+      "_B0PXqnjO.js",
+      "_stUa5u-b.js",
+      "_BruJjtod.js",
+      "_h8hmw7b3.js",
+      "_ivW4wTXL.js"
+    ]
+  },
+  "virtual:vinext-client-reference-module/df9c6aeaea8d/DealFeed": {
+    "file": "_next/static/chunks/PI6-UC0k.js",
+    "name": "DealFeed",
+    "src": "virtual:vinext-client-reference-module/df9c6aeaea8d/DealFeed",
+    "isDynamicEntry": true,
+    "imports": [
+      "_CcyWYbDU.js",
+      "_DGPmRUh9.js",
+      "_B0PXqnjO.js",
+      "_DUTBEmuq.js"
+    ]
+  }
+}
