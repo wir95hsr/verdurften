@@ -267,6 +267,8 @@ const popularExcursionGuides = [
         <div class="lg:col-span-5">
           <a
             href={`/deal/${topDeal.slug}/`}
+            target="_blank"
+            rel="noopener noreferrer"
             class="group block overflow-hidden rounded-3xl border-2 border-amber-300/70 bg-white p-3 text-ocean-900 shadow-2xl transition hover:-translate-y-0.5 hover:border-amber-400"
           >
             <div class="relative aspect-[16/10] overflow-hidden rounded-2xl bg-sky-900">
@@ -281,15 +283,37 @@ const popularExcursionGuides = [
                 <span class="rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-ocean-950 shadow-md">
                   ☀️ {topDeal.badge}
                 </span>
-                {topDeal.originalPrice > topDeal.price ? (
-                  <span class="inline-flex -rotate-2 items-center rounded-lg bg-coral-500 px-2.5 py-1 font-display text-xs font-extrabold text-white shadow-lg ring-1 ring-white/40">
-                    {formatPrice(topDeal.originalPrice - topDeal.price)} gespart
-                  </span>
-                ) : (
-                  <span class="inline-flex -rotate-2 items-center rounded-lg bg-coral-500 px-2.5 py-1 font-display text-xs font-extrabold text-white shadow-lg ring-1 ring-white/40">
-                    ✈️ Flug &amp; Hotel inkl.
-                  </span>
-                )}
+                <div class="flex items-center gap-1.5">
+                  {topDeal.originalPrice > topDeal.price ? (
+                    <span class="inline-flex -rotate-2 items-center rounded-lg bg-coral-500 px-2.5 py-1 font-display text-xs font-extrabold text-white shadow-lg ring-1 ring-white/40">
+                      {formatPrice(topDeal.originalPrice - topDeal.price)} gespart
+                    </span>
+                  ) : (
+                    <span class="inline-flex -rotate-2 items-center rounded-lg bg-coral-500 px-2.5 py-1 font-display text-xs font-extrabold text-white shadow-lg ring-1 ring-white/40">
+                      ✈️ Flug &amp; Hotel inkl.
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    data-fav-btn
+                    data-fav-id={`deal:${topDeal.slug}`}
+                    data-fav-item={JSON.stringify({
+                      id: `deal:${topDeal.slug}`,
+                      type: 'deal',
+                      title: topDeal.shortTitle,
+                      subtitle: `${topDeal.nights} Nächte · ${topDeal.board}`,
+                      image: topDeal.image,
+                      price: topDeal.price,
+                      discountPercent: topDeal.discountPercent,
+                      url: `/deal/${topDeal.slug}/`,
+                    })}
+                    aria-label="Auf Merkliste speichern"
+                    aria-pressed="false"
+                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-ocean-900/15 bg-white/90 text-sm text-ocean-900 shadow-md backdrop-blur-sm transition hover:scale-110"
+                  >
+                    <span data-fav-icon>🤍</span>
+                  </button>
+                </div>
               </div>
 
               <div class="absolute inset-x-0 bottom-0 p-4">

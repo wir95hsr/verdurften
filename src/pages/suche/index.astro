@@ -649,14 +649,28 @@ import { AIRPORTS } from '../../lib/travel';
               .map((d) => {
                 const totalPrice = d.adjustedPrice * state.travelers;
                 const offerHref = d.offerUrl;
+                const favJson = esc(JSON.stringify({
+                  id: `deal:${d.slug}`,
+                  type: 'deal',
+                  title: d.shortTitle || d.title,
+                  subtitle: `${d.countryName} · ${state.days} Tage · ${d.board}`,
+                  image: d.image,
+                  price: d.adjustedPrice,
+                  discountPercent: d.discountPercent || 0,
+                  url: d.url,
+                  offerUrl: offerHref,
+                }));
                 return `
                   <article class="group flex flex-col overflow-hidden rounded-2xl border border-ocean-900/10 bg-white transition hover:-translate-y-0.5 deal-card-shadow">
-                    <a href="${d.url}" class="relative block aspect-[16/10] overflow-hidden bg-ocean-900">
+                    <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="relative block aspect-[16/10] overflow-hidden bg-ocean-900">
                       <img src="${d.image}" alt="${esc(d.shortTitle)}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
                       <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/75 via-transparent to-transparent"></div>
-                      <div class="absolute left-3 right-3 top-3 flex justify-between">
+                      <div class="absolute left-3 right-3 top-3 flex items-start justify-between gap-2">
                         <span class="rounded-full bg-coral-500 px-3 py-1 text-xs font-bold text-white">${esc(d.badge)}</span>
-                        ${d.discountPercent > 0 ? `<span class="rounded-full bg-ocean-950/85 px-2.5 py-1 text-xs font-extrabold text-amber-300">-${d.discountPercent} %</span>` : `<span class="rounded-full bg-ocean-950/85 px-2.5 py-1 text-xs font-extrabold text-mint-400">✈️ Flug inkl.</span>`}
+                        <div class="flex items-center gap-1.5">
+                          ${d.discountPercent > 0 ? `<span class="rounded-full bg-ocean-950/85 px-2.5 py-1 text-xs font-extrabold text-amber-300">-${d.discountPercent} %</span>` : `<span class="rounded-full bg-ocean-950/85 px-2.5 py-1 text-xs font-extrabold text-mint-400">✈️ Flug inkl.</span>`}
+                          <button type="button" data-fav-btn data-fav-id="deal:${esc(d.slug)}" data-fav-item="${favJson}" aria-label="Auf Merkliste speichern" aria-pressed="false" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-ocean-900/15 bg-white/90 text-sm text-ocean-900 shadow-md backdrop-blur-sm transition hover:scale-110"><span data-fav-icon>🤍</span></button>
+                        </div>
                       </div>
                       <div class="absolute bottom-3 left-3 right-3 flex justify-between text-xs font-semibold text-white">
                         <span>🔥 ${d.hotScore}° · ${esc(d.regionName)}</span>
@@ -669,7 +683,7 @@ import { AIRPORTS } from '../../lib/travel';
                         <span class="text-emerald-700">${d.recommendationRate} % Empf.</span>
                       </div>
                       <h3 class="mt-1 font-display text-base font-extrabold text-ocean-900 group-hover:text-coral-600">
-                        <a href="${d.url}" class="line-clamp-2">${esc(d.title)}</a>
+                        <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="line-clamp-2">${esc(d.title)}</a>
                       </h3>
                       <div class="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold text-ocean-900/75">
                         <span class="rounded-lg bg-sand-100 px-2 py-1">🌙 ${state.days} Tage</span>
@@ -683,8 +697,8 @@ import { AIRPORTS } from '../../lib/travel';
                           <div class="text-[11px] font-semibold text-ocean-900/60">Gesamt (${state.travelers} Pers.): ${fmt(totalPrice)}</div>
                         </div>
                         <div class="flex flex-col gap-1.5">
-                          <a href="${d.url}" class="rounded-xl bg-coral-500 px-3.5 py-2 text-center font-display text-xs font-bold text-white hover:bg-coral-600">Zum Deal →</a>
-                          <a href="${offerHref}" class="text-center text-[11px] font-bold text-lagoon-600 hover:underline">Jetzt Reise buchen →</a>
+                          <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-coral-500 px-3.5 py-2 text-center font-display text-xs font-bold text-white hover:bg-coral-600">Zum Deal ↗</a>
+                          <a href="${offerHref}" target="_blank" rel="noopener noreferrer" class="text-center text-[11px] font-bold text-lagoon-600 hover:underline">Jetzt Reise buchen ↗</a>
                         </div>
                       </div>
                     </div>
@@ -702,12 +716,24 @@ import { AIRPORTS } from '../../lib/travel';
               .map((h) => {
                 const totalPrice = h.adjustedPrice * state.travelers;
                 const offerHref = h.offerUrl;
+                const favJson = esc(JSON.stringify({
+                  id: `hotel:${h.slug}`,
+                  type: 'hotel',
+                  title: h.name,
+                  subtitle: `${h.location} · ${h.stars}★`,
+                  image: h.image,
+                  price: h.adjustedPrice,
+                  discountPercent: h.discountPercent || 0,
+                  url: h.url,
+                  offerUrl: offerHref,
+                }));
                 return `
                   <article class="group overflow-hidden rounded-2xl border border-ocean-900/10 bg-white transition hover:border-ocean-900/20 deal-card-shadow">
                     <div class="grid grid-cols-1 md:grid-cols-12">
-                      <a href="${h.url}" class="relative block aspect-[16/10] overflow-hidden bg-ocean-900 md:col-span-4 md:aspect-auto">
+                      <a href="${h.url}" target="_blank" rel="noopener noreferrer" class="relative block aspect-[16/10] overflow-hidden bg-ocean-900 md:col-span-4 md:aspect-auto">
                         <img src="${h.image}" alt="${esc(h.name)}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
                         <span class="absolute left-3 top-3 rounded-full bg-ocean-950/85 px-2.5 py-1 text-xs font-bold text-amber-300">★ ${h.stars} Sterne</span>
+                        <button type="button" data-fav-btn data-fav-id="hotel:${esc(h.slug)}" data-fav-item="${favJson}" aria-label="Hotel auf Merkliste speichern" aria-pressed="false" class="absolute right-3 top-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-ocean-900/15 bg-white/90 text-sm text-ocean-900 shadow-md backdrop-blur-sm transition hover:scale-110"><span data-fav-icon>🤍</span></button>
                       </a>
                       <div class="flex flex-col justify-between p-4 sm:p-5 md:col-span-5">
                         <div>
@@ -717,7 +743,7 @@ import { AIRPORTS } from '../../lib/travel';
                             <span class="text-ocean-900/45">(${h.reviewCount.toLocaleString('de-DE')})</span>
                           </div>
                           <h3 class="mt-2 font-display text-lg font-extrabold text-ocean-900 group-hover:text-lagoon-600">
-                            <a href="${h.url}">${esc(h.name)}</a>
+                            <a href="${h.url}" target="_blank" rel="noopener noreferrer">${esc(h.name)}</a>
                           </h3>
                           <p class="mt-0.5 text-xs font-medium text-ocean-900/65">📍 ${esc(h.location)} · 🏖️ ${esc(h.beachDistance)}</p>
                           <div class="mt-3 flex flex-wrap gap-1.5">
@@ -744,11 +770,11 @@ import { AIRPORTS } from '../../lib/travel';
                           </div>
                         </div>
                         <div class="mt-4 space-y-2">
-                          <a href="${h.url}" class="block w-full rounded-xl bg-ocean-900 px-3 py-2.5 text-center font-display text-xs font-bold text-white transition hover:bg-ocean-800">
-                            Hotel &amp; Reiserechner →
+                          <a href="${h.url}" target="_blank" rel="noopener noreferrer" class="block w-full rounded-xl bg-ocean-900 px-3 py-2.5 text-center font-display text-xs font-bold text-white transition hover:bg-ocean-800">
+                            Hotel &amp; Reiserechner ↗
                           </a>
-                          <a href="${offerHref}" class="block w-full rounded-xl bg-coral-500 px-3 py-2 text-center font-display text-xs font-bold text-white transition hover:bg-coral-600">
-                            Jetzt Reise buchen →
+                          <a href="${offerHref}" target="_blank" rel="noopener noreferrer" class="block w-full rounded-xl bg-coral-500 px-3 py-2 text-center font-display text-xs font-bold text-white transition hover:bg-coral-600">
+                            Jetzt Reise buchen ↗
                           </a>
                         </div>
                       </div>
@@ -756,6 +782,9 @@ import { AIRPORTS } from '../../lib/travel';
                   </article>`;
               })
               .join('');
+          }
+          if (typeof window.syncVerduftenFavButtons === 'function') {
+            window.syncVerduftenFavButtons();
           }
         }
 

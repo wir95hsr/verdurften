@@ -25,6 +25,17 @@ const directBookingUrl = travianetHotelUrl({
   regionSlug: hotel.regionSlug,
   countrySlug: hotel.countrySlug,
 });
+const favPayload = JSON.stringify({
+  id: `hotel:${hotel.slug}`,
+  type: 'hotel',
+  title: hotel.name,
+  subtitle: `${hotel.location} · ${hotel.stars}★`,
+  image: hotel.image,
+  price: hotel.priceFrom,
+  discountPercent: hotel.discountPercent ?? 0,
+  url: `/hotel/${hotel.slug}/`,
+  offerUrl: directBookingUrl,
+});
 ---
 
 <article
@@ -36,7 +47,7 @@ const directBookingUrl = travianetHotelUrl({
   data-stars={hotel.stars}
   data-rec={hotel.recommendationRate}
 >
-  <a href={`/hotel/${hotel.slug}/`} class="relative block aspect-[16/10] overflow-hidden bg-ocean-950">
+  <a href={`/hotel/${hotel.slug}/`} target="_blank" rel="noopener noreferrer" class="relative block aspect-[16/10] overflow-hidden bg-ocean-950">
     <img
       src={hotel.image}
       alt={hotel.name}
@@ -44,7 +55,7 @@ const directBookingUrl = travianetHotelUrl({
       onerror="this.onerror=null;this.src='/images/sparten/pauschalreisen.jpg';"
       class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
     />
-    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950/95 via-ocean-950/40 via-45% to-ocean-950/15" />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950/80 via-transparent to-transparent" />
 
     <div class="absolute left-3 right-3 top-3 flex items-start justify-between gap-2">
       <span class="rounded-full bg-ocean-950/90 px-2.5 py-1 text-xs font-bold text-amber-300 ring-1 ring-white/15 backdrop-blur-sm">
@@ -56,6 +67,17 @@ const directBookingUrl = travianetHotelUrl({
             🔥 Top-Angebot
           </span>
         )}
+        <button
+          type="button"
+          data-fav-btn
+          data-fav-id={`hotel:${hotel.slug}`}
+          data-fav-item={favPayload}
+          aria-label="Hotel auf Merkliste speichern"
+          aria-pressed="false"
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-ocean-900/15 bg-white/90 text-sm text-ocean-900 shadow-md backdrop-blur-sm transition hover:scale-110"
+        >
+          <span data-fav-icon>🤍</span>
+        </button>
       </div>
     </div>
 
@@ -80,7 +102,7 @@ const directBookingUrl = travianetHotelUrl({
     </div>
 
     <h3 class="mt-1 font-display text-lg font-extrabold text-ocean-900 transition group-hover:text-coral-500">
-      <a href={`/hotel/${hotel.slug}/`} class="line-clamp-1">{hotel.name}</a>
+      <a href={`/hotel/${hotel.slug}/`} target="_blank" rel="noopener noreferrer" class="line-clamp-1">{hotel.name}</a>
     </h3>
 
     <p class="mt-1 truncate text-xs font-medium text-ocean-900/65">
