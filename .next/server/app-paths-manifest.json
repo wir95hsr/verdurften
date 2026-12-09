@@ -1,7 +1,8 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
   "/api/search/route": "app/api/search/route.js",
+  "/brueckentage/page": "app/brueckentage/page.js",
   "/page": "app/page.js",
-  "/merkliste/page": "app/merkliste/page.js",
-  "/deal/[slug]/page": "app/deal/[slug]/page.js"
+  "/deal/[slug]/page": "app/deal/[slug]/page.js",
+  "/merkliste/page": "app/merkliste/page.js"
 }

@@ -47,6 +47,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 }
 
 
+// Validate ../../src/app/brueckentage/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/brueckentage">> = Specific
+  const handler = {} as typeof import("../../src/app/brueckentage/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/deal/[slug]/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/deal/[slug]">> = Specific

@@ -42,6 +42,12 @@
       "namedRegex": "^/_not\\-found(?:/)?$"
     },
     {
+      "page": "/brueckentage",
+      "regex": "^/brueckentage(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/brueckentage(?:/)?$"
+    },
+    {
       "page": "/merkliste",
       "regex": "^/merkliste(?:/)?$",
       "routeKeys": {},

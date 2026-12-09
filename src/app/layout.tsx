@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { GoogleTagManager } from '@/components/GoogleTagManager';
 import { Header } from '@/components/Header';
 import { WishlistProvider } from '@/components/WishlistProvider';
@@ -29,6 +30,19 @@ export default function RootLayout({
               </p>
               <p className="mt-1">
                 Alle Preise pro Person bei 2er-Belegung, vorbehaltlich tagesaktueller Verfügbarkeit beim Veranstalter.
+              </p>
+              <p className="mt-3 flex flex-wrap items-center justify-center gap-4 text-ocean-900/70">
+                <Link href="/" className="hover:text-terracotta-500">
+                  Live-Deals
+                </Link>
+                <span>·</span>
+                <Link href="/brueckentage" className="hover:text-terracotta-500">
+                  Brückentage-Rechner 2027
+                </Link>
+                <span>·</span>
+                <Link href="/merkliste" className="hover:text-terracotta-500">
+                  Merkliste
+                </Link>
               </p>
             </div>
           </footer>

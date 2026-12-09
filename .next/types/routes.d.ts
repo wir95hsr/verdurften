@@ -20,14 +20,15 @@ declare global {
 }
 
 declare namespace VinextRouteTypes {
-  type PageRoute = "/" | "/deal/[slug]" | "/merkliste";
+  type PageRoute = "/" | "/brueckentage" | "/deal/[slug]" | "/merkliste";
   type LayoutRoute = "/";
   type RouteHandlerRoute = "/api/search";
-  type AppRoute = "/" | "/api/search" | "/deal/[slug]" | "/merkliste";
+  type AppRoute = "/" | "/api/search" | "/brueckentage" | "/deal/[slug]" | "/merkliste";
 
   interface ParamMap {
     "/": {};
     "/api/search": {};
+    "/brueckentage": {};
     "/deal/[slug]": { slug: string; };
     "/merkliste": {};
   }
