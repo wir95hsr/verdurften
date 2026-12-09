@@ -1,8 +1,0 @@
-{
-  "/_not-found/page": "/_not-found",
-  "/api/search/route": "/api/search",
-  "/brueckentage/page": "/brueckentage",
-  "/page": "/",
-  "/deal/[slug]/page": "/deal/[slug]",
-  "/merkliste/page": "/merkliste"
-}

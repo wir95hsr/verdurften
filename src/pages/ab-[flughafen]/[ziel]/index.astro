@@ -1,0 +1,329 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import HotelCard from '../../../components/HotelCard.astro';
+import DealCard from '../../../components/DealCard.astro';
+import FaqAccordion from '../../../components/FaqAccordion.astro';
+import NativeBookingBar from '../../../components/NativeBookingBar.astro';
+import { travianetCountryUrl, travianetRegionUrl } from '../../../utils/travianet';
+import {
+  GERMAN_AIRPORTS,
+  SEO_THEMES,
+  SITE_URL,
+  formatPrice,
+  getAllSeoDestinations,
+  getDealsForDestination,
+  getHotelsForAirportAndDestination,
+  type AirportInfo,
+  type SeoDestination,
+} from '../../../lib/travel';
+
+export function getStaticPaths() {
+  const destinations = getAllSeoDestinations();
+  const paths: {
+    params: { flughafen: string; ziel: string };
+    props: { airport: AirportInfo; dest: SeoDestination };
+  }[] = [];
+
+  for (const airport of GERMAN_AIRPORTS) {
+    for (const dest of destinations) {
+      paths.push({
+        params: { flughafen: airport.slug, ziel: dest.slug },
+        props: { airport, dest },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  airport: AirportInfo;
+  dest: SeoDestination;
+}
+
+const { airport, dest } = Astro.props;
+const matchingHotels = getHotelsForAirportAndDestination(airport, dest);
+const matchingDeals = matchingHotels.length > 0 ? getDealsForDestination(dest).slice(0, 6) : [];
+const isNoindex = matchingHotels.length === 0;
+
+const adjustedPrices = matchingHotels.map((h) => h.priceFrom + airport.surcharge);
+const minPrice = adjustedPrices.length > 0 ? Math.min(...adjustedPrices) : 0;
+const avgPrice =
+  adjustedPrices.length > 0
+    ? Math.round(adjustedPrices.reduce((acc, v) => acc + v, 0) / adjustedPrices.length)
+    : 0;
+const topRecRate =
+  matchingHotels.length > 0 ? Math.max(...matchingHotels.map((h) => h.recommendationRate)) : 0;
+
+const otherAirports = GERMAN_AIRPORTS.filter((a) => a.slug !== airport.slug).slice(0, 8);
+const popularDestinations = getAllSeoDestinations()
+  .filter((d) => d.slug !== dest.slug)
+  .slice(0, 8);
+
+const faqs = [
+  {
+    q: `Wie teuer ist ein Urlaub ab ${airport.name} (${airport.code}) nach ${dest.name}?`,
+    a:
+      matchingHotels.length > 0
+        ? `Aktuelle Pauschalreisen ab ${airport.name} nach ${dest.name} starten auf www.verduften.de ab ${formatPrice(minPrice)} pro Person (Durchschnittspreis ca. ${formatPrice(avgPrice)} p. P. inkl. Flug & Hotel).`
+        : `Aktuell sind ab ${airport.name} keine Direktkontingente für ${dest.name} gelistet. Wähle einfach alternative deutsche Abflughäfen wie Frankfurt, München oder Düsseldorf.`,
+  },
+  {
+    q: `Wie lange dauert der Flug ab ${airport.name} nach ${dest.name}?`,
+    a: `Die reguläre Reisezeit nach ${dest.name} liegt ab Deutschland bei rund ${dest.flightTime}. Je nach Saison stehen Direktflüge oder komfortable Umsteigeverbindungen ab ${airport.name} (${airport.code}) bereit.`,
+  },
+  {
+    q: `Wann ist die beste Reisezeit für ${dest.name} ab ${airport.name}?`,
+    a: `Optimal für deinen Urlaub in ${dest.name} ist der Zeitraum ${dest.bestTime} bei durchschnittlich ${dest.avgTemp}. Frühbucher und Nebensaison-Reisende sparen ab ${airport.name} besonders deutlich.`,
+  },
+];
+
+const destSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: `Urlaub ab ${airport.name} nach ${dest.name}`,
+  url: `${SITE_URL}/ab-${airport.slug}/${dest.slug}/`,
+  description: `Entdecke ${matchingHotels.length} geprüfte Hotels & Pauschalreisen ab ${airport.name} (${airport.code}) nach ${dest.name} – direkt online buchen.`,
+};
+---
+
+<BaseLayout
+  title={`Urlaub ab ${airport.name} (${airport.code}) nach ${dest.name}${minPrice ? ` ab ${formatPrice(minPrice)}` : ''} | www.verduften.de`}
+  description={
+    matchingHotels.length > 0
+      ? `Entdecke ${matchingHotels.length} geprüfte Hotels & Pauschalreisen ab ${airport.name} (${airport.code}) nach ${dest.name} ab ${formatPrice(minPrice)} p. P. inkl. Flug.`
+      : `Aktuelle Übersicht zu Urlaubsangeboten ab ${airport.name} nach ${dest.name} sowie alternativen Abflughäfen auf www.verduften.de.`
+  }
+  noindex={isNoindex}
+  ogImage={dest.heroImage}
+  searchInitialQuery={dest.name}
+  searchInitialAirport={airport.name.split('/')[0]}
+  searchPlaceholder={`Weitere Angebote ab ${airport.name} nach ${dest.name} suchen…`}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(destSchema)} />
+  </Fragment>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden bg-ocean-950 text-white">
+    <img
+      src={dest.heroImage}
+      alt={`Urlaub ab ${airport.name} nach ${dest.name}`}
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
+    />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/70 to-ocean-950/55" />
+
+    <div class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        dark
+        items={[
+          { label: 'Startseite', href: '/' },
+          { label: dest.countryName, href: `/urlaub/${dest.countrySlug}/` },
+          ...(dest.kind === 'region' ? [{ label: dest.name, href: dest.parentUrl }] : []),
+          { label: `Ab ${airport.name} (${airport.code})` },
+        ]}
+      />
+
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1 text-xs font-extrabold text-white">
+            ✈️ Abflug {airport.name} ({airport.code}) · {dest.flag} {dest.name}
+          </span>
+          <h1 class="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
+            Urlaub ab {airport.name} nach {dest.name}
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-white/85">
+            {matchingHotels.length > 0
+              ? `Starte entspannt vom Flughafen ${airport.name} (${airport.code}, ${airport.state}) in deinen Traumurlaub nach ${dest.name}: Entdecke ${matchingHotels.length} handverlesene Hotels mit bis zu ${topRecRate} % Weiterempfehlung.`
+              : `Für die direkte Kombination ab ${airport.name} (${airport.code}) nach ${dest.name} liegen aktuell keine Flugkontingente vor. Entdecke unten passende Alternativen ab großen Nachbarflughäfen oder direkt auf der ${dest.name}-Übersichtsseite.`}
+          </p>
+        </div>
+
+        {matchingHotels.length > 0 && (
+          <div class="shrink-0 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md">
+            <span class="text-xs font-semibold text-white/75">Bestpreis ab {airport.name}</span>
+            <div class="mt-0.5 font-display text-3xl font-extrabold text-amber-300 tabular-price">
+              ab {formatPrice(minPrice)}
+            </div>
+            <span class="block text-[11px] text-white/80">p. P. inkl. Flug · Angebot beim Reiseanbieter prüfen</span>
+          </div>
+        )}
+      </div>
+
+      <!-- Price & Destination Summary Strip -->
+      <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
+          <span class="text-[11px] font-semibold text-white/65 uppercase">Geprüfte Hotels</span>
+          <div class="mt-0.5 font-display text-sm font-bold text-white">🏨 {matchingHotels.length} Hotels</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
+          <span class="text-[11px] font-semibold text-white/65 uppercase">Durchschnittspreis</span>
+          <div class="mt-0.5 font-display text-sm font-bold text-white">
+            💶 {avgPrice > 0 ? `ca. ${formatPrice(avgPrice)} p. P.` : 'Auf Anfrage'}
+          </div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
+          <span class="text-[11px] font-semibold text-white/65 uppercase">Reisezeit / Klima</span>
+          <div class="mt-0.5 font-display text-sm font-bold text-white">☀️ {dest.avgTemp} · {dest.bestTime}</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
+          <span class="text-[11px] font-semibold text-white/65 uppercase">Flugzeit ca.</span>
+          <div class="mt-0.5 font-display text-sm font-bold text-white">✈️ {dest.flightTime}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Native Buchungsmaske vorkonfiguriert für Abflughafen × Ziel -->
+  <NativeBookingBar
+    defaultSparte="pauschal"
+    defaultCountrySlug={dest.countrySlug}
+    defaultRegionSlug={dest.kind === 'region' ? dest.slug : ''}
+    defaultAirportCode={airport.code}
+    title={`Flugpauschalreisen ab ${airport.name} (${airport.code}) nach ${dest.name}`}
+    subtitle={`Alle Direkt- & Umsteigeverbindungen ab ${airport.name} (${airport.code}) nach ${dest.name} direkt online prüfen und buchen.`}
+    badge={`🛎️ Direkt online buchen · ✈️ Abflug ${airport.code} → ${dest.name}`}
+    quickChips={[
+      {
+        label: `Ab ${airport.name} → ${dest.name}`,
+        href: dest.kind === 'country' ? travianetCountryUrl(dest.slug, { dep: airport.code }) : travianetRegionUrl(dest.slug, { dep: airport.code }),
+      },
+      {
+        label: `All Inclusive ab ${airport.code}`,
+        href: dest.kind === 'country' ? travianetCountryUrl(dest.slug, { dep: airport.code, meal: 'AI' }) : travianetRegionUrl(dest.slug, { dep: airport.code, meal: 'AI' }),
+      },
+    ]}
+  />
+
+  <!-- Main Content -->
+  <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    {matchingHotels.length > 0 ? (
+      <>
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+              Top-Hotels in {dest.name} ab {airport.name} ({matchingHotels.length})
+            </h2>
+            <p class="mt-1 text-sm text-ocean-900/65">
+              Wähle dein Wunschhotel und berechne im Live-Reiserechner den exakten Gesamtpreis ab {airport.name} ({airport.code}).
+            </p>
+          </div>
+          <a
+            href={`/suche/?q=${encodeURIComponent(dest.name)}&airport=${encodeURIComponent(airport.name.split('/')[0])}`}
+            class="text-sm font-bold text-coral-600 hover:underline"
+          >
+            In der Suche weiter filtern →
+          </a>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {matchingHotels.slice(0, 12).map((hotel) => (
+            <HotelCard hotel={hotel} />
+          ))}
+        </div>
+
+        {matchingDeals.length > 0 && (
+          <div class="mt-16">
+            <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+              Aktuelle Reisedeals für {dest.name}
+            </h2>
+            <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {matchingDeals.map((deal) => (
+                <DealCard deal={deal} />
+              ))}
+            </div>
+          </div>
+        )}
+      </>
+    ) : (
+      <div class="rounded-3xl border border-ocean-900/10 bg-white p-8 text-center">
+        <h2 class="font-display text-2xl font-extrabold text-ocean-900">
+          Keine Direkt-Flugpakete ab {airport.name} nach {dest.name}
+        </h2>
+        <p class="mx-auto mt-2 max-w-xl text-sm text-ocean-900/70">
+          Für {dest.name} empfehlen wir die bequeme Eigenanreise oder den Abflug ab einem größeren deutschen Flughafen. Entdecke alle verfügbaren Hotels direkt auf der Übersichtsseite:
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <a
+            href={dest.parentUrl}
+            class="rounded-xl bg-coral-500 px-6 py-3 font-display text-sm font-extrabold text-white hover:bg-coral-600"
+          >
+            Alle {dest.name}-Hotels ansehen →
+          </a>
+          <a
+            href={`/ab-frankfurt/${dest.slug}/`}
+            class="rounded-xl border border-ocean-900/15 bg-sand-50 px-5 py-3 font-display text-sm font-bold text-ocean-900 hover:bg-sand-100"
+          >
+            Ab Frankfurt nach {dest.name}
+          </a>
+        </div>
+      </div>
+    )}
+
+    <!-- SEO Text + FAQPage Schema -->
+    <div class="mt-16 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8 lg:col-span-7">
+        <h2 class="font-display text-2xl font-extrabold text-ocean-900">
+          Tipps für deinen Flugurlaub ab {airport.name} nach {dest.name}
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-ocean-900/80 sm:text-base">
+          Wer ab <strong>{airport.name} ({airport.code})</strong> Richtung <strong>{dest.name}</strong> ({dest.countryName}) startet, profitiert besonders außerhalb der regionalen Schulferien in {airport.state} von spürbar günstigeren Flug- und Pauschalreisepreisen. Auf www.verduften.de buchst du geprüfte Strand-, Familien- und Adults-Only-Hotels direkt online.
+        </p>
+        <div class="mt-6">
+          <h3 class="font-display text-sm font-extrabold tracking-wide text-ocean-900/60 uppercase">
+            Reisethemen für {dest.name}
+          </h3>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {SEO_THEMES.map((t) => (
+              <a
+                href={`/${t.slug}/${dest.slug}/`}
+                class="rounded-full bg-sand-100 px-3.5 py-1.5 text-xs font-bold text-ocean-900 transition hover:bg-coral-500 hover:text-white"
+              >
+                {t.name} {dest.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <FaqAccordion title={`FAQ: Ab ${airport.name} nach ${dest.name}`} faqs={faqs} />
+      </div>
+    </div>
+
+    <!-- Internal Cross-Links -->
+    <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div class="rounded-3xl border border-ocean-900/10 bg-sand-100/80 p-6">
+        <h3 class="font-display text-base font-extrabold text-ocean-900">
+          Alternative Abflughäfen nach {dest.name}
+        </h3>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {otherAirports.map((ap) => (
+            <a
+              href={`/ab-${ap.slug}/${dest.slug}/`}
+              class="rounded-full border border-ocean-900/10 bg-white px-3 py-1.5 text-xs font-bold text-ocean-900 transition hover:border-coral-500 hover:text-coral-600"
+            >
+              Ab {ap.name} ({ap.code})
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-ocean-900/10 bg-sand-100/80 p-6">
+        <h3 class="font-display text-base font-extrabold text-ocean-900">
+          Weitere beliebte Reiseziele ab {airport.name}
+        </h3>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {popularDestinations.map((d) => (
+            <a
+              href={`/ab-${airport.slug}/${d.slug}/`}
+              class="rounded-full border border-ocean-900/10 bg-white px-3 py-1.5 text-xs font-bold text-ocean-900 transition hover:border-lagoon-500 hover:text-lagoon-600"
+            >
+              {d.flag} Ab {airport.name} → {d.name}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import ThemeLandingPage from '../../components/ThemeLandingPage.astro';
+import { getAllInclusiveDeals, getAllInclusiveHotels } from '../../lib/travel';
+
+const matchingDeals = getAllInclusiveDeals();
+const matchingHotels = getAllInclusiveHotels();
+---
+
+<ThemeLandingPage
+  slug="all-inclusive"
+  pageTitle="All Inclusive Urlaub: 5* Ultra-AI Resorts & Deals | www.verduften.de"
+  seoDescription="Rundum-sorglos genießen: Über 100 handverlesene All-Inclusive- & Ultra-All-Inclusive-Hotels in Türkei, Ägypten, Spanien, Malediven & Karibik auf www.verduften.de."
+  badge="🍹 Rundum-sorglos · Essen & Drinks inkl."
+  headline="All Inclusive & Ultra-AI Urlaub"
+  intro="Volle Budgetkontrolle ohne Nebenkosten vor Ort: Entdecke alle All-Inclusive- und 24h-Ultra-All-Inclusive-Hotels sowie geprüfte Pauschalreise-Kracher direkt am Strand."
+  heroImage="/images/turkey.jpg"
+  deals={matchingDeals}
+  hotels={matchingHotels}
+  seoTitle="Für welche Urlaubsländer lohnt sich All Inclusive am meisten?"
+  seoCopy="All Inclusive glänzt vor allem dort, wo riesige Resort-Anlagen erstklassige Buffets, À-la-carte-Restaurants, Snacks und Cocktails direkt am Strand servieren: an der Türkischen Riviera, am Roten Meer in Ägypten, auf den Malediven, in der Dominikanischen Republik, auf Djerba sowie in Ras Al Khaimah und auf Mallorca."
+  searchInitialBoard="All Inclusive"
+  searchPlaceholder="All Inclusive Reiseziel suchen (z. B. Belek, Punta Cana, Malediven)…"
+  faqs={[
+    {
+      q: 'Was ist der Unterschied zwischen All Inclusive und Ultra All Inclusive?',
+      a: 'Ultra All Inclusive bietet meist 24-Stunden-Verpflegung, ausgewählte internationale Markengetränke, Patisserie, Eis sowie kostenlose À-la-carte-Abendessen.',
+    },
+    {
+      q: 'Lohnt sich All Inclusive für Familien mit Kindern?',
+      a: 'Absolut! Getränke am Pool, Eis, Snacks zwischendurch und Kinderbuffets sind komplett abgedeckt, sodass die Urlaubskasse perfekt kalkulierbar bleibt.',
+    },
+  ]}
+/>

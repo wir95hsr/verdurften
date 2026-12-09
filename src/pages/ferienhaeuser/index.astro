@@ -1,0 +1,99 @@
+---
+import SparteLanding from '../../components/SparteLanding.astro';
+import NativeBookingBar from '../../components/NativeBookingBar.astro';
+import { travianetBookingUrl, travianetCountryUrl, travianetSiteUrl } from '../../utils/travianet';
+
+const fewoCountries = [
+  { label: '🇪🇸 Spanien & Fincas', href: travianetBookingUrl({ view: 'region', cntry: '9003', room: 'HOH' }) },
+  { label: '🇮🇹 Italien & Toskana', href: travianetCountryUrl('italien', { room: 'HOH' }) },
+  { label: '🇭🇷 Kroatien Ferienhäuser', href: travianetCountryUrl('kroatien', { room: 'HOH' }) },
+  { label: '🇵🇹 Portugal & Algarve', href: travianetCountryUrl('portugal', { room: 'HOH' }) },
+  { label: '🇬🇷 Griechenland Villen', href: travianetCountryUrl('griechenland', { room: 'HOH' }) },
+  { label: '🇩🇪 Deutschland Ferienwohnungen', href: travianetCountryUrl('deutschland', { room: 'HOF' }) },
+  { label: '🇦🇹 Österreich Chalets', href: travianetCountryUrl('oesterreich', { room: 'HOH' }) },
+];
+---
+
+<SparteLanding
+  slug="ferienhaeuser"
+  pageTitle="Ferienhäuser, Fincas & Ferienwohnungen in Europa buchen | www.verduften.de"
+  seoDescription="Fincas auf Mallorca, Villen mit Pool in Kroatien & Italien sowie Ferienwohnungen in Deutschland direkt online buchen auf www.verduften.de."
+  badge="🏡 Fincas, Villen & Apartments"
+  headline="Ferienhäuser & Ferienwohnungen buchen"
+  intro="Viel Platz, eigener Pool und volle Privatsphäre: Finde handverlesene Fincas, Strandhäuser, Chalets und Ferienwohnungen in ganz Europa und buche direkt online."
+  heroImage="/images/sparten/ferienhaeuser.jpg"
+  ctaLabel="Ferienhäuser ansehen ↓"
+  ctaHref="#buchen"
+  searchPlaceholder="Ferienhaus-Region suchen (z. B. Mallorca, Istrien, Ostsee, Toskana)…"
+  seoTitle="Urlaub im eigenen Ferienhaus – Freiheit für Familien & Gruppen"
+  seoParagraphs={[
+    'Ein eigenes Ferienhaus oder eine großzügige Finca mit privatem Pool bietet ein Maß an Privatsphäre und Unabhängigkeit, das klassische Hotels kaum erreichen. Ob gemeinsames Frühstück auf der eigenen Terrasse, mehrere getrennte Schlafzimmer für Familien und Freundeskreise oder ein eingezäunter Garten für den Urlaub mit Hund: In unserer Ferienhaus-Strecke findest du passende Unterkünfte in ganz Europa.',
+    'Besonders beliebt sind traditionelle Steinfincas auf Mallorca, Pool-Villen in Istrien und Dalmatien, Landhäuser in der Toskana sowie moderne Ferienwohnungen an der deutschen Nord- und Ostsee und in den österreichischen Bergen.',
+    'Achte bei der Buchung darauf, welche Nebenkosten (wie Endreinigung, Kurtaxe oder Bettwäsche) bereits im Mietpreis enthalten sind und wie die Stornierungsbedingungen des jeweiligen Anbieters gestaltet sind.',
+  ]}
+  faqs={[
+    {
+      q: 'Sind Endreinigung und Nebenkosten im Preis enthalten?',
+      a: 'Alle obligaten Nebenkosten sowie eventuell vor Ort zahlbare Gebühren (z. B. Kurtaxe oder Kaution) werden vor Abschluss der Buchung im travianet-Reiseshop transparent ausgewiesen.',
+    },
+    {
+      q: 'Gibt es Ferienhäuser mit privatem Pool und mehreren Schlafzimmern?',
+      a: 'Ja, in der Ferienhaus-Suche kannst du gezielt nach Ausstattung wie Pool, Klimaanlage, WLAN, Meerblick sowie nach der benötigten Personenzahl filtern.',
+    },
+    {
+      q: 'Sind Ferienwohnungen mit Hund buchbar?',
+      a: 'Viele Ferienhäuser und Apartments – insbesondere in Deutschland, Österreich, Kroatien und Italien – erlauben Haustiere auf Anfrage oder gegen geringe Gebühr.',
+    },
+    {
+      q: 'Kann ich ein Ferienhaus auch mit Flug und Mietwagen kombinieren?',
+      a: 'Ja, über unsere Sparten Flüge und Mietwagen buchst du beides flexibel passend zu deinem Anreisedatum hinzu.',
+    },
+    {
+      q: 'Welcher Anreisetag gilt bei Ferienhäusern?',
+      a: 'In der Nebensaison sind Anreisen oft flexibel möglich, während in der Sommer-Hauptsaison viele Ferienhäuser wochenweise (meist Samstag bis Samstag) vermietet werden.',
+    },
+  ]}
+>
+  <section id="buchen" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="overflow-hidden rounded-3xl border border-ocean-900/10 bg-white p-4 shadow-sm sm:p-6">
+      <div class="mb-4">
+        <span class="inline-flex items-center rounded-full bg-coral-100 px-3 py-1 text-xs font-extrabold text-coral-600 uppercase">
+          🏡 Live-Ferienhaussuche · Interhome
+        </span>
+        <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900">
+          Ferienhäuser, Fincas &amp; Ferienwohnungen direkt buchen
+        </h2>
+      </div>
+      <div class="overflow-hidden rounded-2xl border border-ocean-900/10 bg-sand-50">
+        <iframe
+          src="https://www.travialinks.de/link/A-30562-0/A/interhome_fewo"
+          frameborder="0"
+          width="600"
+          height="400"
+          class="block min-h-[720px] w-full border-0 bg-white"
+          loading="lazy"
+          title="Ferienhäuser & Ferienwohnungen Buchungsmaschine"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {fewoCountries.map((item) => (
+        <a
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex flex-col justify-between rounded-3xl border border-ocean-900/10 bg-white p-6 transition hover:-translate-y-1 hover:border-coral-500/40 deal-card-shadow"
+        >
+          <div>
+            <h3 class="font-display text-lg font-extrabold text-ocean-900 group-hover:text-coral-600">{item.label}</h3>
+            <p class="mt-2 text-xs text-ocean-900/70">Verfügbare Fincas, Villen &amp; Apartments mit tagesaktuellen Terminen direkt abfragen.</p>
+          </div>
+          <span class="mt-4 inline-block text-xs font-extrabold text-coral-600">Termine prüfen →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</SparteLanding>

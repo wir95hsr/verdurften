@@ -1,0 +1,32 @@
+---
+import ThemeLandingPage from '../../components/ThemeLandingPage.astro';
+import { getAdultsOnlyDeals, getAdultsOnlyHotels } from '../../lib/travel';
+
+const matchingDeals = getAdultsOnlyDeals();
+const matchingHotels = getAdultsOnlyHotels();
+---
+
+<ThemeLandingPage
+  slug="adults-only"
+  pageTitle="Adults Only Hotels (16+ / 18+): Ruhe, Design & Luxus | www.verduften.de"
+  seoDescription="Erholung pur unter Erwachsenen: Entdecke über 45 handverlesene Adults-Only-Hotels mit Infinity-Pool, Spa & direkter Strandlage auf www.verduften.de."
+  badge="🌅 Adults Only 16+ / 18+ · Ruhe & Design"
+  headline="Adults Only Hotels & Boutique-Resorts"
+  intro="Stilvolles Boho-Design, ruhige Infinity-Pools, erstklassige À-la-carte-Küche und entspannte Atmosphäre ohne Trubel: Alle Adults-Only-Hotels ab 16 bzw. 18 Jahren auf einen Blick."
+  heroImage="/images/crete.jpg"
+  deals={matchingDeals}
+  hotels={matchingHotels}
+  seoTitle="Warum Adults-Only-Urlaub so beliebt ist"
+  seoCopy="Adults-Only-Resorts sind speziell auf Paare, Alleinreisende und Ruhesuchende zugeschnitten. Statt Animation stehen stilvolle Architektur, gehobene Gastronomie, Wellness-Spas, Swim-Up-Suiten und entspannte Sundowner-Lounges im Mittelpunkt – von Mallorca und Kreta über Madeira bis zu den Malediven und Tirol."
+  searchPlaceholder="Adults-Only-Hotel suchen (z. B. Mallorca, Kreta, Malediven, Tirol)…"
+  faqs={[
+    {
+      q: 'Ab welchem Alter gelten Adults-Only-Hotels?',
+      a: 'Die meisten Erwachsenenhotels begrüßen Gäste ab 16 oder ab 18 Jahren. Das jeweilige Mindestalter ist direkt im Hotelnamen bzw. in den Hotel-Highlights vermerkt.',
+    },
+    {
+      q: 'Welche Reiseziele bieten die schönsten Adults-Only-Hotels?',
+      a: 'Besonders stark vertreten sind stilvolle Adults-Only-Boutiquehotels auf Mallorca, Kreta, Rhodos, Kos, in Bodrum, auf Madeira, in Ägypten (Sahl Hasheesh/Coraya Bay) sowie im Alpenraum.',
+    },
+  ]}
+/>

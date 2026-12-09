@@ -1,0 +1,96 @@
+---
+import SparteLanding from '../../components/SparteLanding.astro';
+import NativeBookingBar from '../../components/NativeBookingBar.astro';
+import HotelCard from '../../components/HotelCard.astro';
+import { hotels } from '../../lib/travel';
+import { travianetBookingUrl, travianetRegionUrl, travianetSiteUrl } from '../../utils/travianet';
+
+const topHotels = [...hotels]
+  .sort((a, b) => b.recommendationRate - a.recommendationRate || a.priceFrom - b.priceFrom)
+  .slice(0, 12);
+
+const quickChips = [
+  { label: 'Mallorca Hotels', href: travianetRegionUrl('mallorca', { ngn: 'hotel' }) },
+  { label: 'Kreta Hotels', href: travianetRegionUrl('kreta', { ngn: 'hotel' }) },
+  { label: 'Teneriffa Hotels', href: travianetRegionUrl('kanaren', { ngn: 'hotel' }) },
+  { label: 'Türkische Riviera', href: travianetRegionUrl('tuerkische-riviera', { ngn: 'hotel' }) },
+  { label: 'Hurghada Resorts', href: travianetRegionUrl('hurghada', { ngn: 'hotel' }) },
+  { label: 'Dubai Hotels', href: travianetRegionUrl('dubai', { ngn: 'hotel' }) },
+  { label: '5★ Luxushotels', href: travianetBookingUrl({ ngn: 'hotel', cat: 5 }) },
+  { label: 'All Inclusive Hotels', href: travianetBookingUrl({ ngn: 'hotel', meal: 'AI' }) },
+];
+---
+
+<SparteLanding
+  slug="hotels"
+  pageTitle="Hotels & Eigenanreise direkt online buchen | www.verduften.de"
+  seoDescription="Geprüfte Strand-, Stadt- und Wellnesshotels für Eigenanreise oder mit eigener Flugbuchung direkt online buchen auf www.verduften.de."
+  badge="🏨 Nur Hotel & Eigenanreise"
+  headline="Hotels & Resorts direkt online buchen"
+  intro="Ob Strandresort am Mittelmeer, Wellnesshotel in den Alpen oder Citytrip: Wähle dein Wunschhotel flexibel ohne Flugpaket und buche direkt online zum tagesaktuellen Tarif."
+  heroImage="/images/sparten/hotels.jpg"
+  ctaLabel="Hotel-Verfügbarkeit prüfen ↗"
+  ctaHref={travianetSiteUrl('hotels')}
+  searchPlaceholder="Hotel, Stadt oder Urlaubsregion suchen (z. B. Mallorca, Tirol, Dubai)…"
+  seoTitle="Flexibel buchen mit Nur-Hotel & Eigenanreise"
+  seoParagraphs={[
+    'Eine reine Hotelbuchung ohne Flug eignet sich immer dann, wenn du mit dem eigenen Auto, dem Zug oder bereits separat gebuchten Flügen anreist. Gerade für beliebte Ziele in Deutschland, Österreich, Kroatien oder Norditalien bietet die Eigenanreise maximale zeitliche Flexibilität bei An- und Abreisetag.',
+    'Über www.verduften.de wählst du aus geprüften 3- bis 5-Sterne-Häusern sowie Ferienresorts großer Reiseveranstalter. In der Buchungsstrecke der travianet GmbH siehst du für jeden Termin sofort verfügbare Zimmerkategorien (Doppelzimmer, Familienzimmer, Suite) sowie alle Verpflegungsoptionen von Nur Übernachtung über Frühstück und Halbpension bis hin zu All Inclusive.',
+    'Alle Hotelkarten auf dieser Seite zeigen dir echte Gästebewertungen und Weiterempfehlungsraten. Mit einem Klick auf „Termine & Zimmer wählen“ öffnest du direkt die tagesaktuelle Zimmer- und Terminabfrage für dein Wunschhotel.',
+  ]}
+  faqs={[
+    {
+      q: 'Kann ich bei einer Nur-Hotel-Buchung Verpflegung dazubuchen?',
+      a: 'Ja, in der Buchungsstrecke kannst du für jedes Hotel flexibel zwischen Ohne Verpflegung, Frühstück, Halbpension, Vollpension oder All Inclusive wählen.',
+    },
+    {
+      q: 'Sind auch 1- oder 3-Nächte-Kurzaufenthalte buchbar?',
+      a: 'Ja, bei Nur-Hotel-Angeboten lässt sich die Aufenthaltsdauer ab einer Nacht frei konfigurieren.',
+    },
+    {
+      q: 'Wie erfolgt die Buchungsabwicklung?',
+      a: 'Die Buchung wird direkt online über die eingebundene Buchungsstrecke der travianet GmbH (Agentur-ID A-30562-0) für den jeweiligen Reiseveranstalter oder Hotelanbieter abgewickelt.',
+    },
+    {
+      q: 'Wo finde ich Angebote inklusive Flug und Transfer?',
+      a: 'Wenn du Flug, Hotel und Transfer als Komplettpaket suchst, wechselst du einfach oben in unsere Sparte Pauschalreisen.',
+    },
+    {
+      q: 'Welche Vorteile bieten Veranstalter-Kontingente bei Hotels?',
+      a: 'Reiseveranstalter halten oft exklusive Zimmerkontingente und Sonderkonditionen vor, die direkt inklusive deutscher Reisebedingungen und transparenten Stornofristen gebucht werden können.',
+    },
+  ]}
+>
+  <div id="buchen">
+    <NativeBookingBar
+      defaultSparte="hotels"
+      ngn="hotel"
+      title="Wunschhotel & Reisedaten wählen"
+      subtitle="Anreise, Aufenthaltsdauer, Verpflegung und Gästeanzahl festlegen und tagesaktuelle Zimmerpreise abfragen."
+      badge="🏨 Nur-Hotel · Direkt online buchen"
+      quickChips={quickChips}
+    />
+  </div>
+
+  <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <span class="inline-flex items-center rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-700 uppercase">
+          ✓ Geprüfte Häuser
+        </span>
+        <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+          Beliebte Hotels für deinen Urlaub ({topHotels.length})
+        </h2>
+      </div>
+      <a href="/suche/" class="text-sm font-bold text-coral-600 hover:underline">
+        Alle {hotels.length} Hotels durchsuchen →
+      </a>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {topHotels.map((hotel, idx) => (
+        <HotelCard hotel={hotel} priority={idx < 3} />
+      ))}
+    </div>
+  </section>
+</SparteLanding>

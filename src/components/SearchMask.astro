@@ -1,0 +1,318 @@
+---
+import { AIRPORTS, BOARD_OPTIONS, DURATIONS } from '../lib/travel';
+import { SPARTEN, TRAVIANET_CLIENT_CONFIG } from '../utils/travianet';
+
+interface Props {
+  variant?: 'hero' | 'compact';
+  initialQuery?: string;
+  initialAirport?: string;
+  initialDays?: string;
+  initialBoard?: string;
+  initialTravelers?: string;
+  placeholder?: string;
+}
+
+const {
+  variant = 'compact',
+  initialQuery = '',
+  initialAirport = '',
+  initialDays = '',
+  initialBoard = '',
+  initialTravelers = '2',
+  placeholder = 'Alle Ziele, Land, Region oder Hotel (z. B. Mallorca, Kreta, Belek)…',
+} = Astro.props;
+
+const isHero = variant === 'hero';
+const heroSparten = SPARTEN.filter((s) =>
+  ['pauschalreisen', 'hotels', 'fluege', 'kreuzfahrten', 'ferienhaeuser', 'mietwagen', 'parken-am-flughafen'].includes(s.slug)
+);
+const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+---
+
+<div
+  class:list={[
+    'search-mask-root relative z-30',
+    isHero
+      ? 'rounded-3xl bg-white/95 p-4 sm:p-6 shadow-2xl shadow-ocean-950/30 ring-1 ring-ocean-900/10 backdrop-blur-md'
+      : 'border-b border-ocean-900/10 bg-white/95 backdrop-blur-md',
+  ]}
+>
+  {isHero && (
+    <div class="no-scrollbar mb-4 flex items-center gap-1.5 overflow-x-auto border-b border-ocean-900/10 pb-3" role="tablist" aria-label="Reisesparte wählen">
+      {heroSparten.map((sp, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-sparte-tab={sp.slug}
+          data-sparte-site={sp.site}
+          data-sparte-path={sp.path}
+          class:list={[
+            'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition',
+            idx === 0
+              ? 'bg-ocean-900 text-white shadow-sm'
+              : 'bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600',
+          ]}
+        >
+          {sp.icon} {sp.label}
+        </button>
+      ))}
+    </div>
+  )}
+
+  <form
+    action="/suche/"
+    method="get"
+    data-search-form
+    data-hero-booking={isHero ? '1' : '0'}
+    data-base-url={TRAVIANET_CLIENT_CONFIG.baseUrl}
+    data-affiliate-id={TRAVIANET_CLIENT_CONFIG.id}
+    class:list={[
+      isHero
+        ? 'grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end'
+        : 'mx-auto grid max-w-7xl grid-cols-1 gap-2 px-4 py-3 sm:px-6 md:grid-cols-12 md:items-center lg:px-8',
+    ]}
+    role="search"
+    aria-label="Reise- und Buchungssuchmaske"
+  >
+    <input type="hidden" name="sparte" value="pauschalreisen" data-selected-sparte />
+    <input type="hidden" name="site" value="pauschal" data-selected-site />
+
+    <!-- 1. Reiseziel -->
+    <div class:list={['relative', isHero ? 'md:col-span-3' : 'md:col-span-3']}>
+      {isHero && (
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Reiseziel (Land, Region, Hotel)
+        </label>
+      )}
+      <div class="relative flex items-center">
+        <svg
+          class="pointer-events-none absolute left-3 h-4 w-4 text-ocean-900/50"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        <input
+          type="search"
+          name="q"
+          value={initialQuery}
+          placeholder={placeholder}
+          autocomplete="off"
+          data-search-input
+          class:list={[
+            'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 pl-9 pr-3 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
+            isHero ? 'h-12' : 'h-10',
+          ]}
+        />
+      </div>
+
+      <div
+        data-search-dropdown
+        class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-96 min-w-[290px] overflow-y-auto rounded-2xl border border-ocean-900/10 bg-white p-2 shadow-2xl shadow-ocean-950/20"
+      >
+      </div>
+    </div>
+
+    <!-- 2. Abflughafen -->
+    <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-2']}>
+      {isHero && (
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Abflughafen
+        </label>
+      )}
+      <select
+        name="airport"
+        aria-label="Abflughafen"
+        class:list={[
+          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
+          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
+        ]}
+      >
+        {AIRPORTS.map((ap) => {
+          const val = ap === 'Alle Flughäfen' ? '' : ap.split(' ')[0];
+          return (
+            <option value={val} selected={initialAirport === val}>
+              {ap}
+            </option>
+          );
+        })}
+      </select>
+    </div>
+
+    <!-- 3. Reisezeitraum (nur Hero) -->
+    {isHero && (
+      <div class="md:col-span-2">
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Früheste Anreise
+        </label>
+        <input
+          type="date"
+          name="fromDate"
+          value={todayPlus14}
+          aria-label="Früheste Anreise"
+          class="h-12 w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
+        />
+      </div>
+    )}
+
+    <!-- 4. Reisedauer -->
+    <div class:list={[isHero ? 'md:col-span-1 lg:col-span-2' : 'md:col-span-2']}>
+      {isHero && (
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Reisedauer
+        </label>
+      )}
+      <select
+        name="days"
+        aria-label="Reisedauer"
+        class:list={[
+          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
+          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
+        ]}
+      >
+        {DURATIONS.map((dur) => {
+          const val = dur.value === 'alle' ? '' : dur.value;
+          return (
+            <option value={val} selected={initialDays === val}>
+              {dur.label}
+            </option>
+          );
+        })}
+      </select>
+    </div>
+
+    <!-- 5. Verpflegung -->
+    <div class:list={[isHero ? 'md:col-span-2 lg:col-span-1' : 'md:col-span-2']}>
+      {isHero && (
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Verpflegung
+        </label>
+      )}
+      <select
+        name="board"
+        aria-label="Verpflegung"
+        class:list={[
+          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
+          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
+        ]}
+      >
+        <option value="">Verpflegung egal</option>
+        {BOARD_OPTIONS.map((b) => (
+          <option value={b.value} selected={initialBoard === b.value}>
+            {b.label}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <!-- 6. Erwachsene / Kinder -->
+    <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-1']}>
+      {isHero && (
+        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Reisende
+        </label>
+      )}
+      <select
+        name="travelers"
+        aria-label="Reisende"
+        class:list={[
+          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
+          isHero ? 'h-12 px-2' : 'h-10 px-1.5 text-xs',
+        ]}
+      >
+        <option value="1" selected={initialTravelers === '1'}>1 Erw.</option>
+        <option value="2" selected={initialTravelers === '2'}>2 Erw.</option>
+        <option value="2,6" selected={initialTravelers === '3'}>2 Erw. + 1 Kind</option>
+        <option value="2,6,9" selected={initialTravelers === '4'}>2 Erw. + 2 Kinder</option>
+      </select>
+    </div>
+
+    <!-- Submit CTA & Quick Links -->
+    <div class:list={[isHero ? 'md:col-span-12 flex flex-col justify-between gap-3 pt-1 lg:flex-row lg:items-center' : 'md:col-span-2']}>
+      {isHero && (
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-extrabold tracking-wide text-ocean-900/70 uppercase">Schnellwahl:</span>
+          <a href="/last-minute/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+            🔥 Last Minute
+          </a>
+          <a href="/all-inclusive/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+            🍹 All Inclusive
+          </a>
+          <a href="/familienurlaub/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+            👨‍👩‍👧‍👦 Familienurlaub
+          </a>
+          <a href="/kreuzfahrten/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+            🚢 Kreuzfahrten
+          </a>
+          <a href="/suche/" class="rounded-full border border-coral-500/35 bg-coral-50 px-3 py-1.5 font-extrabold text-coral-600 transition hover:bg-coral-500 hover:text-white">
+            🔍 Alle Hotels filtern
+          </a>
+        </div>
+      )}
+
+      <button
+        type="submit"
+        class:list={[
+          'flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-md shadow-coral-500/25 transition hover:bg-coral-600 active:scale-[0.99]',
+          isHero ? 'h-12 w-full sm:w-auto sm:min-w-[210px]' : 'h-10 w-full px-3',
+        ]}
+      >
+        <span>Angebote finden</span>
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </form>
+
+  {isHero && (
+    <script is:inline>
+      (function () {
+        const heroForm = document.querySelector('form[data-hero-booking="1"]');
+        if (!heroForm) return;
+
+        const sparteInput = heroForm.querySelector('[data-selected-sparte]');
+        const siteInput = heroForm.querySelector('[data-selected-site]');
+        const sparteTabs = document.querySelectorAll('[data-sparte-tab]');
+        let selectedPath = '/pauschalreisen/';
+
+        sparteTabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const slug = tab.getAttribute('data-sparte-tab') || 'pauschalreisen';
+            const site = tab.getAttribute('data-sparte-site') || 'pauschal';
+            selectedPath = tab.getAttribute('data-sparte-path') || '/suche/';
+            if (sparteInput) sparteInput.value = slug;
+            if (siteInput) siteInput.value = site;
+            sparteTabs.forEach((t) => {
+              const active = t === tab;
+              t.setAttribute('aria-selected', String(active));
+              t.className = active
+                ? 'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-ocean-900 text-white shadow-sm'
+                : 'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600';
+            });
+          });
+        });
+
+        heroForm.addEventListener('submit', (e) => {
+          const fd = new FormData(heroForm);
+          const sparte = String(fd.get('sparte') || 'pauschalreisen');
+          const qRaw = String(fd.get('q') || '').trim();
+
+          if (sparte !== 'pauschalreisen' && sparte !== 'last-minute' && !qRaw) {
+            e.preventDefault();
+            window.location.href = selectedPath || '/suche/';
+          }
+          // Otherwise: standard native GET submission to /suche/ stays on www.verduften.de
+        });
+      })();
+    </script>
+  )}
+</div>

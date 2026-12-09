@@ -1,0 +1,126 @@
+---
+import ExcursionCard from './ExcursionCard.astro';
+import type { Excursion, TravelFacts } from '../lib/travel';
+
+interface Props {
+  destinationName: string;
+  destinationSlug: string;
+  excursions: Excursion[];
+  travelFacts?: TravelFacts;
+}
+
+const { destinationName, destinationSlug, excursions, travelFacts } = Astro.props;
+const uid = `dest-tabs-${destinationSlug}`;
+---
+
+<section class="rounded-3xl border border-ocean-900/10 bg-white p-5 sm:p-8" data-dest-tabs={uid}>
+  <div class="flex flex-col justify-between gap-4 border-b border-ocean-900/10 pb-5 md:flex-row md:items-end">
+    <div>
+      <span class="inline-flex items-center gap-1 rounded-full bg-mint-50 px-3 py-1 text-xs font-extrabold text-mint-600 uppercase">
+        🧭 Ausflüge &amp; Praxis-Wissen
+      </span>
+      <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
+        Ausflugstipps &amp; Reise-Fakten für {destinationName}
+      </h2>
+    </div>
+
+    <!-- Interactive Tab Buttons -->
+    <div class="inline-flex flex-wrap gap-1.5 rounded-2xl bg-sand-100 p-1.5" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        aria-selected="true"
+        data-tab-btn="excursions"
+        class="dest-tab-btn cursor-pointer rounded-xl bg-ocean-900 px-4 py-2 font-display text-xs font-extrabold text-white shadow-xs transition sm:text-sm"
+      >
+        ⛵ Ausflugstipps &amp; Highlights ({excursions.length})
+      </button>
+      {travelFacts && (
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab-btn="facts"
+          class="dest-tab-btn cursor-pointer rounded-xl px-4 py-2 font-display text-xs font-extrabold text-ocean-900/75 transition hover:bg-white sm:text-sm"
+        >
+          🛂 Einreise, Währung &amp; Praktische Infos
+        </button>
+      )}
+    </div>
+  </div>
+
+  <!-- Tab Panel 1: Ausflugstipps & Highlights -->
+  <div data-tab-panel="excursions" class="mt-6">
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {excursions.slice(0, 6).map((exc) => (
+        <ExcursionCard excursion={exc} />
+      ))}
+    </div>
+    <div class="mt-6 flex flex-col items-center justify-between gap-3 rounded-2xl bg-sand-50 p-4 sm:flex-row">
+      <p class="text-sm font-medium text-ocean-900/75">
+        Alle <strong>{excursions.length} Ausflugstipps &amp; Sehenswürdigkeiten</strong> für {destinationName} nach Kategorie filtern:
+      </p>
+      <a
+        href={`/ausfluege/${destinationSlug}/`}
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ocean-900 px-5 py-2.5 font-display text-xs font-extrabold text-white transition hover:bg-coral-500"
+      >
+        Zum Ausflugs-Guide {destinationName} →
+      </a>
+    </div>
+  </div>
+
+  <!-- Tab Panel 2: Einreise, Währung & Praktische Infos -->
+  {travelFacts && (
+    <div data-tab-panel="facts" class="mt-6 hidden">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
+          <div class="font-display text-sm font-extrabold text-ocean-900">🛂 Einreise &amp; Visum</div>
+          <p class="mt-2 text-sm leading-relaxed text-ocean-900/75">{travelFacts.entryVisa}</p>
+        </div>
+        <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
+          <div class="font-display text-sm font-extrabold text-ocean-900">💶 Währung &amp; Trinkgeld</div>
+          <p class="mt-2 text-sm leading-relaxed text-ocean-900/75">{travelFacts.currencyTipping}</p>
+        </div>
+        <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
+          <div class="font-display text-sm font-extrabold text-ocean-900">🔌 Steckdosen &amp; Adapter</div>
+          <p class="mt-2 text-sm leading-relaxed text-ocean-900/75">{travelFacts.powerSockets}</p>
+        </div>
+        <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5">
+          <div class="font-display text-sm font-extrabold text-ocean-900">💧 Gesundheit &amp; Leitungswasser</div>
+          <p class="mt-2 text-sm leading-relaxed text-ocean-900/75">{travelFacts.healthWater}</p>
+        </div>
+        <div class="rounded-2xl border border-ocean-900/10 bg-sand-50 p-5 md:col-span-2">
+          <div class="font-display text-sm font-extrabold text-ocean-900">🚗 Mietwagen- &amp; Mobilitäts-Tipp</div>
+          <p class="mt-2 text-sm leading-relaxed text-ocean-900/75">{travelFacts.rentalCarTip}</p>
+        </div>
+      </div>
+    </div>
+  )}
+</section>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-dest-tabs]').forEach((root) => {
+      if (root.dataset.tabsBound) return;
+      root.dataset.tabsBound = '1';
+      const btns = Array.from(root.querySelectorAll('[data-tab-btn]'));
+      const panels = Array.from(root.querySelectorAll('[data-tab-panel]'));
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab-btn');
+          btns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', String(active));
+            b.className = active
+              ? 'dest-tab-btn cursor-pointer rounded-xl bg-ocean-900 px-4 py-2 font-display text-xs font-extrabold text-white shadow-xs transition sm:text-sm'
+              : 'dest-tab-btn cursor-pointer rounded-xl px-4 py-2 font-display text-xs font-extrabold text-ocean-900/75 transition hover:bg-white sm:text-sm';
+          });
+          panels.forEach((p) => {
+            p.classList.toggle('hidden', p.getAttribute('data-tab-panel') !== target);
+          });
+        });
+      });
+    });
+  })();
+</script>

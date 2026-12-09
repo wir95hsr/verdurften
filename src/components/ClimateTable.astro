@@ -1,0 +1,100 @@
+---
+import type { ClimateMonth } from '../lib/travel';
+
+interface Props {
+  countryName: string;
+  bestTime: string;
+  climateTable: ClimateMonth[];
+}
+
+const { countryName, bestTime, climateTable } = Astro.props;
+const hasWater = climateTable.some((m) => m.waterTemp !== null);
+---
+
+{climateTable.length > 0 && (
+  <section class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800 uppercase">
+          ☀️ Klima &amp; Wetter
+        </span>
+        <h2 class="mt-2 font-display text-2xl font-extrabold text-ocean-900">
+          Klimatabelle {countryName} &amp; beste Reisezeit
+        </h2>
+      </div>
+      <span class="rounded-xl bg-lagoon-50 px-3.5 py-2 text-xs font-bold text-lagoon-600">
+        Empfohlene Monate: {bestTime}
+      </span>
+    </div>
+
+    <div class="mt-5 overflow-x-auto">
+      <table class="w-full min-w-[680px] border-collapse text-center text-xs sm:text-sm">
+        <thead>
+          <tr class="border-b border-ocean-900/10 text-[11px] font-extrabold tracking-wide text-ocean-900/55 uppercase">
+            <th class="py-2.5 pr-3 text-left">Messwert</th>
+            {climateTable.map((m) => (
+              <th
+                class:list={[
+                  'px-1.5 py-2.5',
+                  m.recommended ? 'rounded-t-xl bg-lagoon-50 text-ocean-900' : '',
+                ]}
+              >
+                {m.month}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ocean-900/8 font-medium">
+          <tr>
+            <td class="py-3 pr-3 text-left font-bold text-ocean-900">🌡️ Luft (max.)</td>
+            {climateTable.map((m) => (
+              <td class:list={['px-1.5 py-3 tabular-price font-bold', m.recommended ? 'bg-lagoon-50/70 text-coral-600' : 'text-ocean-900']}>
+                {m.airTemp} °C
+              </td>
+            ))}
+          </tr>
+          {hasWater && (
+            <tr>
+              <td class="py-3 pr-3 text-left font-bold text-ocean-900">🌊 Wasser</td>
+              {climateTable.map((m) => (
+                <td class:list={['px-1.5 py-3 tabular-price text-ocean-900/80', m.recommended ? 'bg-lagoon-50/70 font-semibold text-lagoon-600' : '']}>
+                  {m.waterTemp !== null ? `${m.waterTemp} °C` : '–'}
+                </td>
+              ))}
+            </tr>
+          )}
+          <tr>
+            <td class="py-3 pr-3 text-left font-bold text-ocean-900">☀️ Sonne / Tag</td>
+            {climateTable.map((m) => (
+              <td class:list={['px-1.5 py-3 tabular-price text-ocean-900/80', m.recommended ? 'bg-lagoon-50/70' : '']}>
+                {m.sunHours} Std.
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <td class="py-3 pr-3 text-left font-bold text-ocean-900">🌧️ Regentage</td>
+            {climateTable.map((m) => (
+              <td class:list={['px-1.5 py-3 tabular-price text-ocean-900/70', m.recommended ? 'bg-lagoon-50/70' : '']}>
+                {m.rainDays} T.
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 text-left font-bold text-ocean-900">✓ Empfehlung</td>
+            {climateTable.map((m) => (
+              <td class:list={['px-1.5 py-2.5', m.recommended ? 'rounded-b-xl bg-lagoon-50/70' : '']}>
+                {m.recommended ? (
+                  <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[11px] font-extrabold text-white">
+                    ✓
+                  </span>
+                ) : (
+                  <span class="text-ocean-900/25">–</span>
+                )}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+)}

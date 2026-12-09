@@ -1,0 +1,36 @@
+---
+import ThemeLandingPage from '../../components/ThemeLandingPage.astro';
+import { getPauschalreisenDeals, getPauschalreisenHotels } from '../../lib/travel';
+
+const matchingDeals = getPauschalreisenDeals();
+const matchingHotels = getPauschalreisenHotels();
+---
+
+<ThemeLandingPage
+  slug="pauschalreisen"
+  pageTitle="Pauschalreisen 2026/2027: Flug & Hotel günstig buchen | www.verduften.de"
+  seoDescription="Über 140 geprüfte Pauschalreisen inkl. Flug, Hotel & Transfer in 15 Top-Urlaubsländern direkt online buchen. Sicher mit Reisesicherungsschein auf www.verduften.de."
+  badge="✈️ Flug + Hotel + Transfer inklusive"
+  headline="Pauschalreisen zum Bestpreis"
+  intro="Rundum abgesichert in den Urlaub starten: Alle Pauschalreisen auf www.verduften.de kombinieren Direktflüge ab Deutschland, geprüfte 3*- bis 5*-Hotels und den gesetzlichen Reisesicherungsschein."
+  heroImage="/images/mallorca.jpg"
+  deals={matchingDeals}
+  hotels={matchingHotels}
+  seoTitle="Warum sich Pauschalreisen 2026/2027 besonders lohnen"
+  seoCopy="Bei einer Pauschalreise sind Flug, Unterkunft, Transfer und häufig auch das Zug-zum-Flug-Ticket in einem Paket gebündelt. Du genießt vollen Verbraucherschutz durch das Pauschalreiserecht inklusive Reisesicherungsschein – und dank Veranstalter-Kontingenten zahlst du in Spanien, Griechenland, der Türkei, Ägypten oder Thailand oft deutlich weniger als bei getrennter Einzelbuchung."
+  searchPlaceholder="Pauschalreise suchen (z. B. Mallorca, Kreta, Hurghada, Dubai)…"
+  faqs={[
+    {
+      q: 'Was ist bei einer Pauschalreise alles im Preis enthalten?',
+      a: 'Standardmäßig sind Hin- und Rückflug, die gewählte Hotelübernachtung inklusive Verpflegung, der Flughafentransfer vor Ort sowie der Reisesicherungsschein enthalten.',
+    },
+    {
+      q: 'Wann buche ich Pauschalreisen am günstigsten?',
+      a: 'Entweder als Frühbucher 5–9 Monate vor Abreise (beste Zimmerauswahl & hohe Rabatte) oder flexibel in der Nebensaison (April, Mai, Oktober, November).',
+    },
+    {
+      q: 'Wie buche ich mein Wunschhotel direkt online?',
+      a: 'Klicke einfach auf dein Wunschhotel, wähle im Live-Reiserechner Abflughafen, Dauer (5–14 Tage) und Verpflegung und buche dein Angebot direkt online.',
+    },
+  ]}
+/>

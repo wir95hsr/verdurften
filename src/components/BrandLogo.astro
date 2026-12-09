@@ -1,0 +1,57 @@
+---
+interface Props {
+  dark?: boolean;
+  compact?: boolean;
+}
+
+const { dark = false, compact = false } = Astro.props;
+const wordFill = dark ? '#FFFFFF' : '#0B192C';
+const arcSecondary = dark ? '#1CD494' : '#00B67A';
+---
+
+<span class="inline-flex items-center select-none">
+  <svg
+    class:list={[compact ? 'h-9 w-auto' : 'h-11 w-auto']}
+    viewBox="0 0 226 52"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-label="verduften.de Logo"
+  >
+    <!-- Clean Takeoff Zone (strictly ABOVE the wordmark, zero overlap with .de) -->
+    <!-- Subtle mint takeoff tail curving smoothly upward -->
+    <path
+      d="M54 15.5C98 16.5 144 13.5 184 6.5"
+      stroke={arcSecondary}
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-dasharray="4 4"
+      opacity="0.85"
+    />
+    <!-- Bold coral thrust arc lifting off upward-right -->
+    <path
+      d="M126 13.8C152 12.2 175 9.2 195 4.8"
+      stroke="#FF4D1C"
+      stroke-width="2.6"
+      stroke-linecap="round"
+    />
+
+    <!-- Crisp Jet Silhouette climbing cleanly into the top-right sky -->
+    <g transform="translate(194, 0.5) rotate(-14)">
+      <path d="M0 6.5L21 3.2L11.5 11.4L9.2 7.8L0 6.5Z" fill="#FF4D1C" />
+      <path d="M9.2 7.8L21 3.2L12.6 13.2L9.2 7.8Z" fill={wordFill} />
+    </g>
+
+    <!-- Crystal-clear, unobstructed wordmark: verduften + .de -->
+    <text
+      x="2"
+      y="43"
+      font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif"
+      font-size="31"
+      font-weight="800"
+      letter-spacing="-0.03em"
+    >
+      <tspan fill={wordFill}>verduften</tspan><tspan fill="#FF4D1C" dx="0.5">.de</tspan>
+    </text>
+  </svg>
+</span>
