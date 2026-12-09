@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node --input-type=commonjs -e \"require('fs').rmSync('.cloudflare',{recursive:true,force:true})\" && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "sync:specials": "node scripts/syncSpecialsData.mjs",
