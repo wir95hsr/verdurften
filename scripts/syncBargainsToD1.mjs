@@ -5,11 +5,11 @@ import { execSync } from 'node:child_process';
 const SQL_OUT = path.resolve('migrations/0003_live_bargains.sql');
 const SPECIALS_REGIONS = [
   { regionId: '133', countrySlug: 'spanien', regionSlug: 'mallorca' },
-  { regionId: '149', countrySlug: 'spanien', regionSlug: 'kanaren' },
+  { regionId: '135', countrySlug: 'spanien', regionSlug: 'kanaren' },
   { regionId: '46', countrySlug: 'griechenland', regionSlug: 'kreta' },
   { regionId: '560', countrySlug: 'aegypten', regionSlug: 'hurghada' },
-  { regionId: '135', countrySlug: 'tuerkei', regionSlug: 'tuerkische-riviera' },
-  { regionId: '652', countrySlug: 'vereinigte-arabische-emirate', regionSlug: 'dubai' },
+  { regionId: '149', countrySlug: 'tuerkei', regionSlug: 'tuerkische-riviera' },
+  { regionId: '160', countrySlug: 'vereinigte-arabische-emirate', regionSlug: 'dubai' },
 ];
 
 const MIN_RECOMMENDATION = 85;
@@ -82,7 +82,7 @@ async function run() {
             name: String(offer.hotel_name || 'Top-Hotel'),
             stars,
             rating,
-            reviewCount: Number(offer.hotel_num_ratings) || 160,
+            reviewCount: Number(offer.hotel_num_ratings) || 0,
             recommendationRate: rec,
             countrySlug: reg.countrySlug,
             regionSlug: reg.regionSlug,
@@ -125,6 +125,12 @@ async function run() {
   console.log(`Generated ${bargains.length} live top bargains in ${SQL_OUT}`);
 
   if (process.argv.includes('--apply') && bargains.length > 0) {
+    if (!process.env.CLOUDFLARE_API_TOKEN || !process.env.CLOUDFLARE_ACCOUNT_ID) {
+      console.warn(
+        '::warning::CLOUDFLARE_API_TOKEN oder CLOUDFLARE_ACCOUNT_ID fehlt in den GitHub Secrets – D1-Upload übersprungen (der stündliche Cloudflare Worker Cron in src/worker.ts synchronisiert D1 automatisch).',
+      );
+      return;
+    }
     execSync(`npx wrangler d1 execute verdurften-catalog --remote --file=${SQL_OUT} --yes`, {
       stdio: 'inherit',
     });
