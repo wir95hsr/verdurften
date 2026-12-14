@@ -49,6 +49,8 @@ const {
 
 const baseSite = Astro.site ?? SITE_URL;
 const canonicalURL = new URL(Astro.url.pathname, baseSite);
+const normalizedTitle = title.replace(/\|\s*www\.verduften\.de\s*$/i, '| verduften.de');
+const isNoindex = noindex || Boolean(Astro.url.search && Astro.url.search.length > 1);
 
 // 5 cheapest Last-Minute immediate escapes under 399 € inkl. Flug for FLUCHT-MODUS
 const escapeDeals = deals
@@ -62,21 +64,26 @@ const escapeDeals = deals
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
+    <title>{normalizedTitle}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {isNoindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonicalURL.toString()} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Open Graph -->
+    <!-- Open Graph & Twitter -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="www.verduften.de" />
-    <meta property="og:title" content={title} />
+    <meta property="og:site_name" content="verduften.de" />
+    <meta property="og:title" content={normalizedTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL.toString()} />
     <meta property="og:image" content={new URL(ogImage, baseSite).toString()} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={normalizedTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(ogImage, baseSite).toString()} />
 
-    <!-- Google Fonts -->
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://media.traffics-switch.de" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

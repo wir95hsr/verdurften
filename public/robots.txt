@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /buchen/
+Disallow: /api/
 
 Sitemap: https://www.verduften.de/sitemap-index.xml

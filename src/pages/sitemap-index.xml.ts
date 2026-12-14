@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITEMAP_CHUNK_SIZE, getSitemapUrlsByType } from '../lib/sitemaps';
+import { CATALOG_LASTMOD, SITEMAP_CHUNK_SIZE, getSitemapUrlsByType } from '../lib/sitemaps';
 import { SITE_URL } from '../lib/travel';
 
 const SITEMAP_TYPES = [
@@ -14,7 +14,7 @@ const SITEMAP_TYPES = [
 ] as const;
 
 export const GET: APIRoute = () => {
-  const lastmod = new Date().toISOString().split('T')[0];
+  const lastmod = CATALOG_LASTMOD;
   const sitemaps: string[] = [
     `${SITE_URL}/sitemaps/sitemap-tools.xml`,
     `${SITE_URL}/sitemaps/sitemap-bestenlisten.xml`,
