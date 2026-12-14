@@ -1,19 +1,19 @@
 import type { APIRoute } from 'astro';
 import {
-  GERMAN_AIRPORTS,
+  SEO_THEMES,
   SITE_URL,
   getAllSeoDestinations,
-  getHotelsForAirportAndDestination,
+  getHotelsForThemeAndDestination,
 } from '../../lib/travel';
 
 export const GET: APIRoute = () => {
   const destinations = getAllSeoDestinations();
   const urls: string[] = [];
 
-  for (const airport of GERMAN_AIRPORTS) {
+  for (const theme of SEO_THEMES) {
     for (const dest of destinations) {
-      if (getHotelsForAirportAndDestination(airport, dest).length > 0) {
-        urls.push(`${SITE_URL}/ab-${airport.slug}/${dest.slug}/`);
+      if (getHotelsForThemeAndDestination(theme.slug, dest).length >= 8) {
+        urls.push(`${SITE_URL}/${theme.slug}/${dest.slug}/`);
       }
     }
   }

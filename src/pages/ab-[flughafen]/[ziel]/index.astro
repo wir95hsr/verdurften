@@ -29,7 +29,8 @@ if (!airport || !dest) {
 applyEdgeCacheHeaders(Astro.response);
 const matchingHotels = getHotelsForAirportAndDestination(airport, dest);
 const matchingDeals = matchingHotels.length > 0 ? getDealsForDestination(dest).slice(0, 6) : [];
-const isNoindex = matchingHotels.length === 0;
+// Entscheidung 5 (Abflughaefen Quality-Gate): 16 Flughafen-Varianten je Ziel teilen >= 78% Textbausteine -> noindex,follow (HTTP 200 bleibt)
+const isNoindex = true;
 
 const adjustedPrices = matchingHotels.map((h) => h.priceFrom + airport.surcharge);
 const minPrice = adjustedPrices.length > 0 ? Math.min(...adjustedPrices) : 0;

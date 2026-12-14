@@ -31,12 +31,14 @@ import { TRAVIANET_START_URL } from '../../utils/travianet';
     </div>
   </section>
 
-  <section class="w-full bg-white">
+  <!-- Schritt 1.5: Keine doppelten Scrollbalken; postMessage Origin-Prüfung -->
+  <section class="w-full overflow-hidden bg-white">
     <iframe
       id="verduften-booking-iframe"
       src={TRAVIANET_START_URL}
       title="Buchungsstrecke der travianet GmbH"
-      class="block min-h-[calc(100vh-120px)] w-full border-0 bg-white"
+      scrolling="no"
+      class="block min-h-[85vh] w-full overflow-hidden border-0 bg-white"
       loading="eager"
       referrerpolicy="no-referrer-when-downgrade"
     ></iframe>
@@ -65,14 +67,38 @@ import { TRAVIANET_START_URL } from '../../utils/travianet';
         } catch (_) {}
       }
 
-      // Optional auto-height if partner sends postMessage resize events
+      const ALLOWED_ORIGINS = new Set([
+        'https://partner-app.tbe2.io',
+        'https://www.travelsystem.de',
+        'https://travelsystem.de',
+      ]);
+
+      let gotResize = false;
       window.addEventListener('message', (event) => {
-        if (!iframe || !event.origin || !event.origin.includes('tbe2.io')) return;
-        const h = Number(event.data && (event.data.height || event.data.iframeHeight));
-        if (h && h > 400 && h < 12000) {
-          iframe.style.height = `${h}px`;
+        if (!iframe || !ALLOWED_ORIGINS.has(event.origin)) return;
+        const data = event.data;
+        let nextHeight = 0;
+        if (typeof data === 'object' && data !== null) {
+          nextHeight = Number(data.height || data.iframeHeight || (data.type === 'resize' ? data.value : 0));
+        } else if (typeof data === 'string' && /^\d{3,5}$/.test(data.trim())) {
+          nextHeight = Number(data.trim());
+        }
+        if (nextHeight >= 400 && nextHeight <= 15000) {
+          gotResize = true;
+          iframe.style.height = `${nextHeight}px`;
         }
       });
+
+      // Fallback falls TBE nach Laden kein postMessage-Resize sendet: inneres Scrolling erlauben statt Abschneiden
+      if (iframe) {
+        iframe.addEventListener('load', () => {
+          setTimeout(() => {
+            if (!gotResize) {
+              iframe.setAttribute('scrolling', 'auto');
+            }
+          }, 2500);
+        });
+      }
 
       if (backBtn) {
         backBtn.addEventListener('click', () => {

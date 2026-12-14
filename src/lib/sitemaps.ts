@@ -8,6 +8,7 @@ import {
   getAllSeoDestinations,
   getAllTargetDestinations,
   getExcursionsForTarget,
+  getHotelsForThemeAndDestination,
   getSightsForTarget,
   hotels,
   regions,
@@ -71,14 +72,11 @@ export function getSitemapUrlsByType(type: string): string[] {
     case 'abflughaefen': {
       const dests = getAllSeoDestinations();
       const urls: string[] = [];
-      for (const a of GERMAN_AIRPORTS) {
-        for (const d of dests) {
-          urls.push(`${SITE_URL}/ab-${a.slug}/${d.slug}/`);
-        }
-      }
       for (const t of SEO_THEMES) {
         for (const d of dests) {
-          urls.push(`${SITE_URL}/${t.slug}/${d.slug}/`);
+          if (getHotelsForThemeAndDestination(t.slug, d).length >= 8) {
+            urls.push(`${SITE_URL}/${t.slug}/${d.slug}/`);
+          }
         }
       }
       return urls;

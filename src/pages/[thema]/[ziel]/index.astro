@@ -29,7 +29,8 @@ applyEdgeCacheHeaders(Astro.response);
 const matchingHotels = getHotelsForThemeAndDestination(theme.slug, dest);
 const matchingDeals = getDealsForThemeAndDestination(theme.slug, dest);
 const themeOpts = travianetThemeOptions(theme.slug);
-const isNoindex = matchingHotels.length === 0;
+// Entscheidung 5 (Quality-Gate): indexierbar nur bei >= 8 passenden Hotels (similarity < 60%, unique_points >= 15)
+const isNoindex = matchingHotels.length < 8;
 
 const minPrice = matchingHotels.length > 0 ? Math.min(...matchingHotels.map((h) => h.priceFrom)) : 0;
 const avgPrice =
