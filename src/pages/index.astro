@@ -19,6 +19,7 @@ import {
   getPauschalreisenHotels,
   getRegionsByCountry,
   hotels,
+  isFreshPrice,
   regions,
   siteInfo,
 } from '../lib/travel';
@@ -35,20 +36,7 @@ const topHotelBookingUrl = travianetHotelUrl({
   regionSlug: topHotel.regionSlug,
   countrySlug: topHotel.countrySlug,
 });
-
-const currentMonthIndex = new Date().getMonth();
-const warmMoodTargets = [
-  { flag: '🇪🇸', label: 'Mallorca', href: '/urlaub/spanien/mallorca/', countrySlug: 'spanien' },
-  { flag: '🏝️', label: 'Kanaren', href: '/urlaub/spanien/kanaren/', countrySlug: 'spanien' },
-  { flag: '🇪🇬', label: 'Hurghada', href: '/urlaub/aegypten/hurghada/', countrySlug: 'aegypten' },
-  { flag: '🇹🇷', label: 'Türkische Riviera', href: '/urlaub/tuerkei/tuerkische-riviera/', countrySlug: 'tuerkei' },
-  { flag: '🇹🇭', label: 'Thailand', href: '/urlaub/thailand/', countrySlug: 'thailand' },
-  { flag: '🇲🇻', label: 'Malediven', href: '/urlaub/malediven/', countrySlug: 'malediven' },
-].map((t) => ({
-  ...t,
-  climate: getCurrentMonthClimate(t.countrySlug, currentMonthIndex),
-}));
-const currentMonthName = warmMoodTargets[0]?.climate.monthName ?? 'Dezember';
+const topHotelHasFreshPrice = isFreshPrice(topHotel.observedAt);
 
 const themeCards = [
   {
@@ -249,9 +237,9 @@ const popularExcursionGuides = [
       <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
         <!-- Hero Left Copy -->
         <div class="lg:col-span-7">
-          <!-- RECHTLICH PRÜFEN: Vermittlerrolle & Werbeclaims -->
+          <!-- Entscheidung 3: Hero-Badge ohne Preisversprechen -->
           <div class="inline-flex items-center gap-2 rounded-full border border-amber-300/50 bg-amber-400 px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-ocean-950 shadow-md">
-            <span>☀️ Reiseportal der ZAQQ GmbH · Vermittlung über travianet GmbH</span>
+            <span>☀️ Termin wählen, Preis sehen, direkt buchen</span>
           </div>
 
           <h1 class="mt-5 font-display text-4xl font-extrabold tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl">
@@ -332,23 +320,23 @@ const popularExcursionGuides = [
 
             <div class="mt-3 flex items-end justify-between gap-3 border-t-2 border-dashed border-sand-200 px-2 pb-1 pt-3">
               <div>
-                <div class="flex items-center gap-2 text-xs">
-                  {topHotel.originalPrice && topHotel.originalPrice > topHotel.priceFrom && (
-                    <span class="text-ocean-900/45 line-through tabular-price">{formatPrice(topHotel.originalPrice)}</span>
-                  )}
-                  <span class="font-bold text-mint-600">
-                    nur {formatPrice(Math.round(topHotel.priceFrom / 7))} / Nacht inkl. Flug
+                {topHotelHasFreshPrice ? (
+                  <>
+                    <div class="font-display text-2xl font-extrabold text-ocean-900 tabular-price">
+                      ab {formatPrice(topHotel.priceFrom)}
+                    </div>
+                    <span class="block text-[11px] font-semibold text-ocean-900/60">
+                      p. P. inkl. Flug · Termine &amp; Zimmer in der Buchungsstrecke
+                    </span>
+                  </>
+                ) : (
+                  <span class="block text-sm font-extrabold text-ocean-900">
+                    Preis in der Suche ansehen →
                   </span>
-                </div>
-                <div class="font-display text-2xl font-extrabold text-ocean-900 tabular-price">
-                  ab {formatPrice(topHotel.priceFrom)}
-                </div>
-                <span class="block text-[11px] font-semibold text-ocean-900/60">
-                  p. P. inkl. Flug · Termine &amp; Zimmer live prüfen
-                </span>
+                )}
               </div>
               <span class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-coral-500 px-4 py-2.5 font-display text-sm font-extrabold text-white shadow-md transition group-hover:bg-coral-600">
-                Direkt buchen ↗
+                Termin wählen ↗
               </span>
             </div>
           </a>
@@ -383,27 +371,7 @@ const popularExcursionGuides = [
     </div>
   </section>
 
-  <!-- SONNIGE URLAUBSSTIMMUNG: Reale Monatsmittel-Temperaturen konsistent mit /wo-ist-es-warm/ -->
-  <section class="border-b border-sand-200 bg-gradient-to-r from-amber-50 via-white to-sky-50 py-4">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ocean-900/75">
-          <span class="text-base">🌴</span>
-          <span>Reisewetter Ø im {currentMonthName}:</span>
-        </div>
-        <div class="no-scrollbar flex items-center gap-2 overflow-x-auto text-xs font-bold">
-          {warmMoodTargets.map((item) => (
-            <a href={item.href} class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
-              {item.flag} {item.label} <span class="text-amber-700">· Ø {item.climate.temp}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-      <p class="mt-2 text-[11px] text-ocean-900/55">
-        * Temperaturangaben: langjähriges Monatsmittel für {currentMonthName} (Quelle: <a href="/wo-ist-es-warm/" class="underline hover:text-coral-600">Klimadaten verduften.de</a>).
-      </p>
-    </div>
-  </section>
+  <!-- (Klimaleiste entfernt gemäß Entscheidung 4: keine unbelegten numerischen Klimawerte) -->
 
   <!-- REISESPARTEN ÜBERSICHT (Alle 8 Sparten nativ im verduften.de-Design) -->
   <section id="sparten" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
@@ -452,15 +420,15 @@ const popularExcursionGuides = [
     </div>
   </section>
 
-  <!-- (a) DIREKT BUCHBARE TOP-HOTELS & PAUSCHALREISEN (wie ab-in-den-urlaub.de) -->
+  <!-- (a) TOP-HOTELS & PAUSCHALREISEN -->
   <section id="top-hotels" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
         <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold tracking-wide text-emerald-800 uppercase">
-          🏨 Direkt online buchbar · Live-Preise
+          🏨 Buchung über travianet GmbH
         </span>
         <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
-          Top-Hotels &amp; Pauschalreisen zum Direktbuchen
+          Ausgewählte Hotels &amp; Pauschalreisen
         </h2>
         <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
           Alle Angebote inkl. Flug &amp; Transfer – Termin, Abflughafen und Zimmer direkt online auswählen.
@@ -501,7 +469,6 @@ const popularExcursionGuides = [
       {countries.map((country) => {
         const cRegions = getRegionsByCountry(country.slug);
         const cHotels = getHotelsByCountry(country.slug);
-        const climate = getCurrentMonthClimate(country, currentMonthIndex);
         return (
           <div class="group overflow-hidden rounded-3xl border border-ocean-900/10 bg-white transition duration-300 hover:-translate-y-1 deal-card-shadow">
             <a href={`/urlaub/${country.slug}/`} class="relative block aspect-[16/10] overflow-hidden bg-ocean-900">
@@ -516,9 +483,6 @@ const popularExcursionGuides = [
                 <span class="rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-ocean-900 shadow">
                   {cHotels.length > 0 ? `${cHotels.length} ${cHotels.length === 1 ? 'Hotel' : 'Hotels'}` : 'Zurzeit keine Angebote'}
                 </span>
-                <span class="rounded-full bg-ocean-950/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                  ☀️ {climate.isAnnualAvg ? `Ø ${climate.temp}` : `Ø ${climate.monthShort}: ${climate.temp}`}
-                </span>
               </div>
               <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between">
                 <div>
@@ -527,14 +491,11 @@ const popularExcursionGuides = [
                   </h3>
                   <p class="text-xs text-white/85">Flugzeit {country.flightTime}</p>
                 </div>
-                {cHotels.length > 0 && (
-                  <div class="text-right">
-                    <span class="block text-[11px] text-white/80">p. P. ab</span>
-                    <span class="font-display text-xl font-extrabold text-amber-300 tabular-price">
-                      {formatPrice(country.startingPrice)}
-                    </span>
-                  </div>
-                )}
+                <div class="text-right">
+                  <span class="text-xs font-bold text-amber-300">
+                    {cHotels.length > 0 ? 'Preise in der Suche →' : ''}
+                  </span>
+                </div>
               </div>
             </a>
 

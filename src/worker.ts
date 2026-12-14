@@ -5,6 +5,7 @@ import { syncTopOffersToD1, type D1Database } from './lib/liveSync';
 
 interface WorkerEnv {
   DB?: D1Database;
+  ENABLE_LIVE_SYNC_CRON?: string;
   [key: string]: unknown;
 }
 
@@ -33,6 +34,11 @@ export function createExports(manifest: SSRManifest) {
         env: WorkerEnv,
         context: WorkerExecutionContext,
       ) {
+        // Feature-Flag (Schritt 1.0a): api.specials.de ist nicht ueber api.tbe2.io/v1 dokumentiert/vertraglich hinterlegt
+        if (env.ENABLE_LIVE_SYNC_CRON !== 'true') {
+          console.log(JSON.stringify({ event: 'live_sync_skipped', reason: 'disabled_by_feature_flag' }));
+          return;
+        }
         if (!env.DB) {
           console.error(JSON.stringify({ event: 'live_sync_skipped', reason: 'DB binding missing' }));
           return;

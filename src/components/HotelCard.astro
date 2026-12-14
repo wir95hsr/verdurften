@@ -5,6 +5,7 @@ import {
   getCountryBySlug,
   getDealsByHotel,
   getRegionOnlyBySlug,
+  isFreshPrice,
   isValidBeachDistance,
   renderStarsText,
 } from '../lib/travel';
@@ -21,6 +22,7 @@ const country = getCountryBySlug(hotel.countrySlug);
 const region = getRegionOnlyBySlug(hotel.regionSlug);
 const hotelDeals = getDealsByHotel(hotel.slug);
 const showBeach = isValidBeachDistance(hotel.beachDistance);
+const hasFreshPrice = isFreshPrice(hotel.observedAt);
 const isSelfDrive = isOnlyHotel || hotel.countrySlug === 'oesterreich' || hotel.countrySlug === 'deutschland';
 const directBookingUrl = travianetHotelUrl({
   name: hotel.name,
@@ -134,15 +136,26 @@ const favPayload = JSON.stringify({
 
       <div class="flex flex-wrap items-end justify-between gap-2">
         <div class="min-w-0">
-          <div class="flex items-baseline gap-1">
-            <span class="text-xs font-semibold text-ocean-900/60">p. P. ab</span>
-            <span class="font-display text-2xl font-extrabold text-ocean-900 tabular-price">
-              {formatPrice(hotel.priceFrom)}
-            </span>
-          </div>
-          <span class="block text-[11px] font-medium text-ocean-900/60">
-            7 Tage{isSelfDrive ? ' · Eigenanreise' : ' inkl. Flug'}
-          </span>
+          {hasFreshPrice ? (
+            <>
+              <div class="flex items-baseline gap-1">
+                <span class="text-xs font-semibold text-ocean-900/60">p. P. ab</span>
+                <span class="font-display text-2xl font-extrabold text-ocean-900 tabular-price">
+                  {formatPrice(hotel.priceFrom)}
+                </span>
+              </div>
+              <span class="block text-[11px] font-medium text-ocean-900/60">
+                7 Tage{isSelfDrive ? ' · Eigenanreise' : ' inkl. Flug'}
+              </span>
+            </>
+          ) : (
+            <a
+              href={`/suche/?q=${encodeURIComponent(hotel.name)}`}
+              class="inline-flex items-center gap-1 font-display text-sm font-extrabold text-ocean-900 hover:text-coral-600 hover:underline"
+            >
+              Preis in der Suche ansehen →
+            </a>
+          )}
         </div>
 
         <div class="flex shrink-0 flex-col items-end gap-1.5">

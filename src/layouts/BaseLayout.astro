@@ -14,6 +14,7 @@ import {
   getRegionOnlyBySlug,
   getRegionsByCountry,
   hotels,
+  isFreshPrice,
   regions,
   siteInfo,
 } from '../lib/travel';
@@ -84,20 +85,8 @@ const escapeDeals = deals
 
     <!-- Preconnect -->
     <link rel="preconnect" href="https://media.traffics-switch.de" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,600;0,700;0,800;1,800&display=swap"
-      rel="stylesheet"
-    />
 
-    <!-- Google Tag Manager -->
-    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-MZ6L9Q6Q"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
+    <!-- RECHTLICH PRÜFEN (TDDDG § 25): GTM-MZ6L9Q6Q deaktiviert bis ein Consent-Tool (CMP) gewählt ist. -->
 
     <slot name="head" />
 
@@ -420,13 +409,13 @@ const escapeDeals = deals
         <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-5">
           <div>
             <span class="inline-flex items-center gap-2 rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold tracking-wider text-white uppercase">
-              ⚡ FLUCHT-MODUS AKTIV · Sofort-Abflug unter 399 €
+              ⚡ FLUCHT-MODUS · Kurzfristige Auszeiten
             </span>
             <h2 id="flucht-modus-title" class="mt-2.5 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              Die 5 günstigsten Sofortfluchten inkl. Flug
+              Last-Minute-Ideen für deinen nächsten Urlaub
             </h2>
             <p class="mt-1 text-sm text-white/75">
-              Handverlesene Last-Minute-Deals unter 399 € p. P. — Koffer packen und raus aus dem Alltag.
+              Wähle dein Ziel und prüfe aktuelle Verfügbarkeit und Tagespreis direkt in der Buchungsstrecke der travianet GmbH.
             </p>
           </div>
           <button
@@ -444,8 +433,7 @@ const escapeDeals = deals
           {escapeDeals.map((deal, idx) => {
             const reg = getRegionOnlyBySlug(deal.regionSlug);
             const hotel = getHotelBySlug(deal.hotelSlug);
-            const savings = deal.originalPrice - deal.price;
-            const perNight = Math.round(deal.price / Math.max(1, deal.nights));
+            const hasFresh = isFreshPrice(hotel?.observedAt);
             return (
               <div class="group flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 p-3.5 transition hover:border-coral-500/60 hover:bg-white/10 sm:flex-row sm:items-center sm:p-4">
                 <div class="flex items-center gap-3.5">
@@ -457,15 +445,6 @@ const escapeDeals = deals
                   </div>
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                      {savings > 0 ? (
-                        <span class="rounded-md bg-mint-500 px-2 py-0.5 text-white">
-                          {formatPrice(savings)} gespart
-                        </span>
-                      ) : (
-                        <span class="rounded-md bg-coral-500 px-2 py-0.5 text-white">
-                          🔥 Top-Preis
-                        </span>
-                      )}
                       <span class="text-white/75">📍 {reg?.name}</span>
                       {hotel && hotel.recommendationRate > 0 && (
                         <>
@@ -478,18 +457,23 @@ const escapeDeals = deals
                       {hotel?.name ?? deal.shortTitle}
                     </h3>
                     <p class="mt-0.5 text-xs text-white/75">
-                      🌙 {deal.nights} Nächte · 🍽️ {deal.board} · ✈️ Flug inkl. · <strong class="text-mint-400">nur {formatPrice(perNight)} / Nacht inkl. Flug</strong>
+                      🌙 {deal.nights} Nächte · 🍽️ {deal.board} · ✈️ Flug inkl.
                     </p>
                   </div>
                 </div>
 
                 <div class="flex shrink-0 items-center justify-between gap-4 border-t border-dashed border-white/15 pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
                   <div class="sm:text-right">
-                    {savings > 0 && (
-                      <span class="block text-[11px] text-white/50 line-through tabular-price">{formatPrice(deal.originalPrice)}</span>
+                    {hasFresh ? (
+                      <>
+                        <span class="font-display text-2xl font-extrabold text-white tabular-price">ab {formatPrice(deal.price)}</span>
+                        <span class="block text-[10px] text-white/60">p. P. inkl. Flug</span>
+                      </>
+                    ) : (
+                      <a href={`/suche/?q=${encodeURIComponent(hotel?.name ?? reg?.name ?? '')}`} class="text-xs font-bold text-mint-400 hover:underline">
+                        Preis in der Suche ansehen →
+                      </a>
                     )}
-                    <span class="font-display text-2xl font-extrabold text-white tabular-price">ab {formatPrice(deal.price)}</span>
-                    <span class="block text-[10px] text-white/60">p. P. inkl. Flug</span>
                   </div>
                   <a
                     href={travianetHotelUrl({
@@ -639,7 +623,7 @@ const escapeDeals = deals
                       (c) => `
                     <button type="button" data-pick-dest="${escapeHtml(c.name)}" class="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-semibold text-ocean-900 transition hover:bg-sand-100">
                       <span class="truncate">${escapeHtml(c.flag)} ${escapeHtml(c.name)}</span>
-                      <span class="shrink-0 font-bold text-mint-600">ab ${formatEur(c.startingPrice)}</span>
+                      <span class="shrink-0 font-bold text-coral-600">→</span>
                     </button>`
                     )
                     .join('')}
@@ -698,7 +682,7 @@ const escapeDeals = deals
             html += `<div class="px-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-ocean-900/45">Reiseziele & Regionen</div>`;
             html += [...matchedCountries.slice(0, 3), ...matchedRegions.slice(0, 4)]
               .map((item) => {
-                const sub = item.type === 'land' ? `Urlaubsland · ab ${formatEur(item.startingPrice)}` : `Region in ${item.countryName}`;
+                const sub = item.type === 'land' ? 'Urlaubsland' : `Region in ${item.countryName}`;
                 const badge = item.type === 'land' ? item.flag : '📍';
                 return `
                   <div class="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 transition hover:bg-sand-100">
@@ -740,7 +724,7 @@ const escapeDeals = deals
                     <div class="truncate text-xs font-bold text-ocean-900">🏨 ${escapeHtml(h.name)} (${h.stars}★)</div>
                     <div class="truncate text-[11px] text-ocean-900/60">${escapeHtml(h.location)}${h.recommendationRate > 0 ? ` · ${h.recommendationRate} % Empf.` : ''}</div>
                   </div>
-                  <span class="shrink-0 rounded-lg bg-coral-500 px-2 py-1 text-xs font-extrabold text-white">ab ${formatEur(h.priceFrom)} ↗</span>
+                  <span class="shrink-0 rounded-lg bg-coral-500 px-2 py-1 text-xs font-extrabold text-white">Ansehen ↗</span>
                 </a>`
               )
               .join('');

@@ -138,6 +138,7 @@ export interface Hotel {
   beachDistance: string;
   airportTransfer: string;
   description: string;
+  observedAt?: string;
   highlights: string[];
   amenities: string[];
   roomTypes: RoomType[];
@@ -293,28 +294,25 @@ const GERMAN_MONTH_SHORT = [
   'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez',
 ];
 
+const PRICE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
+export function isFreshPrice(observedAt?: string | null): boolean {
+  if (!observedAt) return false;
+  const ts = Date.parse(observedAt);
+  if (Number.isNaN(ts)) return false;
+  const age = Date.now() - ts;
+  return age >= 0 && age < PRICE_MAX_AGE_MS;
+}
+
+/**
+ * Entscheidung 4 (Klima): Ohne belegte climate_source werden keine numerischen
+ * Klimawerte ausgegeben.
+ */
 export function getCurrentMonthClimate(
-  countryOrSlug: Country | string,
-  monthIndex = new Date().getMonth(),
-): { temp: string; monthName: string; monthShort: string; isAnnualAvg: boolean } {
-  const country = typeof countryOrSlug === 'string' ? getCountryBySlug(countryOrSlug) : countryOrSlug;
-  const monthName = GERMAN_MONTH_NAMES[monthIndex] ?? 'Dezember';
-  const monthShort = GERMAN_MONTH_SHORT[monthIndex] ?? 'Dez';
-  const entry = country?.climateTable?.[monthIndex];
-  if (entry && typeof entry.airTemp === 'number') {
-    return {
-      temp: `${entry.airTemp} °C`,
-      monthName,
-      monthShort,
-      isAnnualAvg: false,
-    };
-  }
-  return {
-    temp: country?.avgTemp ?? '–',
-    monthName,
-    monthShort,
-    isAnnualAvg: true,
-  };
+  _countryOrSlug: Country | string,
+  _monthIndex = new Date().getMonth(),
+): { temp: string; monthName: string; monthShort: string; isAnnualAvg: boolean; verified: false } | null {
+  return null;
 }
 
 export function isValidBeachDistance(val: string | undefined | null): boolean {
