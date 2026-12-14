@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 
-const RECIPIENT_EMAIL = 'matthiashofmann@gmx.de';
+// RECHTLICH PRÜFEN: Empfängeradresse der Umfrage (Datenschutzerklärung anpassen)
+const RECIPIENT_EMAIL = 'info@verduften.de';
 
 interface SurveyPayload {
   reasons?: string[];

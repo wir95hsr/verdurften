@@ -166,7 +166,7 @@ const REASONS = [
       </p>
       <a
         id="verduften-survey-mailto-fallback"
-        href="mailto:matthiashofmann@gmx.de"
+        href="mailto:info@verduften.de"
         class="mt-4 hidden inline-flex items-center justify-center rounded-xl border border-coral-500/35 bg-coral-50 px-4 py-2 text-xs font-extrabold text-coral-600 transition hover:bg-coral-500 hover:text-white"
       >
         ✉️ Zusätzlich direkt per E-Mail-Programm senden
@@ -296,7 +296,7 @@ const REASONS = [
           fsData.append('Rueckfrage_Email', email || '(nicht angegeben)');
           fsData.append('Seite', window.location.href);
 
-          const fsRes = await fetch('https://formsubmit.co/ajax/matthiashofmann@gmx.de', {
+          const fsRes = await fetch('https://formsubmit.co/ajax/info@verduften.de', {
             method: 'POST',
             headers: { Accept: 'application/json' },
             body: fsData,
@@ -324,7 +324,7 @@ const REASONS = [
           ].join('\n');
           mailtoBtn.setAttribute(
             'href',
-            'mailto:matthiashofmann@gmx.de?subject=' +
+            'mailto:info@verduften.de?subject=' +
               encodeURIComponent('verduften.de Umfrage: Was hält Kunden vom Buchen ab?') +
               '&body=' +
               encodeURIComponent(mailBody),

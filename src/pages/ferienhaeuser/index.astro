@@ -64,17 +64,50 @@ const fewoCountries = [
           Ferienhäuser, Fincas &amp; Ferienwohnungen direkt buchen
         </h2>
       </div>
+      <!-- RECHTLICH PRÜFEN (§ 25 TDDDG): Drittanbieter-iFrame erst nach aktivem Klick laden -->
       <div class="overflow-hidden rounded-2xl border border-ocean-900/10 bg-sand-50">
+        <div id="fewo-consent-gate" class="flex min-h-[320px] flex-col items-center justify-center p-8 text-center">
+          <span class="text-4xl">🏡</span>
+          <h3 class="mt-3 font-display text-lg font-extrabold text-ocean-900">
+            Externe Ferienhaus-Suche (Interhome / travianet) laden
+          </h3>
+          <p class="mt-2 max-w-xl text-xs leading-relaxed text-ocean-900/70">
+            Mit dem Klick auf „Suche laden“ wird die externe Buchungsstrecke von travialinks.de / Interhome geladen. Dabei können Daten (z. B. IP-Adresse) übertragen und Cookies durch den Drittanbieter gesetzt werden.
+          </p>
+          <button
+            type="button"
+            id="fewo-consent-btn"
+            class="mt-5 min-h-[44px] cursor-pointer rounded-xl bg-coral-500 px-6 py-3 font-display text-sm font-extrabold text-white shadow-md transition hover:bg-coral-600"
+          >
+            Ferienhaus-Suche jetzt laden →
+          </button>
+        </div>
         <iframe
-          src="https://www.travialinks.de/link/A-30562-0/A/interhome_fewo"
+          id="fewo-iframe"
+          data-src="https://www.travialinks.de/link/A-30562-0/A/interhome_fewo"
           frameborder="0"
           width="600"
           height="400"
-          class="block min-h-[720px] w-full border-0 bg-white"
+          class="hidden min-h-[720px] w-full border-0 bg-white"
           loading="lazy"
           title="Ferienhäuser & Ferienwohnungen Buchungsmaschine"
         ></iframe>
       </div>
+      <script is:inline>
+        (function () {
+          const btn = document.getElementById('fewo-consent-btn');
+          const gate = document.getElementById('fewo-consent-gate');
+          const frame = document.getElementById('fewo-iframe');
+          if (btn && gate && frame) {
+            btn.addEventListener('click', () => {
+              const src = frame.getAttribute('data-src');
+              if (src) frame.setAttribute('src', src);
+              gate.classList.add('hidden');
+              frame.classList.remove('hidden');
+            });
+          }
+        })();
+      </script>
     </div>
   </section>
 
