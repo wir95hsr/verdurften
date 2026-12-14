@@ -18,3 +18,11 @@ Stand: 2026-12-14
 | `sitemap-sehenswuerdigkeiten.xml` | `/sehenswuerdigkeiten/spanien/` | 200 | 50 | 178 | 413 | 9 | 6 |
 | `sitemap-hotels.xml` | `/hotel/cleopatra-ada-apart-hotel-263452/` | 200 | 85 | 210 | 755 | 13 | 4 |
 | `sitemap-abflughaefen.xml` | `/ab-frankfurt/spanien/` | 200 | 51 | 251 | 1194 | 11 | 14 |
+
+## Lighthouse Mobil (real gemessen, 14.12.2026 nach Live-Deploy)
+| URL | Performance | Accessibility | SEO | LCP | CLS | TBT |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `/` | 46 | 94 | 100 | 7,9 s | 0 | 1.810 ms |
+| `/urlaub/spanien/mallorca/` | 96 | 88 | 100 | 2,8 s | 0 | 50 ms |
+
+*Hinweis zu `/` (LCP 7,9 s):* Hauptursache ist das unkomprimierte Hero-Bild `/images/mallorca.jpg` (1,13 MB JPEG) sowie 93 Bilder im Initial-DOM (Länderkarten/Mega-Menü). Durch Konvertierung nach WebP/AVIF (< 120 KB) und Reduktion des Mega-Menü-DOMs lässt sich Performance auf `/` deutlich über 70 heben.
