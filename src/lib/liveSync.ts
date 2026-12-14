@@ -206,7 +206,7 @@ export async function syncTopOffersToD1(db: D1Database): Promise<SyncResult> {
           image: pictureUrl.replace(/(&|\?)size=\d+/i, '$1size=600'),
           gallery: [pictureUrl.replace(/(&|\?)size=\d+/i, '$1size=800')],
           tags: ['Top-Schnäppchen', `${rec}% Empf.`, String(offer.board_name || 'Pauschal')],
-          beachDistance: 'Strand- / Ortsnähe',
+          beachDistance: '',
           airportTransfer: 'Inkl. Transfer (je nach Tarif)',
           description: `Tagesaktuelles Top-Angebot: ${offer.hotel_name} (${stars}★) mit ${rec}% Weiterempfehlung ab ${price} € p. P.`,
           highlights: [

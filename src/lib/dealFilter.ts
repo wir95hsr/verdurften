@@ -4,6 +4,17 @@ export const MIN_BARGAIN_RECOMMENDATION = 85;
 export const MIN_BARGAIN_RATING = 8.0;
 export const MIN_BARGAIN_STARS = 3;
 
+export const MIN_QUALITY_RATING = 6.0;
+export const MIN_QUALITY_RECOMMENDATION = 60;
+
+export function isQualityHotel(hotel: Hotel): boolean {
+  return (
+    hotel.priceFrom > 0 &&
+    hotel.rating >= MIN_QUALITY_RATING &&
+    hotel.recommendationRate >= MIN_QUALITY_RECOMMENDATION
+  );
+}
+
 export function isTopBargainHotel(hotel: Hotel): boolean {
   return (
     hotel.priceFrom > 0 &&

@@ -3,9 +3,11 @@ import SparteLanding from '../../components/SparteLanding.astro';
 import NativeBookingBar from '../../components/NativeBookingBar.astro';
 import HotelCard from '../../components/HotelCard.astro';
 import { hotels } from '../../lib/travel';
+import { isQualityHotel } from '../../lib/dealFilter';
 import { travianetBookingUrl, travianetRegionUrl, travianetSiteUrl } from '../../utils/travianet';
 
 const topHotels = [...hotels]
+  .filter(isQualityHotel)
   .sort((a, b) => b.recommendationRate - a.recommendationRate || a.priceFrom - b.priceFrom)
   .slice(0, 12);
 
@@ -89,7 +91,7 @@ const quickChips = [
 
     <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {topHotels.map((hotel, idx) => (
-        <HotelCard hotel={hotel} priority={idx < 3} />
+        <HotelCard hotel={hotel} priority={idx < 3} isOnlyHotel={true} />
       ))}
     </div>
   </section>

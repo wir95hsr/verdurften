@@ -19,9 +19,11 @@ import {
   getExcursionsByRegion,
   getHotelBoardOptionsWithSurcharge,
   getHotelDepartureAirports,
-  getHotelsByCountry,
+  getHotelsByRegion,
+  isValidBeachDistance,
   renderStarsText,
 } from '../../../lib/travel';
+import { isQualityHotel } from '../../../lib/dealFilter';
 
 const db = getD1FromLocals(Astro.locals);
 const hotel = await resolveHotel(Astro.params.slug ?? '', db);
@@ -38,8 +40,14 @@ const regionCities = getCitiesByRegion(hotel.regionSlug);
 const nearbyExcursions = getExcursionsByRegion(hotel.regionSlug).slice(0, 3);
 const hotelDeals = getDealsByHotel(hotel.slug).sort((a, b) => a.price - b.price);
 const bestDeal = hotelDeals[0];
-const similarHotels = getHotelsByCountry(hotel.countrySlug)
-  .filter((h) => h.slug !== hotel.slug)
+const similarHotels = getHotelsByRegion(hotel.regionSlug)
+  .filter((h) =>
+    h.slug !== hotel.slug &&
+    isQualityHotel(h) &&
+    Math.abs(h.stars - hotel.stars) <= 1 &&
+    h.priceFrom >= hotel.priceFrom * 0.6 &&
+    h.priceFrom <= hotel.priceFrom * 1.5,
+  )
   .slice(0, 3);
 
 const departureAirports = getHotelDepartureAirports(hotel);
@@ -68,12 +76,16 @@ const hotelSchema = {
     '@type': 'Rating',
     ratingValue: hotel.stars,
   },
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: hotel.rating,
-    bestRating: 10,
-    reviewCount: hotel.reviewCount,
-  },
+  ...(hotel.rating > 0 && hotel.reviewCount > 0
+    ? {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: hotel.rating,
+          bestRating: 10,
+          reviewCount: hotel.reviewCount,
+        },
+      }
+    : {}),
   address: {
     '@type': 'PostalAddress',
     addressLocality: region.name,
@@ -429,10 +441,12 @@ const hotelSchema = {
                 <span class="shrink-0 text-ocean-900/65">Verpflegung</span>
                 <span class="text-right font-bold text-ocean-900">{hotel.boardTypes.join(', ')}</span>
               </div>
-              <div class="flex items-start justify-between gap-4">
-                <span class="shrink-0 text-ocean-900/65">Strandentfernung</span>
-                <span class="text-right font-bold text-ocean-900">{hotel.beachDistance}</span>
-              </div>
+              {isValidBeachDistance(hotel.beachDistance) && (
+                <div class="flex items-start justify-between gap-4">
+                  <span class="shrink-0 text-ocean-900/65">Strandentfernung</span>
+                  <span class="text-right font-bold text-ocean-900">{hotel.beachDistance}</span>
+                </div>
+              )}
               <div class="flex items-start justify-between gap-4">
                 <span class="shrink-0 text-ocean-900/65">Transfer</span>
                 <span class="text-right font-bold text-ocean-900">{hotel.airportTransfer}</span>
@@ -546,7 +560,7 @@ const hotelSchema = {
     {similarHotels.length > 0 && (
       <div class="mt-16">
         <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">
-          Ähnliche Top-Hotels in {country.name}
+          Ähnliche Top-Hotels in {region.name}
         </h2>
         <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {similarHotels.map((h) => (
@@ -615,7 +629,7 @@ const hotelSchema = {
         const dayFactor = { 5: 0.82, 7: 1.0, 10: 1.32, 14: 1.72 }[selectedDays] || selectedDays / 7;
         const singleSupplement = travelers === 1 ? 85 : 0;
         const perPersonRaw = roomBase7 * dayFactor + boardDaily * selectedDays + airportSurcharge + singleSupplement;
-        const perPerson = Math.max(199, Math.round(perPersonRaw / 5) * 5);
+        const perPerson = Math.max(1, Math.round(perPersonRaw));
         const total = perPerson * travelers;
 
         if (ppEl) ppEl.textContent = fmt(perPerson);

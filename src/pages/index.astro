@@ -12,8 +12,9 @@ import {
   formatPrice,
   getAdultsOnlyHotels,
   getAllInclusiveHotels,
-  getDealsByCountry,
+  getCurrentMonthClimate,
   getFamilyHotels,
+  getHotelsByCountry,
   getLastMinuteHotels,
   getPauschalreisenHotels,
   getRegionsByCountry,
@@ -34,6 +35,20 @@ const topHotelBookingUrl = travianetHotelUrl({
   regionSlug: topHotel.regionSlug,
   countrySlug: topHotel.countrySlug,
 });
+
+const currentMonthIndex = new Date().getMonth();
+const warmMoodTargets = [
+  { flag: '🇪🇸', label: 'Mallorca', href: '/urlaub/spanien/mallorca/', countrySlug: 'spanien' },
+  { flag: '🏝️', label: 'Kanaren', href: '/urlaub/spanien/kanaren/', countrySlug: 'spanien' },
+  { flag: '🇪🇬', label: 'Hurghada', href: '/urlaub/aegypten/hurghada/', countrySlug: 'aegypten' },
+  { flag: '🇹🇷', label: 'Türkische Riviera', href: '/urlaub/tuerkei/tuerkische-riviera/', countrySlug: 'tuerkei' },
+  { flag: '🇹🇭', label: 'Thailand', href: '/urlaub/thailand/', countrySlug: 'thailand' },
+  { flag: '🇲🇻', label: 'Malediven', href: '/urlaub/malediven/', countrySlug: 'malediven' },
+].map((t) => ({
+  ...t,
+  climate: getCurrentMonthClimate(t.countrySlug, currentMonthIndex),
+}));
+const currentMonthName = warmMoodTargets[0]?.climate.monthName ?? 'Dezember';
 
 const themeCards = [
   {
@@ -265,57 +280,30 @@ const popularExcursionGuides = [
         </div>
 
         <!-- Hero Right: Bright Sunny Direct-Booking Top Hotel Spotlight Card -->
-        <div class="lg:col-span-5">
+        <div class="relative lg:col-span-5">
           <a
             href={topHotelBookingUrl}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="sponsored noopener noreferrer"
             class="group block overflow-hidden rounded-3xl border-2 border-amber-300/70 bg-white p-3 text-ocean-900 shadow-2xl transition hover:-translate-y-0.5 hover:border-amber-400"
           >
             <div class="relative aspect-[16/10] overflow-hidden rounded-2xl bg-sky-900">
               <img
                 src={topHotel.image}
                 alt={topHotel.name}
+                width="640"
+                height="400"
                 class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="eager" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
               />
               <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950/80 via-ocean-950/20 to-transparent" />
 
-              <div class="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
+              <div class="absolute left-3 right-14 top-3 flex items-center justify-between gap-2">
                 <span class="rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-ocean-950 shadow-md">
                   ☀️ Top-Hotel · {topHotel.stars}★
                 </span>
-                <div class="flex items-center gap-1.5">
-                  {topHotel.discountPercent && topHotel.discountPercent > 0 ? (
-                    <span class="inline-flex -rotate-2 items-center rounded-lg bg-coral-500 px-2.5 py-1 font-display text-xs font-extrabold text-white shadow-lg ring-1 ring-white/40">
-                      -{topHotel.discountPercent} % Vorteil
-                    </span>
-                  ) : (
-                    <span class="inline-flex -rotate-2 items-center rounded-lg bg-coral-500 px-2.5 py-1 font-display text-xs font-extrabold text-white shadow-lg ring-1 ring-white/40">
-                      ✈️ Direkt buchbar
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    data-fav-btn
-                    data-fav-id={`hotel:${topHotel.slug}`}
-                    data-fav-item={JSON.stringify({
-                      id: `hotel:${topHotel.slug}`,
-                      type: 'hotel',
-                      title: topHotel.name,
-                      subtitle: `${topHotel.location} · ${topHotel.stars}★`,
-                      image: topHotel.image,
-                      price: topHotel.priceFrom,
-                      discountPercent: topHotel.discountPercent ?? 0,
-                      url: `/hotel/${topHotel.slug}/`,
-                      offerUrl: topHotelBookingUrl,
-                    })}
-                    aria-label="Auf Merkliste speichern"
-                    aria-pressed="false"
-                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-ocean-900/15 bg-white/90 text-sm text-ocean-900 shadow-md backdrop-blur-sm transition hover:scale-110"
-                  >
-                    <span data-fav-icon>🤍</span>
-                  </button>
-                </div>
+                <span class="inline-flex -rotate-2 items-center rounded-lg bg-coral-500 px-2.5 py-1 font-display text-xs font-extrabold text-white shadow-lg ring-1 ring-white/40">
+                  ✈️ Vermittlung
+                </span>
               </div>
 
               <div class="absolute inset-x-0 bottom-0 p-4">
@@ -358,6 +346,27 @@ const popularExcursionGuides = [
               </span>
             </div>
           </a>
+          <button
+            type="button"
+            data-fav-btn
+            data-fav-id={`hotel:${topHotel.slug}`}
+            data-fav-item={JSON.stringify({
+              id: `hotel:${topHotel.slug}`,
+              type: 'hotel',
+              title: topHotel.name,
+              subtitle: `${topHotel.location} · ${topHotel.stars}★`,
+              image: topHotel.image,
+              price: topHotel.priceFrom,
+              discountPercent: topHotel.discountPercent ?? 0,
+              url: `/hotel/${topHotel.slug}/`,
+              offerUrl: topHotelBookingUrl,
+            })}
+            aria-label="Auf Merkliste speichern"
+            aria-pressed="false"
+            class="absolute right-6 top-6 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-ocean-900/15 bg-white/95 text-base text-ocean-900 shadow-md backdrop-blur-sm transition hover:scale-105"
+          >
+            <span data-fav-icon>🤍</span>
+          </button>
         </div>
       </div>
 
@@ -368,33 +377,25 @@ const popularExcursionGuides = [
     </div>
   </section>
 
-  <!-- SONNIGE URLAUBSSTIMMUNG: Beliebte Sonnenziele & Temperaturen -->
+  <!-- SONNIGE URLAUBSSTIMMUNG: Reale Monatsmittel-Temperaturen konsistent mit /wo-ist-es-warm/ -->
   <section class="border-b border-sand-200 bg-gradient-to-r from-amber-50 via-white to-sky-50 py-4">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ocean-900/75">
-        <span class="text-base">🌴</span>
-        <span>Jetzt Urlaubsstimmung tanken:</span>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ocean-900/75">
+          <span class="text-base">🌴</span>
+          <span>Reisewetter Ø im {currentMonthName}:</span>
+        </div>
+        <div class="no-scrollbar flex items-center gap-2 overflow-x-auto text-xs font-bold">
+          {warmMoodTargets.map((item) => (
+            <a href={item.href} class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
+              {item.flag} {item.label} <span class="text-amber-700">· Ø {item.climate.temp}</span>
+            </a>
+          ))}
+        </div>
       </div>
-      <div class="no-scrollbar flex items-center gap-2 overflow-x-auto text-xs font-bold">
-        <a href="/urlaub/spanien/mallorca/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
-          🇪🇸 Mallorca <span class="text-amber-600">· ☀️ 27 °C</span>
-        </a>
-        <a href="/urlaub/griechenland/kreta/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
-          🇬🇷 Kreta <span class="text-amber-600">· ☀️ 29 °C</span>
-        </a>
-        <a href="/urlaub/aegypten/hurghada/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
-          🇪🇬 Hurghada <span class="text-amber-600">· ☀️ 31 °C</span>
-        </a>
-        <a href="/urlaub/tuerkei/tuerkische-riviera/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
-          🇹🇷 Türkische Riviera <span class="text-amber-600">· ☀️ 28 °C</span>
-        </a>
-        <a href="/urlaub/spanien/kanaren/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
-          🏝️ Kanaren <span class="text-amber-600">· ☀️ 25 °C</span>
-        </a>
-        <a href="/urlaub/malediven/" class="shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-ocean-900 shadow-2xs transition hover:border-coral-500 hover:bg-coral-50">
-          🇲🇻 Malediven <span class="text-amber-600">· ☀️ 30 °C</span>
-        </a>
-      </div>
+      <p class="mt-2 text-[11px] text-ocean-900/55">
+        * Temperaturangaben: langjähriges Monatsmittel für {currentMonthName} (Quelle: <a href="/wo-ist-es-warm/" class="underline hover:text-coral-600">Klimadaten verduften.de</a>).
+      </p>
     </div>
   </section>
 
@@ -493,7 +494,8 @@ const popularExcursionGuides = [
     <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {countries.map((country) => {
         const cRegions = getRegionsByCountry(country.slug);
-        const cDeals = getDealsByCountry(country.slug);
+        const cHotels = getHotelsByCountry(country.slug);
+        const climate = getCurrentMonthClimate(country, currentMonthIndex);
         return (
           <div class="group overflow-hidden rounded-3xl border border-ocean-900/10 bg-white transition duration-300 hover:-translate-y-1 deal-card-shadow">
             <a href={`/urlaub/${country.slug}/`} class="relative block aspect-[16/10] overflow-hidden bg-ocean-900">
@@ -501,15 +503,15 @@ const popularExcursionGuides = [
                 src={country.heroImage}
                 alt={`Urlaub in ${country.name}`}
                 loading="lazy"
-                class="h-full w-full object-cover transition duration-500 group-hover:scale-105" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105" onerror="this.onerror=null;this.src='/images/sparten/pauschalreisen.jpg';"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/30 to-transparent" />
               <div class="absolute left-4 top-4 flex items-center gap-2">
                 <span class="rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-ocean-900 shadow">
-                  {cDeals.length} {cDeals.length === 1 ? 'Deal' : 'Deals'}
+                  {cHotels.length > 0 ? `${cHotels.length} ${cHotels.length === 1 ? 'Hotel' : 'Hotels'}` : 'Zurzeit keine Angebote'}
                 </span>
                 <span class="rounded-full bg-ocean-950/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                  ☀️ {country.avgTemp}
+                  ☀️ {climate.isAnnualAvg ? `Ø ${climate.temp}` : `Ø ${climate.monthShort}: ${climate.temp}`}
                 </span>
               </div>
               <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between">
@@ -519,12 +521,14 @@ const popularExcursionGuides = [
                   </h3>
                   <p class="text-xs text-white/85">Flugzeit {country.flightTime}</p>
                 </div>
-                <div class="text-right">
-                  <span class="block text-[11px] text-white/80">p. P. ab</span>
-                  <span class="font-display text-xl font-extrabold text-amber-300 tabular-price">
-                    {formatPrice(country.startingPrice)}
-                  </span>
-                </div>
+                {cHotels.length > 0 && (
+                  <div class="text-right">
+                    <span class="block text-[11px] text-white/80">p. P. ab</span>
+                    <span class="font-display text-xl font-extrabold text-amber-300 tabular-price">
+                      {formatPrice(country.startingPrice)}
+                    </span>
+                  </div>
+                )}
               </div>
             </a>
 

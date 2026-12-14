@@ -319,6 +319,46 @@ export const siteInfo = {
   },
 };
 
+const GERMAN_MONTH_NAMES = [
+  'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+  'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
+];
+const GERMAN_MONTH_SHORT = [
+  'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez',
+];
+
+export function getCurrentMonthClimate(
+  countryOrSlug: Country | string,
+  monthIndex = new Date().getMonth(),
+): { temp: string; monthName: string; monthShort: string; isAnnualAvg: boolean } {
+  const country = typeof countryOrSlug === 'string' ? getCountryBySlug(countryOrSlug) : countryOrSlug;
+  const monthName = GERMAN_MONTH_NAMES[monthIndex] ?? 'Dezember';
+  const monthShort = GERMAN_MONTH_SHORT[monthIndex] ?? 'Dez';
+  const entry = country?.climateTable?.[monthIndex];
+  if (entry && typeof entry.airTemp === 'number') {
+    return {
+      temp: `${entry.airTemp} °C`,
+      monthName,
+      monthShort,
+      isAnnualAvg: false,
+    };
+  }
+  return {
+    temp: country?.avgTemp ?? '–',
+    monthName,
+    monthShort,
+    isAnnualAvg: true,
+  };
+}
+
+export function isValidBeachDistance(val: string | undefined | null): boolean {
+  if (!val) return false;
+  const clean = val.trim();
+  if (!clean) return false;
+  return !/buchungsmaske|strand-\s*\/\s*ortsnähe/i.test(clean);
+}
+
 export function getSightsByCountry(countrySlug: string): Sight[] {
   return sights.filter((s) => s.countrySlug === countrySlug);
 }
