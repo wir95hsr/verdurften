@@ -13,9 +13,9 @@ import {
   regions,
   sights,
 } from './travel';
+import { isQualityHotel } from './dealFilter';
 
 export const SITEMAP_CHUNK_SIZE = 25000;
-export const CATALOG_LASTMOD = '2026-12-10';
 
 export function chunkArray<T>(items: T[], size = SITEMAP_CHUNK_SIZE): T[][] {
   if (items.length === 0) return [[]];
@@ -26,10 +26,10 @@ export function chunkArray<T>(items: T[], size = SITEMAP_CHUNK_SIZE): T[][] {
   return chunks;
 }
 
-export function buildUrlsetXml(urls: string[], lastmod = CATALOG_LASTMOD): string {
+export function buildUrlsetXml(urls: string[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((loc) => `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}
+${urls.map((loc) => `  <url><loc>${loc}</loc></url>`).join('\n')}
 </urlset>`;
 }
 
@@ -42,7 +42,7 @@ export function getSitemapUrlsByType(type: string): string[] {
     case 'orte':
       return cities.map((ci) => `${SITE_URL}/urlaub/${ci.countrySlug}/${ci.regionSlug}/${ci.slug}/`);
     case 'hotels':
-      return hotels.map((h) => `${SITE_URL}/hotel/${h.slug}/`);
+      return hotels.filter(isQualityHotel).map((h) => `${SITE_URL}/hotel/${h.slug}/`);
     case 'ausfluege':
       return getAllSeoDestinations().map((d) => `${SITE_URL}/ausfluege/${d.slug}/`);
     case 'erlebnisse': {

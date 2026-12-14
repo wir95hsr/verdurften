@@ -22,8 +22,9 @@ const schema = {
 ---
 
 <BaseLayout
-  title={`Wo ist es im ${monthMeta.name} warm? Die besten Sonnenziele | www.verduften.de`}
-  description={`Die wärmsten Urlaubsziele im ${monthMeta.name}: Temperaturen, Sonnenstunden, Wassertemperatur, Flugzeit & günstige Pauschalreisen ab Deutschland.`}
+  title={`Wo ist es im ${monthMeta.name} warm? | verduften.de`}
+  description="Klimadaten werden aktuell durch geprüfte Daten ersetzt."
+  noindex={true}
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />

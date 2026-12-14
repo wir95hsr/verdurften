@@ -1,11 +1,9 @@
 import type { APIRoute } from 'astro';
-import { SITE_URL, deals, hotels } from '../../lib/travel';
+import { SITE_URL, hotels } from '../../lib/travel';
+import { isQualityHotel } from '../../lib/dealFilter';
 
 export const GET: APIRoute = () => {
-  const urls = [
-    ...hotels.map((h) => `${SITE_URL}/hotel/${h.slug}/`),
-    ...deals.map((d) => `${SITE_URL}/deal/${d.slug}/`),
-  ];
+  const urls = hotels.filter(isQualityHotel).map((h) => `${SITE_URL}/hotel/${h.slug}/`);
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -103,12 +103,14 @@ const breadcrumbSchema = {
     { '@type': 'ListItem', position: 4, name: hotel.name, item: `https://www.verduften.de/hotel/${hotel.slug}/` },
   ],
 };
+const isHotelQuality = isQualityHotel(hotel);
 ---
 
 <BaseLayout
   title={`${hotel.name} (${region.name}) — Bewertungen & Reiserechner | verduften.de`}
-  description={`${hotel.name} (${hotel.stars}*) in ${hotel.location}: Pauschalreise über travianet GmbH ab ${formatPrice(hotel.priceFrom)} p. P.`}
+  description={`${hotel.name} (${hotel.stars}*) in ${hotel.location}: Urlaubsangebot über travianet GmbH.`}
   ogImage={hotel.image}
+  noindex={!isHotelQuality}
   searchPlaceholder={`Weitere Hotels in ${region.name} suchen…`}
 >
   <Fragment slot="head">
@@ -275,13 +277,19 @@ const breadcrumbSchema = {
               </p>
             </div>
             <div class="flex items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-3">
-              <span class="font-display text-3xl font-extrabold text-emerald-700">
-                {hotel.rating.toFixed(1).replace('.', ',')}
-              </span>
-              <div class="text-xs leading-tight text-emerald-900">
-                <strong class="block font-bold">Hervorragend</strong>
-                <span>{hotel.recommendationRate} % Empfehlung</span>
-              </div>
+              {hotel.rating > 0 ? (
+                <>
+                  <span class="font-display text-3xl font-extrabold text-emerald-700">
+                    {hotel.rating.toFixed(1).replace('.', ',')}
+                  </span>
+                  <div class="text-xs leading-tight text-emerald-900">
+                    <strong class="block font-bold">Bewertung</strong>
+                    <span>{hotel.recommendationRate} % Empfehlung</span>
+                  </div>
+                </>
+              ) : (
+                <span class="text-xs font-bold text-ocean-900/70">Noch keine Bewertung</span>
+              )}
             </div>
           </div>
 

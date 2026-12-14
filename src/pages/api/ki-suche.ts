@@ -440,24 +440,8 @@ function scoreHotel(hotel: Hotel, intent: ParsedIntent) {
     score += 22;
     reasons.push('5★ Luxus');
   }
-  if (intent.wantWarm) {
-    const checkMonth = intent.monthIndex ?? new Date().getMonth();
-    const monthAir = country?.climateTable?.[checkMonth]?.airTemp;
-    if (typeof monthAir === 'number') {
-      if (monthAir >= 22) {
-        score += 28;
-        reasons.push(`Warm im Reisemonat (Ø ${monthAir} °C)`);
-      } else if (monthAir < 19) {
-        score -= 45;
-      }
-    } else if (country?.avgTemp) {
-      const tempNum = parseInt(country.avgTemp, 10);
-      if (!Number.isNaN(tempNum) && tempNum >= 23) {
-        score += 14;
-        reasons.push(`Warm (Ø ${country.avgTemp})`);
-      }
-    }
-  }
+  // Entscheidung 4: KI-Suche nutzt Klima / Temperaturen nicht mehr als Ranking-Kriterium,
+  // solange keine lizenzierte Klimadatenquelle vorliegt.
 
   for (const kw of intent.keywords) {
     if (text.includes(kw)) score += 10;
