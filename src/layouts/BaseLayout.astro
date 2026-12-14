@@ -166,7 +166,7 @@ const escapeDeals = deals
         </div>
 
         <!-- Desktop Navigation -->
-        <nav class="ml-3 hidden min-w-0 items-center gap-0.5 lg:flex" aria-label="Hauptnavigation">
+        <nav class="ml-2 hidden min-w-0 flex-1 items-center gap-0.5 overflow-visible lg:flex" aria-label="Hauptnavigation">
           <!-- Reiseziele Mega-Dropdown -->
           <div class="group relative">
             <button
@@ -308,10 +308,11 @@ const escapeDeals = deals
         </nav>
 
         <!-- Right Signature Action: FLUCHT-MODUS Toggle + Suche -->
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="ml-2 flex shrink-0 items-center gap-2">
           <a
             href="/suche/"
-            class="hidden items-center gap-1.5 whitespace-nowrap rounded-xl border border-ocean-900/15 bg-sand-50 px-3 py-2 text-sm font-bold text-ocean-900 transition hover:border-ocean-900/30 hover:bg-sand-100 md:inline-flex"
+            aria-label="Zur Reisesuche"
+            class="hidden min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-ocean-900/15 bg-sand-50 px-3 py-2 text-sm font-bold text-ocean-900 transition hover:border-ocean-900/30 hover:bg-sand-100 xl:inline-flex"
           >
             <svg class="h-4 w-4 text-ocean-900/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8" />

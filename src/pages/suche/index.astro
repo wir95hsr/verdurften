@@ -728,11 +728,13 @@ import { AIRPORTS } from '../../lib/travel';
                 return `
                   <article class="group overflow-hidden rounded-2xl border border-ocean-900/10 bg-white transition hover:border-ocean-900/20 deal-card-shadow">
                     <div class="grid grid-cols-1 md:grid-cols-12">
-                      <a href="${h.url}" target="_blank" rel="noopener noreferrer" class="relative block aspect-[16/10] overflow-hidden bg-ocean-900 md:col-span-4 md:aspect-auto">
-                        <img src="${h.image}" alt="${esc(h.name)}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
-                        <span class="absolute left-3 top-3 rounded-full bg-ocean-950/85 px-2.5 py-1 text-xs font-bold text-amber-300">★ ${h.stars} Sterne</span>
-                        <button type="button" data-fav-btn data-fav-id="hotel:${esc(h.slug)}" data-fav-item="${favJson}" aria-label="Hotel auf Merkliste speichern" aria-pressed="false" class="absolute right-3 top-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-ocean-900/15 bg-white/90 text-sm text-ocean-900 shadow-md backdrop-blur-sm transition hover:scale-110"><span data-fav-icon>🤍</span></button>
-                      </a>
+                      <div class="relative aspect-[16/10] overflow-hidden bg-ocean-900 md:col-span-4 md:aspect-auto">
+                        <a href="${h.url}" target="_blank" rel="noopener noreferrer" class="block h-full w-full">
+                          <img src="${h.image}" alt="${esc(h.name)}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
+                          <span class="absolute left-3 top-3 rounded-full bg-ocean-950/85 px-2.5 py-1 text-xs font-bold text-amber-300">★ ${h.stars} Sterne</span>
+                        </a>
+                        <button type="button" data-fav-btn data-fav-id="hotel:${esc(h.slug)}" data-fav-item="${favJson}" aria-label="Hotel auf Merkliste speichern" aria-pressed="false" class="absolute right-3 top-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-ocean-900/15 bg-white/95 text-base text-ocean-900 shadow-md backdrop-blur-sm transition hover:scale-105"><span data-fav-icon>🤍</span></button>
+                      </div>
                       <div class="flex flex-col justify-between p-4 sm:p-5 md:col-span-5">
                         <div>
                           <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -957,6 +959,12 @@ import { AIRPORTS } from '../../lib/travel';
               }
               syncControlsFromState();
               render();
+              if (kiExplanationText && countEl) {
+                const actualCount = hotelsCount ? Number(hotelsCount.textContent || 0) : 0;
+                if (actualCount > 0) {
+                  kiExplanationText.textContent = (json.explanation || '').replace(/\d+\s+passendsten\s+Treffer/i, `${actualCount} passendsten Treffer`);
+                }
+              }
             }
           } catch (err) {
             console.error('KI-Suche error:', err);

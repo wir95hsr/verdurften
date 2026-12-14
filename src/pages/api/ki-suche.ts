@@ -27,6 +27,7 @@ interface ParsedIntent {
   airport: string;
   tags: string[];
   months: string[];
+  monthIndex: number | null;
   wantWarm: boolean;
   wantFamily: boolean;
   wantAdultsOnly: boolean;
@@ -36,6 +37,27 @@ interface ParsedIntent {
   wantLuxury: boolean;
   keywords: string[];
 }
+
+const MONTH_INDEX_MAP: Record<string, number> = {
+  januar: 0,
+  februar: 1,
+  'märz': 2,
+  maerz: 2,
+  april: 3,
+  mai: 4,
+  juni: 5,
+  juli: 6,
+  august: 7,
+  september: 8,
+  oktober: 9,
+  november: 10,
+  dezember: 11,
+  frühling: 3,
+  fruehling: 3,
+  sommer: 6,
+  herbst: 9,
+  winter: 0,
+};
 
 const MONTH_MAP: Record<string, string> = {
   januar: 'Jan',
@@ -157,9 +179,13 @@ function parseGermanTravelPrompt(prompt: string): ParsedIntent {
 
   // Months
   const months: string[] = [];
+  let monthIndex: number | null = null;
   for (const [mKey, mShort] of Object.entries(MONTH_MAP)) {
     if (lower.includes(mKey) && !months.includes(mShort)) {
       months.push(mShort);
+      if (monthIndex === null && mKey in MONTH_INDEX_MAP) {
+        monthIndex = MONTH_INDEX_MAP[mKey];
+      }
     }
   }
 
@@ -218,6 +244,7 @@ function parseGermanTravelPrompt(prompt: string): ParsedIntent {
     airport,
     tags,
     months,
+    monthIndex,
     wantWarm,
     wantFamily,
     wantAdultsOnly,
@@ -413,11 +440,22 @@ function scoreHotel(hotel: Hotel, intent: ParsedIntent) {
     score += 22;
     reasons.push('5★ Luxus');
   }
-  if (intent.months.length > 0 && region?.bestMonths) {
-    const bm = region.bestMonths.toLowerCase();
-    if (intent.months.some((m) => bm.includes(m.toLowerCase()))) {
-      score += 18;
-      reasons.push(`Beste Reisezeit: ${region.bestMonths}`);
+  if (intent.wantWarm) {
+    const checkMonth = intent.monthIndex ?? new Date().getMonth();
+    const monthAir = country?.climateTable?.[checkMonth]?.airTemp;
+    if (typeof monthAir === 'number') {
+      if (monthAir >= 22) {
+        score += 28;
+        reasons.push(`Warm im Reisemonat (Ø ${monthAir} °C)`);
+      } else if (monthAir < 19) {
+        score -= 45;
+      }
+    } else if (country?.avgTemp) {
+      const tempNum = parseInt(country.avgTemp, 10);
+      if (!Number.isNaN(tempNum) && tempNum >= 23) {
+        score += 14;
+        reasons.push(`Warm (Ø ${country.avgTemp})`);
+      }
     }
   }
 
@@ -486,18 +524,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
   }
 
-  const rankedDeals = deals
-    .map((d) => scoreDeal(d, intent))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 12);
-
   const rankedHotels = hotels
+    .filter((h) => h.priceFrom > 0)
     .map((h) => scoreHotel(h, intent))
     .sort((a, b) => b.score - a.score)
     .slice(0, 18);
 
   const explanation =
-    llmSummary || buildExplanation(prompt, intent, rankedDeals.length + rankedHotels.length);
+    llmSummary || buildExplanation(prompt, intent, rankedHotels.length);
 
   return new Response(
     JSON.stringify({
@@ -511,8 +545,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
         board: intent.board,
         days: intent.days || 7,
         airport: intent.airport,
+        month: intent.months[0] || '',
       },
-      dealMatches: rankedDeals,
+      dealMatches: [],
       hotelMatches: rankedHotels,
     }),
     {

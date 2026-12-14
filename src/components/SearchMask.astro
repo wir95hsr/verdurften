@@ -1,6 +1,6 @@
 ---
-import { AIRPORTS, BOARD_OPTIONS, DURATIONS } from '../lib/travel';
-import { SPARTEN, TRAVIANET_CLIENT_CONFIG } from '../utils/travianet';
+import { BOARD_OPTIONS } from '../lib/travel';
+import { SPARTEN, TRAVIANET_AIRPORTS, TRAVIANET_CLIENT_CONFIG } from '../utils/travianet';
 
 interface Props {
   variant?: 'hero' | 'compact';
@@ -27,6 +27,18 @@ const heroSparten = SPARTEN.filter((s) =>
   ['pauschalreisen', 'hotels', 'fluege', 'kreuzfahrten', 'ferienhaeuser', 'mietwagen', 'parken-am-flughafen'].includes(s.slug)
 );
 const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+const todayPlus21 = new Date(Date.now() + 21 * 86400000).toISOString().split('T')[0];
+
+const DURATION_OPTIONS = [
+  { value: '7', label: '7 Tage' },
+  { value: '3,4', label: '3–4 Tage (Kurztrip)' },
+  { value: '10', label: '10 Tage' },
+  { value: '14', label: '14 Tage (2 Wochen)' },
+  { value: '21', label: '21 Tage (3 Wochen)' },
+  { value: '', label: 'Flexibel' },
+];
+
+const CHILD_AGE_OPTIONS = Array.from({ length: 18 }, (_, i) => i);
 ---
 
 <div
@@ -48,7 +60,7 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
             data-sparte-tab={sp.slug}
             data-sparte-site={sp.site}
             data-sparte-path={sp.path}
-            class="sparte-tab-btn shrink-0 cursor-pointer rounded-xl bg-ocean-900 px-3.5 py-2 font-display text-xs font-extrabold text-white shadow-sm transition"
+            class="sparte-tab-btn min-h-[44px] shrink-0 cursor-pointer rounded-xl bg-ocean-900 px-3.5 py-2 font-display text-xs font-extrabold text-white shadow-sm transition"
           >
             {sp.icon} {sp.label}
           </button>
@@ -60,7 +72,7 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
           role="tab"
           aria-selected="false"
           data-ki-tab
-          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-coral-500/40 bg-gradient-to-r from-coral-50 to-amber-50 px-3.5 py-2 font-display text-xs font-extrabold text-coral-600 shadow-2xs transition hover:border-coral-500 hover:from-coral-500 hover:to-coral-600 hover:text-white"
+          class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-coral-500/40 bg-gradient-to-r from-coral-50 to-amber-50 px-3.5 py-2 font-display text-xs font-extrabold text-coral-600 shadow-2xs transition hover:border-coral-500 hover:from-coral-500 hover:to-coral-600 hover:text-white"
         >
           <span>✨ KI-Suche</span>
           <span class="rounded-full bg-coral-500 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">
@@ -76,7 +88,7 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
             data-sparte-tab={sp.slug}
             data-sparte-site={sp.site}
             data-sparte-path={sp.path}
-            class="sparte-tab-btn shrink-0 cursor-pointer rounded-xl bg-sand-100 px-3.5 py-2 font-display text-xs font-extrabold text-ocean-900/80 transition hover:bg-coral-50 hover:text-coral-600"
+            class="sparte-tab-btn min-h-[44px] shrink-0 cursor-pointer rounded-xl bg-sand-100 px-3.5 py-2 font-display text-xs font-extrabold text-ocean-900/80 transition hover:bg-coral-50 hover:text-coral-600"
           >
             {sp.icon} {sp.label}
           </button>
@@ -94,8 +106,8 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
     data-affiliate-id={TRAVIANET_CLIENT_CONFIG.id}
     class:list={[
       isHero
-        ? 'grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end'
-        : 'mx-auto grid max-w-7xl grid-cols-1 gap-2 px-4 py-3 sm:px-6 md:grid-cols-12 md:items-center lg:px-8',
+        ? 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end'
+        : 'mx-auto grid max-w-7xl grid-cols-1 gap-2 px-3 py-3 sm:grid-cols-2 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8',
     ]}
     role="search"
     aria-label="Reise- und Buchungssuchmaske"
@@ -104,9 +116,9 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
     <input type="hidden" name="site" value="pauschal" data-selected-site />
 
     <!-- 1. Reiseziel -->
-    <div class:list={['relative', isHero ? 'md:col-span-3' : 'md:col-span-3']}>
+    <div class:list={['relative min-w-0', isHero ? 'sm:col-span-2 lg:col-span-4' : 'sm:col-span-2 lg:col-span-3']}>
       {isHero && (
-        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+        <label for="search-dest-input" class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
           Reiseziel (Land, Region, Hotel)
         </label>
       )}
@@ -125,108 +137,112 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
           <circle cx="12" cy="10" r="3" />
         </svg>
         <input
+          id={isHero ? 'search-dest-input' : undefined}
           type="search"
           name="q"
           value={initialQuery}
           placeholder={placeholder}
           autocomplete="off"
+          aria-label="Reiseziel"
           data-search-input
-          class:list={[
-            'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 pl-9 pr-3 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
-            isHero ? 'h-12' : 'h-10',
-          ]}
+          class="min-h-[44px] w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 pl-9 pr-3 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
         />
       </div>
 
       <div
         data-search-dropdown
-        class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-96 min-w-[290px] overflow-y-auto rounded-2xl border border-ocean-900/10 bg-white p-2 shadow-2xl shadow-ocean-950/20"
+        class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-96 min-w-[280px] overflow-y-auto rounded-2xl border border-ocean-900/10 bg-white p-2 shadow-2xl shadow-ocean-950/20"
       >
       </div>
     </div>
 
-    <!-- 2. Abflughafen -->
-    <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-2']}>
+    <!-- 2. Abflughafen (alle Flughäfen wie auf /fluege/ + Schnellsuche via datalist) -->
+    <div class:list={['min-w-0', isHero ? 'lg:col-span-2' : 'lg:col-span-2']}>
       {isHero && (
-        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+        <label for="hero-airport-select" class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
           Abflughafen
         </label>
       )}
       <select
+        id={isHero ? 'hero-airport-select' : undefined}
         name="airport"
         aria-label="Abflughafen"
-        class:list={[
-          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
-          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
-        ]}
+        class="min-h-[44px] w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
       >
-        {AIRPORTS.map((ap) => {
-          const val = ap === 'Alle Flughäfen' ? '' : ap.split(' ')[0];
-          return (
-            <option value={val} selected={initialAirport === val}>
-              {ap}
-            </option>
-          );
-        })}
+        <option value="">Alle Flughäfen</option>
+        {TRAVIANET_AIRPORTS.map((ap) => (
+          <option value={ap.code} selected={initialAirport === ap.code}>
+            {ap.name} ({ap.code})
+          </option>
+        ))}
       </select>
     </div>
 
-    <!-- 3. Reisezeitraum (nur Hero) -->
+    <!-- 3. Früheste Anreise & Rückreise (nur Hero) -->
     {isHero && (
-      <div class="md:col-span-2">
-        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
-          Früheste Anreise
-        </label>
-        <input
-          type="date"
-          name="fromDate"
-          value={todayPlus14}
-          aria-label="Früheste Anreise"
-          class="h-12 w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
-        />
-      </div>
+      <>
+        <div class="min-w-0 lg:col-span-2">
+          <label for="hero-from-date" class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+            Früheste Anreise
+          </label>
+          <input
+            id="hero-from-date"
+            type="date"
+            name="fromDate"
+            value={todayPlus14}
+            aria-label="Früheste Anreise"
+            class="min-h-[44px] w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
+          />
+        </div>
+        <div class="min-w-0 lg:col-span-2">
+          <label for="hero-to-date" class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+            Späteste Rückreise
+          </label>
+          <input
+            id="hero-to-date"
+            type="date"
+            name="toDate"
+            value={todayPlus21}
+            aria-label="Späteste Rückreise"
+            class="min-h-[44px] w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
+          />
+        </div>
+      </>
     )}
 
     <!-- 4. Reisedauer -->
-    <div class:list={[isHero ? 'md:col-span-1 lg:col-span-2' : 'md:col-span-2']}>
+    <div class:list={['min-w-0', isHero ? 'lg:col-span-2' : 'lg:col-span-2']}>
       {isHero && (
-        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+        <label for="hero-days-select" class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
           Reisedauer
         </label>
       )}
       <select
+        id={isHero ? 'hero-days-select' : undefined}
         name="days"
         aria-label="Reisedauer"
-        class:list={[
-          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
-          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
-        ]}
+        class="min-h-[44px] w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
       >
-        {DURATIONS.map((dur) => {
-          const val = dur.value === 'alle' ? '' : dur.value;
-          return (
-            <option value={val} selected={initialDays === val}>
-              {dur.label}
-            </option>
-          );
-        })}
+        {DURATION_OPTIONS.map((dur) => (
+          <option value={dur.value} selected={initialDays === dur.value}>
+            {dur.label}
+          </option>
+        ))}
       </select>
     </div>
 
     <!-- 5. Verpflegung -->
-    <div class:list={[isHero ? 'md:col-span-2 lg:col-span-1' : 'md:col-span-2']}>
+    <div class:list={['min-w-0', isHero ? 'lg:col-span-3' : 'lg:col-span-2']}>
       {isHero && (
-        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+        <label for="hero-board-select" class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
           Verpflegung
         </label>
       )}
       <select
+        id={isHero ? 'hero-board-select' : undefined}
         name="board"
         aria-label="Verpflegung"
-        class:list={[
-          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
-          isHero ? 'h-12 px-2.5' : 'h-10 px-1.5 text-xs',
-        ]}
+        class="min-h-[44px] w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
       >
         <option value="">Verpflegung egal</option>
         {BOARD_OPTIONS.map((b) => (
@@ -237,46 +253,103 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
       </select>
     </div>
 
-    <!-- 6. Erwachsene / Kinder -->
-    <div class:list={[isHero ? 'md:col-span-2' : 'md:col-span-1']}>
-      {isHero && (
-        <label class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
-          Reisende
-        </label>
+    <!-- 6. Erwachsene & Kinder mit Alter -->
+    <div class:list={['min-w-0', isHero ? 'sm:col-span-2 lg:col-span-5' : 'lg:col-span-1']}>
+      {isHero ? (
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="hero-adults-select" class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+              Erwachsene
+            </label>
+            <select
+              id="hero-adults-select"
+              name="adults"
+              aria-label="Erwachsene"
+              class="min-h-[44px] w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
+            >
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <option value={String(n)} selected={initialTravelers === String(n)}>
+                  {n} {n === 1 ? 'Erwachsener' : 'Erwachsene'}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label for="hero-children-select" class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+              Kinder
+            </label>
+            <select
+              id="hero-children-select"
+              name="childrenCount"
+              aria-label="Anzahl Kinder"
+              data-children-count
+              class="min-h-[44px] w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2.5 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
+            >
+              <option value="0" selected>Keine Kinder</option>
+              <option value="1">1 Kind</option>
+              <option value="2">2 Kinder</option>
+              <option value="3">3 Kinder</option>
+            </select>
+          </div>
+        </div>
+      ) : (
+        <select
+          name="adults"
+          aria-label="Erwachsene"
+          class="min-h-[44px] w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2 text-xs font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20"
+        >
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <option value={String(n)} selected={initialTravelers === String(n)}>
+              {n} Erw.
+            </option>
+          ))}
+        </select>
       )}
-      <select
-        name="travelers"
-        aria-label="Reisende"
-        class:list={[
-          'w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 text-sm font-medium text-ocean-900 transition focus:border-lagoon-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lagoon-500/20',
-          isHero ? 'h-12 px-2' : 'h-10 px-1.5 text-xs',
-        ]}
-      >
-        <option value="1" selected={initialTravelers === '1'}>1 Erw.</option>
-        <option value="2" selected={initialTravelers === '2'}>2 Erw.</option>
-        <option value="2,6" selected={initialTravelers === '3'}>2 Erw. + 1 Kind</option>
-        <option value="2,6,9" selected={initialTravelers === '4'}>2 Erw. + 2 Kinder</option>
-      </select>
     </div>
 
+    <!-- Kindesalter (erscheint dynamisch bei >0 Kindern im Hero) -->
+    {isHero && (
+      <div data-child-ages-row class="hidden sm:col-span-2 lg:col-span-4">
+        <span class="mb-1.5 block text-xs font-bold tracking-wide text-ocean-900/75 uppercase">
+          Alter der Kinder bei Rückreise
+        </span>
+        <div class="grid grid-cols-3 gap-2">
+          {[1, 2, 3].map((idx) => (
+            <select
+              name={`childAge${idx}`}
+              data-child-age={idx}
+              aria-label={`Alter Kind ${idx}`}
+              class="hidden min-h-[44px] w-full rounded-xl border border-ocean-900/15 bg-sand-50/85 px-2 text-xs font-semibold text-ocean-900"
+            >
+              {CHILD_AGE_OPTIONS.map((age) => (
+                <option value={String(age)} selected={age === (idx === 1 ? 6 : idx === 2 ? 9 : 4)}>
+                  Kind {idx}: {age} J.
+                </option>
+              ))}
+            </select>
+          ))}
+        </div>
+      </div>
+    )}
+
     <!-- Submit CTA & Quick Links -->
-    <div class:list={[isHero ? 'md:col-span-12 flex flex-col justify-between gap-3 pt-1 lg:flex-row lg:items-center' : 'md:col-span-2']}>
+    <div class:list={[isHero ? 'sm:col-span-2 lg:col-span-12 flex flex-col justify-between gap-3 pt-1 lg:flex-row lg:items-center' : 'sm:col-span-2 lg:col-span-2 min-w-0']}>
       {isHero && (
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span class="font-extrabold tracking-wide text-ocean-900/70 uppercase">Schnellwahl:</span>
-          <a href="/last-minute/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+          <a href="/last-minute/" class="inline-flex min-h-[36px] items-center rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
             🔥 Last Minute
           </a>
-          <a href="/all-inclusive/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+          <a href="/all-inclusive/" class="inline-flex min-h-[36px] items-center rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
             🍹 All Inclusive
           </a>
-          <a href="/familienurlaub/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+          <a href="/familienurlaub/" class="inline-flex min-h-[36px] items-center rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
             👨‍👩‍👧‍👦 Familienurlaub
           </a>
-          <a href="/kreuzfahrten/" class="rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+          <a href="/kreuzfahrten/" class="inline-flex min-h-[36px] items-center rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-bold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
             🚢 Kreuzfahrten
           </a>
-          <a href="/suche/" class="rounded-full border border-coral-500/35 bg-coral-50 px-3 py-1.5 font-extrabold text-coral-600 transition hover:bg-coral-500 hover:text-white">
+          <a href="/suche/" class="inline-flex min-h-[36px] items-center rounded-full border border-coral-500/35 bg-coral-50 px-3 py-1.5 font-extrabold text-coral-600 transition hover:bg-coral-500 hover:text-white">
             🔍 Alle Hotels filtern
           </a>
         </div>
@@ -286,12 +359,12 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
         <button
           type="submit"
           class:list={[
-            'flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-md shadow-coral-500/25 transition hover:bg-coral-600 active:scale-[0.99]',
-            isHero ? 'h-12 w-full sm:w-auto sm:min-w-[210px]' : 'h-10 flex-1 px-3',
+            'flex min-h-[44px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-coral-500 px-5 font-display text-sm font-extrabold text-white shadow-md shadow-coral-500/25 transition hover:bg-coral-600 active:scale-[0.99]',
+            isHero ? 'w-full sm:w-auto sm:min-w-[210px]' : 'flex-1 px-3 text-xs',
           ]}
         >
           <span>Angebote finden</span>
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M5 12h14" />
             <path d="m12 5 7 7-7 7" />
           </svg>
@@ -300,7 +373,7 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
           <a
             href="/suche/?mode=ki"
             title="Zur KI-gestützten Reisesuche wechseln"
-            class="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl border border-ocean-900/15 bg-ocean-900 px-2.5 font-display text-xs font-extrabold text-white transition hover:bg-ocean-800"
+            class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-xl border border-ocean-900/15 bg-ocean-900 px-2.5 font-display text-xs font-extrabold text-white transition hover:bg-ocean-800"
           >
             <span>✨ KI</span>
           </a>
@@ -333,11 +406,11 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
             name="prompt"
             required
             placeholder="z. B. 7 Tage im Oktober warm mit All Inclusive am Sandstrand unter 800 € ab Frankfurt…"
-            class="h-12 flex-1 rounded-xl border border-ocean-900/15 bg-sand-50/90 px-4 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 transition focus:border-coral-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coral-500/20"
+            class="min-h-[48px] flex-1 rounded-xl border border-ocean-900/15 bg-sand-50/90 px-4 text-sm font-medium text-ocean-900 placeholder:text-ocean-900/45 transition focus:border-coral-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coral-500/20"
           />
           <button
             type="submit"
-            class="flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-ocean-900 to-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-[0.99]"
+            class="flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-ocean-900 to-coral-500 px-6 font-display text-sm font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-[0.99]"
           >
             <span>✨ Mit KI finden</span>
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -346,20 +419,23 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
             </svg>
           </button>
         </div>
+        <p class="mt-1.5 text-[11px] text-ocean-900/55">
+          Hinweis: Bitte keine personenbezogenen Daten (Name, E-Mail, Telefon) in die KI-Suche eingeben.
+        </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <span class="font-extrabold tracking-wide text-ocean-900/65 uppercase">Beispiele:</span>
-        <button type="button" data-ki-example="7 Tage im Oktober warm mit All Inclusive unter 800 €" class="cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+        <button type="button" data-ki-example="7 Tage im Oktober warm mit All Inclusive unter 800 €" class="min-h-[36px] cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
           ☀️ Warm im Oktober unter 800 €
         </button>
-        <button type="button" data-ki-example="Familienhotel mit Wasserrutschen und All Inclusive" class="cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+        <button type="button" data-ki-example="Familienhotel mit Wasserrutschen und All Inclusive" class="min-h-[36px] cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
           👨‍👩‍👧‍👦 Familienhotel mit Wasserrutschen
         </button>
-        <button type="button" data-ki-example="Adults Only Wellness Hotel 5 Sterne direkt am Meer" class="cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+        <button type="button" data-ki-example="Adults Only Wellness Hotel 5 Sterne direkt am Meer" class="min-h-[36px] cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
           🧘 Adults Only Wellness 5★
         </button>
-        <button type="button" data-ki-example="Günstiger Last Minute Urlaub ab München unter 600 €" class="cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
+        <button type="button" data-ki-example="Günstiger Last Minute Urlaub ab München unter 600 €" class="min-h-[36px] cursor-pointer rounded-full border border-ocean-900/15 bg-sand-100 px-3 py-1.5 font-semibold text-ocean-900 transition hover:border-coral-500 hover:bg-coral-50 hover:text-coral-600">
           🔥 Günstig ab München unter 600 €
         </button>
       </div>
@@ -378,18 +454,35 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
         const sparteInput = heroForm.querySelector('[data-selected-sparte]');
         const siteInput = heroForm.querySelector('[data-selected-site]');
         const sparteTabs = document.querySelectorAll('[data-sparte-tab]');
+        const childrenCountSel = heroForm.querySelector('[data-children-count]');
+        const childAgesRow = heroForm.querySelector('[data-child-ages-row]');
         let selectedPath = '/pauschalreisen/';
+
+        function syncChildAges() {
+          if (!childrenCountSel || !childAgesRow) return;
+          const count = Number(childrenCountSel.value) || 0;
+          childAgesRow.classList.toggle('hidden', count === 0);
+          childAgesRow.querySelectorAll('[data-child-age]').forEach((sel) => {
+            const idx = Number(sel.getAttribute('data-child-age') || 0);
+            sel.classList.toggle('hidden', idx > count);
+          });
+        }
+
+        if (childrenCountSel) {
+          childrenCountSel.addEventListener('change', syncChildAges);
+          syncChildAges();
+        }
 
         function activateKiTab() {
           if (kiForm) kiForm.classList.remove('hidden');
           heroForm.classList.add('hidden');
           sparteTabs.forEach((t) => {
             t.setAttribute('aria-selected', 'false');
-            t.className = 'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600';
+            t.className = 'sparte-tab-btn min-h-[44px] shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600';
           });
           if (kiTab) {
             kiTab.setAttribute('aria-selected', 'true');
-            kiTab.className = 'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-ocean-900 to-coral-500 px-3.5 py-2 font-display text-xs font-extrabold text-white shadow-md transition';
+            kiTab.className = 'inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-ocean-900 to-coral-500 px-3.5 py-2 font-display text-xs font-extrabold text-white shadow-md transition';
           }
           if (kiPromptInput) kiPromptInput.focus();
         }
@@ -412,7 +505,7 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
             heroForm.classList.remove('hidden');
             if (kiTab) {
               kiTab.setAttribute('aria-selected', 'false');
-              kiTab.className = 'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-coral-500/40 bg-gradient-to-r from-coral-50 to-amber-50 px-3.5 py-2 font-display text-xs font-extrabold text-coral-600 shadow-2xs transition hover:border-coral-500 hover:from-coral-500 hover:to-coral-600 hover:text-white';
+              kiTab.className = 'inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-coral-500/40 bg-gradient-to-r from-coral-50 to-amber-50 px-3.5 py-2 font-display text-xs font-extrabold text-coral-600 shadow-2xs transition hover:border-coral-500 hover:from-coral-500 hover:to-coral-600 hover:text-white';
             }
             const slug = tab.getAttribute('data-sparte-tab') || 'pauschalreisen';
             const site = tab.getAttribute('data-sparte-site') || 'pauschal';
@@ -423,8 +516,8 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
               const active = t === tab;
               t.setAttribute('aria-selected', String(active));
               t.className = active
-                ? 'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-ocean-900 text-white shadow-sm'
-                : 'sparte-tab-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600';
+                ? 'sparte-tab-btn min-h-[44px] shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-ocean-900 text-white shadow-sm'
+                : 'sparte-tab-btn min-h-[44px] shrink-0 cursor-pointer rounded-xl px-3.5 py-2 font-display text-xs font-extrabold transition bg-sand-100 text-ocean-900/80 hover:bg-coral-50 hover:text-coral-600';
             });
           });
         });
@@ -436,9 +529,17 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
           const qRaw = String(fd.get('q') || '').trim();
           const dep = String(fd.get('airport') || '').trim();
           const fromDate = String(fd.get('fromDate') || '').trim();
-          const dur = String(fd.get('days') || '7').trim() || '7';
+          const toDate = String(fd.get('toDate') || '').trim();
+          const dur = String(fd.get('days') || '').trim();
           const boardRaw = String(fd.get('board') || '').trim();
-          const trvlr = String(fd.get('travelers') || '2').trim() || '2';
+          const adults = String(fd.get('adults') || '2').trim() || '2';
+          const childCount = Number(fd.get('childrenCount') || 0);
+          const childAges = [];
+          for (let i = 1; i <= childCount; i++) {
+            const age = String(fd.get(`childAge${i}`) || '6').trim();
+            if (age) childAges.push(age);
+          }
+          const trvlr = childAges.length > 0 ? `${adults},${childAges.join(',')}` : adults;
 
           if (['kreuzfahrten', 'ferienhaeuser', 'mietwagen', 'parken-am-flughafen'].includes(sparte)) {
             window.location.href = selectedPath || '/suche/';
@@ -499,7 +600,7 @@ const todayPlus14 = new Date(Date.now() + 14 * 86400000).toISOString().split('T'
 
           const view = htln || rgn ? 'hotel' : 'region';
           const ddate = fromDate || new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
-          const rdate = new Date(new Date(ddate).getTime() + 14 * 86400000).toISOString().split('T')[0];
+          const rdate = toDate || new Date(new Date(ddate).getTime() + 14 * 86400000).toISOString().split('T')[0];
 
           const enc = (v) => encodeURIComponent(String(v ?? '').trim()).replace(/%2C/g, ',');
           const base = heroForm.getAttribute('data-base-url') || 'https://partner-app.tbe2.io/index.html';
