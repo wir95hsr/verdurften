@@ -1,0 +1,149 @@
+---
+/**
+ * USP 2: Ferien-Fahrplan. Bundesland einmal wählen (wird im Browser gespeichert),
+ * dann Countdown bis zu den nächsten reisetauglichen Ferien und die wärmsten Ziele im Ferienmonat.
+ */
+import type { FerienEntry } from '../../lib/homeBoard';
+import { VERDICT_BOARD_LABEL } from '../../lib/homeBoard';
+
+interface Props {
+  entries: FerienEntry[];
+  todayIso: string;
+}
+const { entries, todayIso } = Astro.props;
+const fallback = entries.find((e) => e.code === 'NW') ?? entries[0];
+const dayDiff = (start: string) => Math.round((Date.parse(`${start}T00:00:00Z`) - Date.parse(`${todayIso}T00:00:00Z`)) / 86400000);
+const initialDays = fallback ? dayDiff(fallback.start) : 0;
+---
+
+{fallback && (
+  <section id="ferien-fahrplan" class="scroll-mt-24 bg-ticket-50" aria-labelledby="fahrplan-title">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-xs font-extrabold tracking-[0.2em] text-coral-600 uppercase">02 · Ferien-Fahrplan</p>
+          <h2 id="fahrplan-title" class="font-poster mt-3 text-5xl text-board-950 sm:text-6xl">Deine Ferien.<br />Dein Gate.</h2>
+        </div>
+        <label class="flex flex-col gap-1.5 font-mono text-xs font-bold tracking-[0.14em] text-board-950/60 uppercase">
+          Dein Bundesland
+          <select
+            id="fahrplan-state"
+            class="min-w-64 cursor-pointer rounded-xl border-2 border-board-950 bg-white px-4 py-3 font-mono text-sm font-extrabold tracking-normal text-board-950 normal-case"
+          >
+            {entries.map((e) => <option value={e.code} selected={e.code === fallback.code}>{e.name}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div
+        class="ticket mt-8 grid grid-cols-1 overflow-hidden border-2 border-board-950 lg:grid-cols-[1.6fr_1fr]"
+        style="--notch-x: 61.5%;"
+        data-fahrplan
+        data-entries={JSON.stringify(entries)}
+        data-today={todayIso}
+      >
+        <!-- Ticket links: Countdown -->
+        <div class="p-6 sm:p-8">
+          <div class="flex items-center justify-between font-mono text-[11px] font-bold tracking-[0.2em] text-board-950/50 uppercase">
+            <span>Boarding Pass · verduften</span>
+            <span data-f="state">{fallback.name}</span>
+          </div>
+          <div class="mt-6 flex flex-wrap items-end gap-x-6 gap-y-2">
+            <div>
+              <div class="font-mono text-[11px] font-bold tracking-[0.2em] text-board-950/50 uppercase" data-f="countdown-label">{initialDays > 0 ? 'Abflug in' : 'Ferien laufen'}</div>
+              <div class="mt-1 flex text-5xl sm:text-6xl" data-f="days" aria-live="polite">
+                {String(Math.max(0, initialDays)).padStart(3, '0').split('').map((ch) => <span class="flap">{ch}</span>)}
+              </div>
+            </div>
+            <div class="pb-2 font-mono text-sm font-extrabold text-board-950 uppercase" data-f="days-unit">{initialDays > 0 ? 'Tagen' : 'jetzt'}</div>
+          </div>
+          <div class="mt-7 grid grid-cols-2 gap-4 border-t-2 border-dashed border-board-950/20 pt-5 font-mono sm:grid-cols-3">
+            <div>
+              <div class="text-[10px] font-bold tracking-[0.2em] text-board-950/50 uppercase">Ferien</div>
+              <div class="mt-1 text-sm font-extrabold text-board-950" data-f="label">{fallback.label}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold tracking-[0.2em] text-board-950/50 uppercase">Zeitraum</div>
+              <div class="mt-1 text-sm font-extrabold text-board-950" data-f="range">{fallback.range}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold tracking-[0.2em] text-board-950/50 uppercase">Dauer</div>
+              <div class="mt-1 text-sm font-extrabold text-board-950"><span data-f="len">{fallback.days}</span> Tage</div>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-3 font-mono text-xs font-extrabold uppercase">
+            <a href={fallback.url} data-f="url" class="rounded-xl bg-board-950 px-4 py-3 text-signal-500 transition hover:bg-board-800">Günstigste Ziele in diesen Ferien →</a>
+            <a href="/preise/ferienaufschlag/" class="rounded-xl border-2 border-board-950 px-4 py-3 text-board-950 transition hover:bg-board-950 hover:text-signal-500">Was kosten Ferien extra?</a>
+          </div>
+        </div>
+
+        <!-- Ticket rechts: Ziele -->
+        <div class="border-t-2 border-dashed border-board-950/25 bg-board-950 p-6 text-white sm:p-8 lg:border-l-2 lg:border-t-0">
+          <div class="font-mono text-[11px] font-bold tracking-[0.2em] text-signal-500 uppercase">Warm im <span data-f="month">{fallback.monthLabel}</span></div>
+          <ol class="mt-4 space-y-2.5" data-f="picks">
+            {fallback.picks.map((p) => (
+              <li>
+                <a href={p.url} class="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-2.5 font-mono text-sm transition hover:bg-white/10">
+                  <span class="truncate font-extrabold uppercase">{p.flag} {p.name}</span>
+                  <span class="flex shrink-0 items-center gap-2 text-xs">
+                    <span class="font-bold">{Math.round(p.maxTemp)}°</span>
+                    <span class={`status-pill status-${p.verdict} rounded px-1.5 py-0.5 text-[9px]`}>{VERDICT_BOARD_LABEL[p.verdict]}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <p class="mt-4 text-[11px] leading-relaxed text-white/45">Mittlere Tageshöchstwerte im Monat mit den meisten Ferientagen. Ferientermine laut Kultusministerkonferenz.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  const LABEL: Record<string, string> = { baden: 'Badewetter', warm: 'Warm', mild: 'Mild', kuehl: 'Kühl' };
+  type Pick = { name: string; flag: string; maxTemp: number; verdict: string; url: string };
+  type Entry = { code: string; name: string; label: string; start: string; range: string; days: number; url: string; monthLabel: string; picks: Pick[] };
+  const root = document.querySelector<HTMLElement>('[data-fahrplan]');
+  const select = document.getElementById('fahrplan-state') as HTMLSelectElement | null;
+  if (root && select) {
+    const entries: Entry[] = JSON.parse(root.dataset.entries || '[]');
+    // Heute im Browser bestimmen, damit der Countdown auch bei gecachter Seite stimmt
+    const now = new Date();
+    const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const f = (k: string) => root.querySelector<HTMLElement>(`[data-f="${k}"]`);
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const render = (code: string) => {
+      const e = entries.find((x) => x.code === code);
+      if (!e) return;
+      const days = Math.round((Date.parse(`${e.start}T00:00:00Z`) - todayUtc) / 86400000);
+      f('state')!.textContent = e.name;
+      f('label')!.textContent = e.label;
+      f('range')!.textContent = e.range;
+      f('len')!.textContent = String(e.days);
+      f('month')!.textContent = e.monthLabel;
+      f('countdown-label')!.textContent = days > 0 ? 'Abflug in' : 'Ferien laufen';
+      f('days-unit')!.textContent = days > 0 ? (days === 1 ? 'Tag' : 'Tagen') : 'jetzt';
+      (f('url') as HTMLAnchorElement).href = e.url;
+      const digits = String(Math.max(0, days)).padStart(3, '0');
+      f('days')!.innerHTML = digits.split('').map((d) => `<span class="flap is-flipping">${d}</span>`).join('');
+      f('picks')!.innerHTML = e.picks
+        .map(
+          (p) => `<li><a href="${esc(p.url)}" class="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-2.5 font-mono text-sm transition hover:bg-white/10"><span class="truncate font-extrabold uppercase">${esc(p.flag)} ${esc(p.name)}</span><span class="flex shrink-0 items-center gap-2 text-xs"><span class="font-bold">${Math.round(p.maxTemp)}°</span><span class="status-pill status-${esc(p.verdict)} rounded px-1.5 py-0.5 text-[9px]">${LABEL[p.verdict] ?? ''}</span></span></a></li>`,
+        )
+        .join('');
+    };
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem('vd-bundesland');
+    } catch {}
+    if (saved && entries.some((e) => e.code === saved)) select.value = saved;
+    render(select.value);
+    select.addEventListener('change', () => {
+      try {
+        localStorage.setItem('vd-bundesland', select.value);
+      } catch {}
+      render(select.value);
+    });
+  }
+</script>

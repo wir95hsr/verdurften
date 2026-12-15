@@ -1,0 +1,218 @@
+---
+/**
+ * USP 1: Die Abflugtafel. Wetter (geprüfte Klimamittel), gemessene Preise und
+ * Buchungsstrecke je Ziel in einer Zeile, umschaltbar für die nächsten Monate.
+ */
+import type { BoardMonth } from '../../lib/homeBoard';
+import { VERDICT_BOARD_LABEL } from '../../lib/homeBoard';
+import { formatObservedAt } from '../../lib/priceData';
+
+interface Props {
+  months: BoardMonth[];
+  observedAt?: string;
+}
+const { months, observedAt } = Astro.props;
+const current = months[0];
+const flapNames = current.rows
+  .filter((r) => r.verdict === 'baden' || r.verdict === 'warm')
+  .slice(0, 6)
+  .map((r) => r.dest.name.toUpperCase());
+if (flapNames.length === 0) flapNames.push(...current.rows.slice(0, 4).map((r) => r.dest.name.toUpperCase()));
+const flapWidth = Math.max(...flapNames.map((n) => n.length));
+const fmtTemp = (n?: number) => (n === undefined ? '–' : `${Math.round(n)}°`);
+const warmNow = current.rows.filter((r) => r.verdict === 'baden' || r.verdict === 'warm').length;
+---
+
+<section class="board-grid relative overflow-hidden text-white" aria-labelledby="board-title">
+  <!-- Laufband -->
+  <div class="border-b border-white/10 bg-signal-500 py-1.5 text-board-950" aria-hidden="true">
+    <div class="overflow-hidden">
+      <div class="marquee font-mono text-[11px] font-extrabold tracking-[0.18em] uppercase">
+        {[0, 1].map(() => (
+          <div class="flex shrink-0 gap-10 pr-10">
+            <span>✈ Abflugtafel: Wetter + Preis in einer Zeile</span>
+            <span>◆ Klimadaten mit Quelle, keine Schätzwerte</span>
+            <span>✈ Preise gemessen statt behauptet</span>
+            <span>◆ Ferien-Fahrplan für alle 16 Bundesländer</span>
+            <span>✈ Budget-Flucht: sag uns dein Limit</span>
+            <span>◆ Buchung direkt über specials.de</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="relative mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 lg:px-8 lg:pb-20 lg:pt-14">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-7">
+        <p class="font-mono text-xs font-bold tracking-[0.2em] text-signal-500 uppercase">
+          <span class="blink-dot mr-1 inline-block h-2 w-2 rounded-full bg-signal-500 align-middle"></span>
+          Abflugtafel · {current.label} {current.key.slice(0, 4)}
+        </p>
+        <h1 id="board-title" class="font-poster mt-4 text-[14vw] text-white sm:text-[110px] lg:text-[132px]">
+          Nicht suchen.<br /><span class="text-signal-500">Verduften.</span>
+        </h1>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <span class="font-mono text-xs font-bold tracking-[0.2em] text-white/60 uppercase">Nächster Abflug</span>
+          <a
+            href="#tafel"
+            id="flap-word"
+            data-names={JSON.stringify(flapNames)}
+            data-width={flapWidth}
+            class="inline-flex text-lg sm:text-3xl"
+            aria-live="off"
+            aria-label="Zur Abflugtafel"
+          >
+            {flapNames[0].padEnd(flapWidth, ' ').split('').map((ch) => <span class="flap">{ch === ' ' ? ' ' : ch}</span>)}
+          </a>
+        </div>
+        <p class="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
+          Wo ist es im {current.label} wirklich warm, was kostet eine Woche dort gerade, und passt es in deine Schulferien?
+          verduften zeigt alles auf einer Tafel. Mit Klimadaten aus Quellen und Preisen, die wir selbst messen.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3 font-mono text-sm font-extrabold uppercase">
+          <a href="#tafel" class="rounded-xl bg-signal-500 px-5 py-3 text-board-950 transition hover:bg-signal-400">Zur Tafel ↓</a>
+          <a href="#ferien-fahrplan" class="rounded-xl border border-white/25 px-5 py-3 text-white transition hover:border-signal-500 hover:text-signal-500">Meine Ferien</a>
+          <a href="#budget-flucht" class="rounded-xl border border-white/25 px-5 py-3 text-white transition hover:border-signal-500 hover:text-signal-500">Mein Budget</a>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 font-mono lg:col-span-4 lg:col-start-9 lg:grid-cols-1 lg:gap-4">
+        <div class="rounded-2xl border border-white/10 bg-board-900 p-4 lg:flex lg:items-center lg:gap-5 lg:p-6">
+          <div class="text-4xl font-extrabold lg:text-6xl text-signal-500">{warmNow}</div>
+          <div class="mt-1 text-[11px] leading-tight text-white/60 uppercase">Ziele mit 22°+ im {current.label}</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-board-900 p-4 lg:flex lg:items-center lg:gap-5 lg:p-6">
+          <div class="text-4xl font-extrabold lg:text-6xl text-white">16</div>
+          <div class="mt-1 text-[11px] leading-tight text-white/60 uppercase">Bundesländer im Ferien-Fahrplan</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-board-900 p-4 lg:flex lg:items-center lg:gap-5 lg:p-6">
+          <div class="text-4xl font-extrabold lg:text-6xl text-white">{current.rows.length}</div>
+          <div class="mt-1 text-[11px] leading-tight text-white/60 uppercase">Ziele mit belegten Klimadaten</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Die Tafel -->
+    <div id="tafel" class="mt-12 scroll-mt-24 overflow-hidden rounded-3xl border border-white/10 bg-board-900 shadow-2xl shadow-black/50">
+      <div class="flex flex-col gap-4 border-b border-white/10 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <h2 class="font-mono text-sm font-extrabold tracking-[0.16em] text-signal-500 uppercase">
+          Abflug · Wohin im <span data-board-month-label>{current.label}</span>?
+        </h2>
+        <div class="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1" role="tablist" aria-label="Reisemonat wählen">
+          {months.map((m, i) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              data-board-tab={m.key}
+              data-label={m.label}
+              class="shrink-0 cursor-pointer rounded-lg border border-white/15 px-3 py-1.5 font-mono text-xs font-bold text-white/70 uppercase transition hover:border-signal-500 hover:text-white aria-selected:border-signal-500 aria-selected:bg-signal-500 aria-selected:text-board-950"
+            >
+              {m.label.slice(0, 3)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="hidden grid-cols-[2.2fr_0.8fr_0.7fr_0.7fr_0.7fr_1.1fr_1fr] gap-3 border-b border-white/10 px-6 py-2.5 font-mono text-[10px] font-bold tracking-[0.18em] text-white/45 uppercase md:grid">
+        <span>Ziel</span><span>Flug</span><span>Tag</span><span>Meer</span><span>Sonne/M</span><span>Preis p. P.*</span><span class="text-right">Status</span>
+      </div>
+
+      {months.map((m, i) => (
+        <ol data-board-panel={m.key} class:list={['divide-y divide-white/5', i !== 0 && 'hidden']} role="tabpanel">
+          {m.rows.map((r) => (
+            <li class="board-row grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-sm sm:px-6 md:grid-cols-[2.2fr_0.8fr_0.7fr_0.7fr_0.7fr_1.1fr_1fr]">
+              <a href={r.reisezeitUrl} class="flex min-w-0 items-center gap-2 font-extrabold tracking-wide text-white uppercase hover:text-signal-500">
+                <span class="text-base">{r.dest.flag}</span>
+                <span class="truncate">{r.dest.name}</span>
+              </a>
+              <span class="text-right md:hidden">
+                <span class={`status-pill status-${r.verdict} inline-block rounded px-2 py-1 text-[10px]`}>{VERDICT_BOARD_LABEL[r.verdict]}</span>
+              </span>
+              <span class="col-span-2 flex flex-wrap gap-x-4 text-xs text-white/60 md:hidden">
+                <span>☀ {fmtTemp(r.maxTemp)}</span>
+                {r.seaTemp !== undefined && <span>≈ Meer {fmtTemp(r.seaTemp)}</span>}
+                {r.dest.flightTime && <span>✈ {r.dest.flightTime}</span>}
+                {r.price ? (
+                  <a href={r.dest.priceUrl} class="font-bold text-signal-500">ab {r.price} €*</a>
+                ) : (
+                  <a href={r.searchUrl} target="_blank" rel="sponsored noopener noreferrer" class="font-bold text-signal-500 underline-offset-2 hover:underline">Preise ↗</a>
+                )}
+              </span>
+              <span class="hidden text-white/60 md:block">{r.dest.flightTime || '–'}</span>
+              <span class="hidden font-extrabold text-white md:block">{fmtTemp(r.maxTemp)}</span>
+              <span class="hidden text-white/80 md:block">{fmtTemp(r.seaTemp)}</span>
+              <span class="hidden text-white/60 md:block">{r.sunHours ? `${r.sunHours} h` : '–'}</span>
+              <span class="hidden md:block">
+                {r.price ? (
+                  <a href={r.dest.priceUrl} class="font-extrabold text-signal-500 hover:underline" title={r.priceObservedAt ? `gemessen ${formatObservedAt(r.priceObservedAt)}` : undefined}>ab {r.price} €</a>
+                ) : (
+                  <a href={r.searchUrl} target="_blank" rel="sponsored noopener noreferrer" class="text-white/70 underline decoration-white/30 underline-offset-2 hover:text-signal-500">Live-Preise ↗</a>
+                )}
+              </span>
+              <span class="hidden text-right md:block">
+                <span class={`status-pill status-${r.verdict} inline-block rounded px-2.5 py-1 text-[10px]`}>{VERDICT_BOARD_LABEL[r.verdict]}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      ))}
+
+      <p class="border-t border-white/10 px-4 py-3 text-[11px] leading-relaxed text-white/45 sm:px-6">
+        Tag = mittlere Tageshöchsttemperatur, Meer = mittlere Wassertemperatur, Sonne = Sonnenstunden im Monat; langjährige Mittelwerte mit Quelle je Ziel (Klick auf das Ziel). „–“ = kein belegter Wert.
+        *Preis = günstigste gemessene Pauschalreise p. P., 7 Nächte, 2 Erwachsene, inkl. Flug{observedAt && `, Stand ${formatObservedAt(observedAt)}`}. Ohne Messung führt „Live-Preise“ direkt zur Suche bei specials.de (Anzeige/Provisionslink).
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Monats-Tabs der Tafel
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-board-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-board-panel]'));
+  const label = document.querySelector<HTMLElement>('[data-board-month-label]');
+  tabs.forEach((tab) =>
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.boardTab;
+      tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+      panels.forEach((p) => p.classList.toggle('hidden', p.dataset.boardPanel !== key));
+      if (label && tab.dataset.label) label.textContent = tab.dataset.label;
+      document.dispatchEvent(new CustomEvent('vd:month', { detail: key }));
+    }),
+  );
+
+  // Klapptafel-Effekt für "Nächster Abflug"
+  const flap = document.getElementById('flap-word');
+  if (flap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const names: string[] = JSON.parse(flap.dataset.names || '[]');
+    const width = Number(flap.dataset.width || 0);
+    const cells = Array.from(flap.querySelectorAll<HTMLElement>('.flap'));
+    const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ';
+    let idx = 0;
+    const show = (target: string) => {
+      const t = target.padEnd(width, ' ');
+      cells.forEach((cell, i) => {
+        let steps = 3 + Math.floor(Math.random() * 6);
+        const tick = () => {
+          cell.classList.remove('is-flipping');
+          void cell.offsetWidth;
+          cell.classList.add('is-flipping');
+          if (steps-- > 0) {
+            cell.textContent = ABC[Math.floor(Math.random() * ABC.length)];
+            setTimeout(tick, 70);
+          } else {
+            cell.textContent = t[i] === ' ' ? ' ' : t[i];
+          }
+        };
+        setTimeout(tick, i * 25);
+      });
+    };
+    if (names.length > 1) {
+      setInterval(() => {
+        if (document.hidden) return;
+        idx = (idx + 1) % names.length;
+        show(names[idx]);
+      }, 3200);
+    }
+  }
+</script>
