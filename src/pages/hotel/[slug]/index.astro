@@ -114,7 +114,7 @@ const isHotelQuality = isQualityHotel(hotel);
 
 <BaseLayout
   title={`${hotel.name} (${region.name}) — Bewertungen & Reiserechner | verduften.de`}
-  description={`${hotel.name} (${hotel.stars}*) in ${hotel.location}: Urlaubsangebot über specials.de.`}
+  description={`${hotel.name} (${hotel.stars}*) in ${hotel.location}: Urlaubsangebot direkt buchen.`}
   ogImage={hotel.image}
   noindex={!isHotelQuality}
   searchPlaceholder={`Weitere Hotels in ${region.name} suchen…`}
@@ -444,7 +444,7 @@ const isHotelQuality = isQualityHotel(hotel);
               </p>
             </div>
 
-            <!-- Direkter specials.de Buchungs-CTA -->
+            <!-- Direkter Buchungs-CTA -->
             <a
               id="hotel-offer-cta"
               href={travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug })}

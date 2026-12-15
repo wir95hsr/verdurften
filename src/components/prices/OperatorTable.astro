@@ -61,7 +61,7 @@ const observedAt = rows.map((r) => r.observed_at).sort().pop();
     </div>
     <p class="mt-2 text-[11px] text-ocean-900/55">
       „Am günstigsten bei“: bei wie vielen Hotels, die auch andere Veranstalter anbieten, dieser Veranstalter den niedrigsten Preis hatte (gleiche Verpflegung).
-      7 Nächte inkl. Flug, 2 Erwachsene, Abreise in 7 bis 45 Tagen. Quelle: specials.de.{observedAt && ` Stand ${formatObservedAt(observedAt)}.`}
+      7 Nächte inkl. Flug, 2 Erwachsene, Abreise in 7 bis 45 Tagen. Quelle: Live-Abfrage bei unserem Buchungspartner.{observedAt && ` Stand ${formatObservedAt(observedAt)}.`}
       <a href="/preise/veranstalter/" class="font-bold underline">Alle Ziele im Veranstalter-Index →</a>
     </p>
   </div>

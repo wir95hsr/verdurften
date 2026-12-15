@@ -5,8 +5,8 @@ import travelData from '../data/travelData.json';
 /**
  * Buchung über specials.de (Ypsilon.Net AG), Partner-ID 993296.
  *
- * Alle Buchungslinks führen per Deeplink (b2b.specials.de/index/jump/…) direkt in die
- * specials-Buchungsstrecke (ibe.specials.de) – ohne iFrame auf verduften.de.
+ * Alle Buchungslinks führen auf /buchen/, wo die specials-Buchungsstrecke (Partner-Jump-Link
+ * b2b.specials.de/index/jump/…) eingebettet auf verduften.de läuft.
  * Der Jump-Link setzt die Partner-ID für das Provisions-Tracking; die Jump-Pfade nicht umschreiben.
  */
 export const SPECIALS_AGENT_ID = '993296';
@@ -87,7 +87,20 @@ export function toSpecialsDuration(dur: string | number | undefined): string {
   return `${parts[0]}-${parts[parts.length - 1]}`;
 }
 
+/**
+ * Link auf die eingebettete Buchung unter /buchen/ (specials.de-Buchungsstrecke im
+ * Fenster auf verduften.de). Der Partner-Jump-Link steckt unverändert im Parameter url.
+ */
+export function embedBookingUrl(jumpUrl: string): string {
+  return `/buchen/?url=${encodeURIComponent(jumpUrl)}`;
+}
+
 export function specialsUrl(p: SpecialsParams = {}): string {
+  return embedBookingUrl(specialsJumpUrl(p));
+}
+
+/** Der reine Partner-Jump-Link (b2b.specials.de/index/jump/…) */
+export function specialsJumpUrl(p: SpecialsParams = {}): string {
   const product = p.product ?? 'package';
   const base = SPECIALS_JUMP[product];
   if (product === 'flight' || product === 'car') return base;

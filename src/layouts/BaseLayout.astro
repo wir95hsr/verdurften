@@ -110,7 +110,7 @@ const escapeDeals = deals
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
         <!-- RECHTLICH PRÜFEN: Werbeclaims und Veranstalternennung im Header prüfen -->
         <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden">
-          <span class="font-bold tracking-wide text-white/70">Reiseportal der ZAQQ GmbH · Buchung über specials.de</span>
+          <span class="font-bold tracking-wide text-white/70">Urlaub buchen auf verduften.de</span>
           <span class="hidden text-white/30 sm:inline">·</span>
           <span class="hidden text-white/90 sm:inline">Pauschalreisen, Hotels &amp; Flüge im Vergleich</span>
         </div>
@@ -420,7 +420,7 @@ const escapeDeals = deals
               Last-Minute-Ideen für deinen nächsten Urlaub
             </h2>
             <p class="mt-1 text-sm text-white/75">
-              Wähle dein Ziel und prüfe aktuelle Verfügbarkeit und Tagespreis direkt in der Buchungsstrecke von specials.de.
+              Wähle dein Ziel und prüfe aktuelle Verfügbarkeit und Tagespreis direkt in der Buchung.
             </p>
           </div>
           <button
@@ -780,14 +780,16 @@ const escapeDeals = deals
 
       (function () {
         document.addEventListener('click', (e) => {
+          if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           const link = e.target instanceof Element
-            ? e.target.closest('a[href^="https://partner-app.tbe2.io/"]')
+            ? e.target.closest('a[href^="https://partner-app.tbe2.io/"], a[href^="https://b2b.specials.de/index/jump/"], a[href^="/buchen/"]')
             : null;
           if (!link) return;
           const href = link.getAttribute('href');
           if (!href) return;
+          // Buchung bleibt auf verduften.de: im selben Tab unter /buchen/ öffnen
           e.preventDefault();
-          window.open('/buchen/?url=' + encodeURIComponent(href), '_blank', 'noopener,noreferrer');
+          window.location.href = href.startsWith('/buchen/') ? href : '/buchen/?url=' + encodeURIComponent(href);
         });
       })();
     </script>

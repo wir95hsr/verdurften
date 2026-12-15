@@ -1,7 +1,7 @@
 ---
 /**
  * USP 3: Budget-Flucht. Budget p. P. und Reisemonat wählen; je Ziel Wetterstatus,
- * gemessener Preis (falls vorhanden) und die Suche bei specials.de mit gesetzter Preisgrenze.
+ * gemessener Preis (falls vorhanden) und die Buchung mit gesetzter Preisgrenze.
  * Die Buchungs-URLs kommen fertig vom Server; im Browser wird nur der Parameter maxPrice gesetzt.
  */
 import type { BoardMonth } from '../../lib/homeBoard';
@@ -46,7 +46,7 @@ const DEFAULT_BUDGET = 700;
           {data.map((m) => <option value={m.key}>{m.label} {m.key.slice(0, 4)}</option>)}
         </select>
         <p class="mt-6 text-sm leading-relaxed text-white/60">
-          Wir sortieren nach Wetter im gewählten Monat. Ein Klick öffnet die Suche bei specials.de schon mit deiner Preisgrenze und dem Reisezeitraum.
+          Wir sortieren nach Wetter im gewählten Monat. Ein Klick öffnet die Buchung schon mit deiner Preisgrenze und dem Reisezeitraum.
         </p>
       </div>
 
@@ -60,7 +60,7 @@ const DEFAULT_BUDGET = 700;
           <noscript><p class="p-5 text-sm text-white/60">Für die Budget-Flucht bitte JavaScript aktivieren.</p></noscript>
         </div>
         <p class="mt-3 text-[11px] leading-relaxed text-white/40">
-          „gemessen ab“ = günstigste von uns gemessene Pauschalreise p. P. (7 Nächte, 2 Erw.) im Monat. Ohne Messwert zeigen wir keinen Preis. Links = Anzeige/Provisionslink, Vermittlung durch specials.de (Ypsilon.Net AG).
+          „gemessen ab“ = günstigste von uns gemessene Pauschalreise p. P. (7 Nächte, 2 Erw.) im Monat. Ohne Messwert zeigen wir keinen Preis. Links = Anzeige/Provisionslink.
         </p>
       </div>
     </div>
@@ -82,9 +82,14 @@ const DEFAULT_BUDGET = 700;
     const fmt = (n: number) => new Intl.NumberFormat('de-DE').format(n);
     const withBudget = (url: string, budget: number) => {
       try {
-        const u = new URL(url);
-        u.searchParams.set('maxPrice', String(budget));
-        return u.toString();
+        // Link auf /buchen/?url=<Partner-Link>: Preisgrenze im inneren Partner-Link setzen
+        const outer = new URL(url, window.location.origin);
+        const innerRaw = outer.searchParams.get('url');
+        if (!innerRaw) return url;
+        const inner = new URL(innerRaw);
+        inner.searchParams.set('maxPrice', String(budget));
+        outer.searchParams.set('url', inner.toString());
+        return outer.pathname + outer.search;
       } catch {
         return url;
       }
@@ -126,7 +131,7 @@ const DEFAULT_BUDGET = 700;
               <div class="truncate text-sm font-extrabold uppercase">${esc(r.flag)} ${esc(r.name)}</div>
               <div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-white/60"><span class="status-pill status-${esc(r.verdict)} rounded px-1.5 py-0.5 text-[9px]">${LABEL[r.verdict] ?? ''}</span><span>☀ ${r.maxTemp}°</span>${priceHtml}</div>
             </div>
-            <a href="${esc(withBudget(r.searchUrl, budget))}" target="_blank" rel="sponsored noopener noreferrer" class="shrink-0 rounded-lg ${over ? 'border border-white/20 text-white/70' : 'bg-signal-500 text-board-950 hover:bg-signal-400'} px-3 py-2 font-mono text-xs font-extrabold uppercase transition">Bis ${fmt(budget)} € suchen ↗</a>
+            <a href="${esc(withBudget(r.searchUrl, budget))}" rel="sponsored" class="shrink-0 rounded-lg ${over ? 'border border-white/20 text-white/70' : 'bg-signal-500 text-board-950 hover:bg-signal-400'} px-3 py-2 font-mono text-xs font-extrabold uppercase transition">Bis ${fmt(budget)} € suchen →</a>
           </li>`;
         })
         .join('');
