@@ -1,0 +1,47 @@
+---
+/**
+ * Fluchtplan-Leiste über dem Footer auf allen Unterseiten:
+ * Countdown zu den nächsten Ferien (gespeichertes Bundesland) + Sprung zu den USP-Funktionen.
+ */
+import { buildFerienFahrplan } from '../../lib/homeBoard';
+
+const todayIso = new Date().toISOString().slice(0, 10);
+const entries = buildFerienFahrplan(todayIso).map((e) => ({ c: e.code, n: e.name, l: e.label, s: e.start, u: e.url, w: e.picks[0]?.name ?? '' }));
+---
+
+<section class="board-grid mt-20 border-t-4 border-signal-500 text-white" aria-label="Fluchtplan">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_2fr] lg:items-center lg:px-8">
+    <div data-fp data-entries={JSON.stringify(entries)}>
+      <p class="kicker text-signal-500">Dein Fluchtplan</p>
+      <p class="font-poster mt-2 text-3xl sm:text-4xl" data-fp-text>Wann kommst du raus?</p>
+      <p class="mt-2 font-mono text-xs text-white/60" data-fp-sub>Bundesland wählen und Countdown bis zu den nächsten Ferien sehen.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-4">
+      <a href="/#tafel" class="bg-board-900 p-4 transition hover:bg-signal-500 hover:text-board-950"><span class="font-mono text-xs font-extrabold">01</span><span class="mt-2 block font-poster text-xl">Abflugtafel</span></a>
+      <a href="/#ferien-fahrplan" class="bg-board-900 p-4 transition hover:bg-signal-500 hover:text-board-950"><span class="font-mono text-xs font-extrabold">02</span><span class="mt-2 block font-poster text-xl">Ferien-Fahrplan</span></a>
+      <a href="/#budget-flucht" class="bg-board-900 p-4 transition hover:bg-signal-500 hover:text-board-950"><span class="font-mono text-xs font-extrabold">03</span><span class="mt-2 block font-poster text-xl">Budget-Flucht</span></a>
+      <a href="/preise/" class="bg-board-900 p-4 transition hover:bg-signal-500 hover:text-board-950"><span class="font-mono text-xs font-extrabold">04</span><span class="mt-2 block font-poster text-xl">Preis-Radar</span></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-fp]');
+  if (el) {
+    type E = { c: string; n: string; l: string; s: string; u: string; w: string };
+    let code: string | null = null;
+    try {
+      code = localStorage.getItem('vd-bundesland');
+    } catch {}
+    const entries: E[] = JSON.parse(el.dataset.entries || '[]');
+    const e = entries.find((x) => x.c === code);
+    if (e) {
+      const now = new Date();
+      const days = Math.round((Date.parse(`${e.s}T00:00:00Z`) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      const t = el.querySelector('[data-fp-text]');
+      const sub = el.querySelector('[data-fp-sub]');
+      if (t) t.textContent = days > 0 ? `${e.l.split(' ')[0]} in ${days} ${days === 1 ? 'Tag' : 'Tagen'}` : `${e.l.split(' ')[0]} laufen`;
+      if (sub) sub.innerHTML = `${e.n}${e.w ? ` · am wärmsten dann: ${e.w}` : ''} · <a class="text-signal-500 underline" href="${e.u}">Ziele für diese Ferien →</a>`;
+    }
+  }
+</script>

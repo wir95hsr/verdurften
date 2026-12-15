@@ -6,6 +6,7 @@ import PriceLineChart from '../../../components/prices/PriceLineChart.astro';
 import MonthBars from '../../../components/prices/MonthBars.astro';
 import TrendBadge from '../../../components/prices/TrendBadge.astro';
 import PriceAlertForm from '../../../components/prices/PriceAlertForm.astro';
+import ZielTafel from '../../../components/board/ZielTafel.astro';
 import { travianetRegionUrl } from '../../../utils/travianet';
 import { applyEdgeCacheHeaders, getD1FromLocals, resolveTopBargainHotels } from '../../../lib/d1Catalog';
 import {
@@ -140,6 +141,10 @@ const schema = [
       </div>
     </div>
   </section>
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <ZielTafel slug={dest.slug} />
+  </div>
 
   {!hasData && (
     <section class="mx-auto max-w-3xl px-4 pt-12 sm:px-6 lg:px-8">

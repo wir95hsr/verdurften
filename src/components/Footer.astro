@@ -1,12 +1,13 @@
 ---
 import BrandLogo from './BrandLogo.astro';
 import { LEGAL_CONFIG } from '../data/legalConfig';
-import { countries, regions } from '../lib/travel';
+import { countries } from '../lib/travel';
 import { SPARTEN } from '../utils/travianet';
 ---
 
-<footer class="mt-20 border-t border-ocean-900/10 bg-ocean-900 text-white">
+<footer class="board-grid border-t border-white/10 text-white">
   <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <p class="font-poster mb-12 text-6xl sm:text-8xl">Nicht suchen.<br /><span class="text-signal-500">Verduften.</span></p>
     <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
       <!-- Brand Info & Kontakt -->
       <div class="lg:col-span-3">
@@ -18,83 +19,83 @@ import { SPARTEN } from '../utils/travianet';
         </p>
         <div class="mt-4 space-y-1 text-xs text-white/75">
           <div>
-            📞 <a href={LEGAL_CONFIG.company.phoneHref} class="font-semibold text-white hover:text-coral-400">{LEGAL_CONFIG.company.phone}</a>
+            📞 <a href={LEGAL_CONFIG.company.phoneHref} class="font-semibold text-white hover:text-signal-500">{LEGAL_CONFIG.company.phone}</a>
           </div>
           <div>
-            ✉️ <a href={LEGAL_CONFIG.company.emailHref} class="font-semibold text-white hover:text-coral-400">{LEGAL_CONFIG.company.email}</a>
+            ✉️ <a href={LEGAL_CONFIG.company.emailHref} class="font-semibold text-white hover:text-signal-500">{LEGAL_CONFIG.company.email}</a>
           </div>
         </div>
       </div>
 
       <!-- Reisesparten & Themen -->
       <div class="lg:col-span-3">
-        <h3 class="font-display text-sm font-extrabold tracking-wider text-white uppercase">Reisesparten</h3>
+        <h3 class="kicker text-signal-500">Reisesparten</h3>
         <ul class="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-white/75">
           {SPARTEN.map((s) => (
             <li>
-              <a href={s.path} class="transition hover:text-coral-400">
+              <a href={s.path} class="transition hover:text-signal-500">
                 {s.label}
               </a>
             </li>
           ))}
-          <li><a href="/all-inclusive/" class="transition hover:text-coral-400">All Inclusive</a></li>
-          <li><a href="/familienurlaub/" class="transition hover:text-coral-400">Familienurlaub</a></li>
-          <li><a href="/adults-only/" class="transition hover:text-coral-400">Adults Only</a></li>
-          <li><a href="/fruehbucher/" class="transition hover:text-coral-400">Frühbucher 2027</a></li>
+          <li><a href="/all-inclusive/" class="transition hover:text-signal-500">All Inclusive</a></li>
+          <li><a href="/familienurlaub/" class="transition hover:text-signal-500">Familienurlaub</a></li>
+          <li><a href="/adults-only/" class="transition hover:text-signal-500">Adults Only</a></li>
+          <li><a href="/fruehbucher/" class="transition hover:text-signal-500">Frühbucher 2027</a></li>
         </ul>
       </div>
 
       <!-- All 15 Countries -->
       <div class="lg:col-span-3">
-        <h3 class="font-display text-sm font-extrabold tracking-wider text-white uppercase">
-          Alle {countries.length} Urlaubsländer
+        <h3 class="kicker text-signal-500">
+          Reiseziele
         </h3>
         <ul class="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-white/75">
-          {countries.map((c) => (
+          {countries.slice(0, 12).map((c) => (
             <li>
-              <a href={`/urlaub/${c.slug}/`} class="transition hover:text-coral-400">
+              <a href={`/urlaub/${c.slug}/`} class="transition hover:text-signal-500">
                 {c.flag} {c.name}
               </a>
             </li>
           ))}
+          <li class="col-span-2"><a href="/alle-reiseziele/" class="font-bold text-signal-500 hover:underline">Alle {countries.length} Länder →</a></li>
         </ul>
       </div>
 
-      <!-- Popular Regions -->
+      <!-- Fluchtplan-Funktionen -->
       <div class="lg:col-span-3">
-        <h3 class="font-display text-sm font-extrabold tracking-wider text-white uppercase">Top-Regionen</h3>
-        <ul class="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-white/75">
-          {regions.slice(0, 14).map((r) => (
-            <li>
-              <a href={`/urlaub/${r.countrySlug}/${r.slug}/`} class="transition hover:text-mint-400">
-                {r.name}
-              </a>
-            </li>
-          ))}
+        <h3 class="kicker text-signal-500">Fluchtplan</h3>
+        <ul class="mt-4 space-y-2 font-mono text-sm text-white/80">
+          <li><a href="/#tafel" class="transition hover:text-signal-500">01 Abflugtafel</a></li>
+          <li><a href="/#ferien-fahrplan" class="transition hover:text-signal-500">02 Ferien-Fahrplan</a></li>
+          <li><a href="/#budget-flucht" class="transition hover:text-signal-500">03 Budget-Flucht</a></li>
+          <li><a href="/preise/" class="transition hover:text-signal-500">04 Preis-Radar</a></li>
+          <li><a href="/preise/ferienaufschlag/" class="transition hover:text-signal-500">Ferienaufschlag-Index</a></li>
+          <li><a href="/ferien/" class="transition hover:text-signal-500">Urlaub in den Schulferien</a></li>
+          <li><a href="/reise-tools/" class="transition hover:text-signal-500">Alle Reise-Tools</a></li>
         </ul>
       </div>
     </div>
 
     <!-- Permanenter Vermittler-Hinweis -->
-    <div class="mt-10 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-xs leading-relaxed text-white/80">
+    <div class="mt-10 rounded-2xl border border-white/10 bg-board-900 px-4 py-3.5 text-xs leading-relaxed text-white/70">
       <p>{LEGAL_CONFIG.footerDisclaimer}</p>
     </div>
 
     <!-- Bottom Legal & Copyright Bar -->
     <div class="mt-6 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/65 sm:flex-row">
       <p>© {new Date().getFullYear()} {LEGAL_CONFIG.company.name} — {LEGAL_CONFIG.portalDomain}</p>
-      <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-semibold text-white/80" aria-label="Rechtliche Links">
-        <a href="/alle-reiseziele/" class="transition hover:text-white hover:underline">Alle Reiseziele</a>
-        <a href="/urlaub-unter-500-euro/" class="transition hover:text-white hover:underline">Urlaub unter 500 €</a>
-        <a href="/reise-tools/" class="transition hover:text-white hover:underline">Reise-Tools</a>
-        <a href="/widget/" class="transition hover:text-white hover:underline">Widgets für Partner</a>
-        <a href="/impressum/" class="transition hover:text-white hover:underline">Impressum</a>
-        <a href="/agb/" class="transition hover:text-white hover:underline">AGB</a>
-        <a href="/datenschutz/" class="transition hover:text-white hover:underline">Datenschutz</a>
-        <a href="/widerruf/" class="transition hover:text-white hover:underline">Widerruf &amp; Buchungshinweise</a>
-        <a href="/reisevermittlung/" class="transition hover:text-white hover:underline">Vermittlung &amp; Buchungsablauf</a>
-        <a href="/so-sortieren-wir/" class="transition hover:text-white hover:underline">So sortieren wir &amp; Bewertungen</a>
-        <a href="/suche/" class="transition hover:text-coral-400 hover:underline">Reisesuche</a>
+      <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] font-bold text-white/70 uppercase" aria-label="Rechtliche Links">
+        <a href="/alle-reiseziele/" class="transition hover:text-signal-500">Alle Reiseziele</a>
+        <a href="/urlaub-unter-500-euro/" class="transition hover:text-signal-500">Urlaub unter 500 €</a>
+                <a href="/widget/" class="transition hover:text-signal-500">Widgets für Partner</a>
+        <a href="/impressum/" class="transition hover:text-signal-500">Impressum</a>
+        <a href="/agb/" class="transition hover:text-signal-500">AGB</a>
+        <a href="/datenschutz/" class="transition hover:text-signal-500">Datenschutz</a>
+        <a href="/widerruf/" class="transition hover:text-signal-500">Widerruf &amp; Buchungshinweise</a>
+        <a href="/reisevermittlung/" class="transition hover:text-signal-500">Vermittlung &amp; Buchungsablauf</a>
+        <a href="/so-sortieren-wir/" class="transition hover:text-signal-500">So sortieren wir &amp; Bewertungen</a>
+        <a href="/suche/" class="transition hover:text-signal-500 hover:underline">Reisesuche</a>
       </nav>
     </div>
   </div>

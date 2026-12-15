@@ -2,9 +2,9 @@
 import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
 import FavoritesDrawer from '../components/FavoritesDrawer.astro';
-import FeedbackBanner from '../components/FeedbackBanner.astro';
 import SearchMask from '../components/SearchMask.astro';
 import Footer from '../components/Footer.astro';
+import FluchtplanLeiste from '../components/board/FluchtplanLeiste.astro';
 import {
   SITE_URL,
   countries,
@@ -105,18 +105,17 @@ const escapeDeals = deals
     </script>
   </head>
   <body class="flex min-h-screen flex-col bg-sand-50 font-sans text-ocean-900 antialiased selection:bg-coral-500 selection:text-white">
-    <FeedbackBanner />
     <!-- Top Trust USP Bar -->
-    <div class="bg-ocean-900 text-xs text-white/95">
+    <div class="border-b border-white/5 bg-board-950 font-mono text-[11px] text-white/70">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
         <!-- RECHTLICH PRÜFEN: Werbeclaims und Veranstalternennung im Header prüfen -->
         <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden">
-          <span class="font-semibold text-mint-400">Reiseportal der ZAQQ GmbH · Buchung über specials.de</span>
+          <span class="font-bold tracking-wide text-white/70">Reiseportal der ZAQQ GmbH · Buchung über specials.de</span>
           <span class="hidden text-white/30 sm:inline">·</span>
           <span class="hidden text-white/90 sm:inline">Pauschalreisen, Hotels &amp; Flüge im Vergleich</span>
         </div>
         <div class="flex shrink-0 items-center gap-3 text-white/90">
-          <a href="/suche/" class="hidden font-bold text-coral-400 hover:underline lg:inline">Zur Reisesuche →</a>
+          <a href="/suche/" class="hidden font-bold text-signal-500 hover:underline lg:inline">Zur Reisesuche →</a>
           <!-- Merkliste / Favoriten ganz oben rechts -->
           <button
             type="button"
@@ -124,7 +123,7 @@ const escapeDeals = deals
             aria-haspopup="dialog"
             aria-controls="verduften-favorites-modal"
             title="Merkliste / Favoriten öffnen"
-            class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-2.5 py-1 font-display text-[11px] font-extrabold text-white transition hover:border-coral-400 hover:bg-coral-500"
+            class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-2.5 py-1 font-display text-[11px] font-extrabold text-white transition hover:border-signal-500 hover:text-signal-500"
           >
             <span>❤️</span>
             <span>Merkliste</span>
@@ -140,7 +139,7 @@ const escapeDeals = deals
     </div>
 
     <!-- Main Sticky Navigation -->
-    <header class="sticky top-0 z-40 border-b border-ocean-900/10 bg-white/95 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-board-950/95 text-white backdrop-blur-md">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-3 sm:px-6 lg:px-8">
         <!-- Left: Mobile Menu Button (on <lg) + Custom SVG Windswept Wordmark Logo -->
         <div class="flex shrink-0 items-center gap-2">
@@ -150,7 +149,7 @@ const escapeDeals = deals
             aria-label="Menü öffnen"
             aria-expanded="false"
             aria-controls="mobile-menu"
-            class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-ocean-900/15 text-ocean-900 transition hover:bg-sand-100 sm:h-10 sm:w-10 lg:hidden"
+            class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/20 text-white transition hover:bg-white/10 sm:h-10 sm:w-10 lg:hidden"
           >
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M4 6h16M4 12h16M4 18h16" />
@@ -158,7 +157,7 @@ const escapeDeals = deals
           </button>
 
           <a href="/" class="flex shrink-0 items-center transition hover:opacity-90" aria-label="www.verduften.de Startseite">
-            <BrandLogo />
+            <BrandLogo dark />
           </a>
         </div>
 
@@ -168,10 +167,10 @@ const escapeDeals = deals
           <div class="group relative">
             <button
               type="button"
-              class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500 xl:px-3"
+              class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-signal-500 xl:px-3"
             >
               <span>Reiseziele</span>
-              <svg class="h-4 w-4 text-ocean-900/50 transition group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="h-4 w-4 text-white/40 transition group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
@@ -219,10 +218,10 @@ const escapeDeals = deals
           <div class="group relative">
             <button
               type="button"
-              class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500 xl:px-3"
+              class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-signal-500 xl:px-3"
             >
               <span>Reisearten</span>
-              <svg class="h-4 w-4 text-ocean-900/50 transition group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="h-4 w-4 text-white/40 transition group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
@@ -247,26 +246,26 @@ const escapeDeals = deals
           </div>
 
           <a
-            href="/pauschalreisen/"
-            class="whitespace-nowrap rounded-xl px-2 py-2 text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500 xl:px-2.5 xl:text-sm"
+            href="/#tafel"
+            class="whitespace-nowrap rounded-xl px-2 py-2 text-xs font-bold text-white/85 transition hover:bg-white/10 hover:text-signal-500 xl:px-2.5 xl:text-sm"
           >
-            Pauschalreisen
+            Abflugtafel
           </a>
           <a
-            href="/hotels/"
-            class="whitespace-nowrap rounded-xl px-2 py-2 text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500 xl:px-2.5 xl:text-sm"
+            href="/ferien/"
+            class="whitespace-nowrap rounded-xl px-2 py-2 text-xs font-bold text-white/85 transition hover:bg-white/10 hover:text-signal-500 xl:px-2.5 xl:text-sm"
           >
-            Hotels
+            Ferien
           </a>
           <a
-            href="/fluege/"
-            class="hidden whitespace-nowrap rounded-xl px-2 py-2 xl:inline-block text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500 xl:px-2.5 xl:text-sm"
+            href="/preise/"
+            class="hidden whitespace-nowrap rounded-xl px-2 py-2 xl:inline-block text-xs font-bold text-white/85 transition hover:bg-white/10 hover:text-signal-500 xl:px-2.5 xl:text-sm"
           >
-            Flüge
+            Preis-Radar
           </a>
           <a
             href="/last-minute/"
-            class="hidden whitespace-nowrap rounded-xl px-2 py-2 xl:inline-block text-xs font-bold text-ocean-900 transition hover:bg-sand-100 hover:text-coral-500 xl:px-2.5 xl:text-sm"
+            class="hidden whitespace-nowrap rounded-xl px-2 py-2 xl:inline-block text-xs font-bold text-white/85 transition hover:bg-white/10 hover:text-signal-500 xl:px-2.5 xl:text-sm"
           >
             Last Minute
           </a>
@@ -275,10 +274,10 @@ const escapeDeals = deals
           <div class="group relative">
             <button
               type="button"
-              class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl bg-mint-500/10 px-2.5 py-2 text-sm font-bold text-ocean-900 transition hover:bg-mint-500/20 hover:text-coral-500 xl:px-3"
+              class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl bg-white/5 px-2.5 py-2 text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-signal-500 xl:px-3"
             >
               <span>🧭 Reise-Tools</span>
-              <svg class="h-4 w-4 text-ocean-900/50 transition group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="h-4 w-4 text-white/40 transition group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
@@ -311,9 +310,9 @@ const escapeDeals = deals
           <a
             href="/suche/"
             aria-label="Zur Reisesuche"
-            class="hidden min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-ocean-900/15 bg-sand-50 px-3 py-2 text-sm font-bold text-ocean-900 transition hover:border-ocean-900/30 hover:bg-sand-100 xl:inline-flex"
+            class="hidden min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-bold text-white transition hover:border-signal-500 hover:bg-white/10 xl:inline-flex"
           >
-            <svg class="h-4 w-4 text-ocean-900/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="h-4 w-4 text-white/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8" />
               <path d="m21 21-4.3-4.3" />
             </svg>
@@ -529,6 +528,7 @@ const escapeDeals = deals
       <slot />
     </main>
 
+    {Astro.url.pathname !== '/' && <FluchtplanLeiste />}
     <!-- Global Footer with Legal Links & Broker Disclaimer -->
     <Footer />
 

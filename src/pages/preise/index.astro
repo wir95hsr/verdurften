@@ -150,9 +150,8 @@ const pageSchema = {
     <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">Preisverlauf je Ziel</h2>
     <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {TRACKED_DESTINATIONS.map((d) => (
-        <a href={d.priceUrl} class="group relative overflow-hidden rounded-2xl bg-ocean-900 text-white">
-          <img src={d.heroImage} alt="" loading="lazy" class="h-24 w-full object-cover opacity-60 transition group-hover:opacity-80" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
-          <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ocean-950 to-transparent px-3 pb-2 pt-6 text-sm font-bold">{d.flag} {d.name}</span>
+        <a href={d.priceUrl} class="flex items-center justify-between gap-2 rounded-xl bg-board-900 px-3 py-3 font-mono text-xs font-extrabold tracking-wide text-white uppercase transition hover:bg-signal-500 hover:text-board-950">
+          <span class="truncate">{d.flag} {d.name}</span><span aria-hidden="true">→</span>
         </a>
       ))}
     </div>

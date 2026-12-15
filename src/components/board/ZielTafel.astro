@@ -1,0 +1,55 @@
+---
+/**
+ * Abflugtafel für ein einzelnes Ziel: 12 Monate mit Tageshöchstwert, Meer und Status.
+ * Nur für Ziele mit belegten Klimadaten (climate.ts); sonst wird nichts ausgegeben.
+ */
+import { getClimate, MONTH_LABELS, MONTH_SLUGS, verdict } from '../../lib/climate';
+import { getTrackedDestination } from '../../lib/priceView';
+import { VERDICT_BOARD_LABEL } from '../../lib/homeBoard';
+
+interface Props {
+  slug: string;
+  /** hervorgehobener Monat (0–11), Standard: aktueller Monat */
+  activeMonth?: number;
+}
+const { slug, activeMonth = new Date().getUTCMonth() } = Astro.props;
+const climate = getClimate(slug);
+const dest = getTrackedDestination(slug);
+const months = climate
+  ? MONTH_LABELS.map((label, i) => ({
+      label,
+      url: `/reisezeit/${slug}/${MONTH_SLUGS[i]}/`,
+      max: Math.round(climate.maxTemp[i]),
+      sea: climate.seaTemp ? Math.round(climate.seaTemp[i]) : undefined,
+      v: verdict(climate, i).key,
+    }))
+  : [];
+---
+
+{climate && dest && (
+  <section class="board-grid my-10 overflow-hidden rounded-3xl border border-white/10 text-white" aria-label={`Abflugtafel ${dest.name}`}>
+    <div class="flex flex-col justify-between gap-2 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center">
+      <h2 class="font-mono text-sm font-extrabold tracking-[0.16em] text-signal-500 uppercase">Abflugtafel · {dest.name} · 12 Monate</h2>
+      <div class="flex flex-wrap gap-3 font-mono text-[11px] font-bold uppercase">
+        <a href={dest.priceUrl} class="text-white/70 hover:text-signal-500">Preis-Radar →</a>
+        <a href="/#budget-flucht" class="text-white/70 hover:text-signal-500">Budget-Flucht →</a>
+        <a href="/#ferien-fahrplan" class="text-white/70 hover:text-signal-500">Ferien-Fahrplan →</a>
+      </div>
+    </div>
+    <ol class="no-scrollbar grid auto-cols-[minmax(4.6rem,1fr)] grid-flow-col overflow-x-auto bg-board-900 font-mono">
+      {months.map((m, i) => (
+        <li class:list={['border-r border-white/5 last:border-r-0', i === activeMonth && 'bg-white/10']}>
+          <a href={m.url} class="flex h-full flex-col items-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10">
+            <span class:list={['text-[10px] font-bold tracking-widest uppercase', i === activeMonth ? 'text-signal-500' : 'text-white/50']}>{m.label.slice(0, 3)}</span>
+            <span class="text-lg font-extrabold">{m.max}°</span>
+            <span class="text-[10px] text-white/55">{m.sea !== undefined ? `≈ ${m.sea}°` : '–'}</span>
+            <span class={`status-pill status-${m.v} rounded px-1 py-0.5 text-[8px]`}>{VERDICT_BOARD_LABEL[m.v]}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="bg-board-950 px-5 py-2.5 text-[10px] leading-relaxed text-white/45">
+      Mittlere Tageshöchst- und Wassertemperatur ({climate.station}; {climate.source}). „–“ = kein belegter Wert. Klick auf einen Monat für Details.
+    </p>
+  </section>
+)}

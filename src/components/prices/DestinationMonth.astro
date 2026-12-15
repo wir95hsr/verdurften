@@ -5,6 +5,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
+import ZielTafel from '../board/ZielTafel.astro';
 import { travianetRegionUrl } from '../../utils/travianet';
 import { getD1FromLocals } from '../../lib/d1Catalog';
 import { formatObservedAt, getAllMonthly, parseCheapest, type PriceDb } from '../../lib/priceData';
@@ -193,12 +194,7 @@ const verdictClass =
     </div>
   </section>
 
-  <section class="mx-auto max-w-7xl px-4 pb-4 pt-10 sm:px-6 lg:px-8">
-    <h2 class="font-display text-lg font-extrabold text-ocean-900">{dest.name} in anderen Monaten</h2>
-    <div class="mt-3 flex flex-wrap gap-2">
-      {MONTH_SLUGS.map((s, i) => (
-        <a href={`/reisezeit/${dest.slug}/${s}/`} class:list={['rounded-full px-3.5 py-1.5 text-xs font-bold', i === m ? 'bg-ocean-900 text-white' : 'border border-ocean-900/10 bg-white text-ocean-900 hover:border-coral-400']}>{MONTH_LABELS[i]}</a>
-      ))}
-    </div>
-  </section>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <ZielTafel slug={dest.slug} activeMonth={m} />
+  </div>
 </BaseLayout>
