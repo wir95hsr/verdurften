@@ -5,32 +5,48 @@ import HotelCard from '../../../../components/HotelCard.astro';
 import { applyEdgeCacheHeaders, resolveCountry } from '../../../../lib/d1Catalog';
 import { SITE_URL, getHotelsByCountry } from '../../../../lib/travel';
 import { MONTHS_META } from '../../../../lib/travelTools';
+import DestinationMonth from '../../../../components/prices/DestinationMonth.astro';
+import { getClimate, MONTH_SLUGS } from '../../../../lib/climate';
+import { getTrackedDestination } from '../../../../lib/priceView';
+
+// Phase 3: Reiseziele aus dem Preis-Radar (z. B. /reisezeit/mallorca/oktober/) mit geprüften Klimadaten
+const regionDest = getTrackedDestination(Astro.params.ziel ?? '');
+const regionClimate = regionDest ? getClimate(regionDest.slug) : undefined;
+const regionMonthIndex = MONTH_SLUGS.indexOf(Astro.params.monat ?? '');
+const isRegionPage = Boolean(regionDest && regionClimate && regionMonthIndex >= 0);
 
 const db = undefined;
-const country = await resolveCountry(Astro.params.ziel ?? '', db);
+const country = isRegionPage ? undefined : await resolveCountry(Astro.params.ziel ?? '', db);
 const monthMeta = MONTHS_META.find((m) => m.slug === (Astro.params.monat ?? ''));
-if (!country || !monthMeta) {
+if (isRegionPage) {
+  applyEdgeCacheHeaders(Astro.response, 0, 3600);
+} else if (!country || !monthMeta) {
   return new Response('Reisezeit-Seite nicht gefunden', { status: 404 });
 }
-applyEdgeCacheHeaders(Astro.response);
+if (!isRegionPage) applyEdgeCacheHeaders(Astro.response);
 
 // Phase 1: Klimawerte nur mit belegter Quelle (Entscheidung 4). Ohne Quelle keine
 // Zahlen und kein Index, damit keine geschätzten Werte als Fakten erscheinen.
-const climateSource = (country as { climateSource?: string }).climateSource ?? '';
-const climate = climateSource ? country.climateTable?.[monthMeta.index] : undefined;
+const climateSource = (country as { climateSource?: string } | undefined)?.climateSource ?? '';
+const climate = climateSource && country && monthMeta ? country.climateTable?.[monthMeta.index] : undefined;
 const airTemp = climate?.airTemp ?? null;
 const waterTemp = climate?.waterTemp ?? null;
 const sunHours = climate?.sunHours ?? null;
 const rainDays = climate?.rainDays ?? null;
-const topHotels = getHotelsByCountry(country.slug).slice(0, 6);
+const topHotels = country ? getHotelsByCountry(country.slug).slice(0, 6) : [];
 
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
-  name: `${country.name} im ${monthMeta.name} — Wetter, Reisezeit & Angebote`,
-  url: `${SITE_URL}/reisezeit/${country.slug}/${monthMeta.slug}/`,
+  name: `${country?.name} im ${monthMeta?.name} — Wetter, Reisezeit & Angebote`,
+  url: `${SITE_URL}/reisezeit/${country?.slug}/${monthMeta?.slug}/`,
 };
 ---
+
+{isRegionPage ? (
+  <DestinationMonth dest={regionDest!} climate={regionClimate!} monthIndex={regionMonthIndex} />
+) : (
+
 
 <BaseLayout
   title={`${country.name} im ${monthMeta.name}: Reisezeit, Tipps & Hotels | www.verduften.de`}
@@ -113,3 +129,4 @@ const schema = {
     )}
   </section>
 </BaseLayout>
+)}

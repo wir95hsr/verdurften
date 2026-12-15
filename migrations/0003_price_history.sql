@@ -26,3 +26,19 @@ CREATE TABLE IF NOT EXISTS price_monthly (
   );
 
 CREATE INDEX IF NOT EXISTS idx_price_monthly_region ON price_monthly(region_slug, travel_month);
+
+-- Phase 3: Preisalarm (Double-Opt-in), wird bei Bedarf auch zur Laufzeit angelegt
+CREATE TABLE IF NOT EXISTS price_alerts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    region_slug TEXT NOT NULL,
+    max_price INTEGER NOT NULL,
+    token TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL,
+    confirmed_at TEXT,
+    last_sent_at TEXT,
+    last_price INTEGER
+  );
+CREATE INDEX IF NOT EXISTS idx_price_alerts_status ON price_alerts(status, region_slug);
+CREATE INDEX IF NOT EXISTS idx_price_alerts_email ON price_alerts(email);

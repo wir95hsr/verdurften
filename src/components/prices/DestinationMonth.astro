@@ -1,0 +1,204 @@
+---
+/**
+ * Phase 3: "Ziel im Monat" (z. B. Mallorca im Oktober) für die Ziele des Preis-Radars.
+ * Klimanormalwerte mit Quelle (src/lib/climate.ts) + gemessener Monatspreis (D1).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import { travianetRegionUrl } from '../../utils/travianet';
+import { getD1FromLocals } from '../../lib/d1Catalog';
+import { formatObservedAt, getAllMonthly, parseCheapest, type PriceDb } from '../../lib/priceData';
+import { TRACKED_DESTINATIONS, type TrackedDestination } from '../../lib/priceView';
+import { CLIMATE, MONTH_LABELS, MONTH_SLUGS, verdict, type ClimateNormals } from '../../lib/climate';
+import { FEDERAL_STATES, HOLIDAY_PERIODS, formatRange, getStateHoliday, isTripHoliday } from '../../lib/schoolHolidays';
+import { SITE_URL, formatPrice } from '../../lib/travel';
+
+interface Props {
+  dest: TrackedDestination;
+  climate: ClimateNormals;
+  monthIndex: number;
+}
+const { dest, climate: c, monthIndex: m } = Astro.props;
+const monthName = MONTH_LABELS[m];
+const db = getD1FromLocals(Astro.locals) as unknown as PriceDb | undefined;
+const monthly = await getAllMonthly(db);
+
+// Nächster Reisemonat mit diesem Kalendermonat (z. B. Oktober 2027)
+const now = new Date();
+const year = m >= now.getUTCMonth() ? now.getUTCFullYear() : now.getUTCFullYear() + 1;
+const travelMonth = `${year}-${String(m + 1).padStart(2, '0')}`;
+const ownRows = monthly.filter((r) => r.region_slug === dest.slug);
+const priceRow = ownRows.find((r) => r.travel_month === travelMonth);
+const cheapestRow = ownRows.length > 0 ? ownRows.reduce((a, b) => (b.min_price < a.min_price ? b : a)) : undefined;
+const cheapest = parseCheapest(priceRow?.cheapest_json);
+
+const v = verdict(c, m);
+const daysInMonth = new Date(Date.UTC(2027, m + 1, 0)).getUTCDate();
+const sunPerDay = c.sunHours ? Math.round((c.sunHours[m] / daysInMonth) * 10) / 10 : undefined;
+const fmt = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+
+// Vergleich: andere Ziele im selben Monat, nach Wärme
+const others = TRACKED_DESTINATIONS.filter((d) => d.slug !== dest.slug && CLIMATE[d.slug])
+  .map((d) => {
+    const oc = CLIMATE[d.slug];
+    const p = monthly.find((r) => r.region_slug === d.slug && r.travel_month === travelMonth);
+    return { d, max: oc.maxTemp[m], sea: oc.seaTemp?.[m], price: p?.min_price };
+  })
+  .sort((a, b) => b.max - a.max);
+const warmer = others.filter((o) => o.max > c.maxTemp[m] + 2).slice(0, 4);
+
+// Schulferien in diesem Monat
+const holidays = HOLIDAY_PERIODS.flatMap((p) =>
+  FEDERAL_STATES.map((s) => getStateHoliday(s, p)).filter(
+    (h) => h && isTripHoliday(h) && h.months.includes(travelMonth),
+  ),
+);
+
+const title = `${dest.name} im ${monthName}: Wetter, Wassertemperatur & Preise | verduften.de`;
+const description = `${dest.name} im ${monthName}: tagsüber Ø ${fmt(c.maxTemp[m])} °C${c.seaTemp ? `, Meer ${fmt(c.seaTemp[m])} °C` : ''}${c.rainDays ? `, ${fmt(c.rainDays[m])} Regentage` : ''}${priceRow ? `. Eine Woche Pauschalreise aktuell ab ${formatPrice(priceRow.min_price)} p. P.` : '.'} Klimadaten ${c.source.split(',')[0]}.`;
+
+const faqs = [
+  {
+    q: `Wie warm ist es auf ${dest.name} im ${monthName}?`,
+    a: `Im langjährigen Mittel erreicht ${dest.name} im ${monthName} tagsüber ${fmt(c.maxTemp[m])} °C, nachts sind es ${fmt(c.minTemp[m])} °C (Station ${c.station}, ${c.source}).${c.seaTemp ? ` Das Meer hat im Schnitt ${fmt(c.seaTemp[m])} °C.` : ''}`,
+  },
+  ...(c.rainDays
+    ? [{ q: `Regnet es auf ${dest.name} im ${monthName} viel?`, a: `Im Mittel gibt es im ${monthName} ${fmt(c.rainDays[m])} Tage mit nennenswertem Regen${sunPerDay ? ` und rund ${fmt(sunPerDay)} Sonnenstunden pro Tag` : ''}.` }]
+    : []),
+  ...(priceRow
+    ? [
+        {
+          q: `Was kostet eine Woche ${dest.name} im ${monthName} ${year}?`,
+          a: `Bei unserer letzten Messung (${formatObservedAt(priceRow.observed_at)}) kostete die günstigste Pauschalreise mit Abreise im ${monthName} ${year} ${formatPrice(priceRow.min_price)} pro Person (7 Nächte, 2 Erwachsene, inkl. Flug). Der mittlere Preis lag bei ${formatPrice(priceRow.median_price)}.`,
+        },
+      ]
+    : []),
+];
+
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: `${dest.name} im ${monthName}`, url: `${SITE_URL}/reisezeit/${dest.slug}/${MONTH_SLUGS[m]}/`, description },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+const verdictClass =
+  v.key === 'baden' ? 'bg-sun-400 text-ocean-950' : v.key === 'warm' ? 'bg-coral-100 text-coral-600' : v.key === 'mild' ? 'bg-mint-100 text-mint-600' : 'bg-sand-200 text-ocean-900';
+---
+
+<BaseLayout title={title} description={description} ogImage={dest.heroImage}>
+  <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(schema)} /></Fragment>
+
+  <section class="relative overflow-hidden bg-ocean-950 text-white">
+    <img src={dest.heroImage} alt={`${dest.name} im ${monthName}`} class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/70 to-ocean-950/50" />
+    <div class="relative mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        dark
+        items={[
+          { label: 'Startseite', href: '/' },
+          { label: dest.name, href: dest.url },
+          { label: 'Reisezeit', href: `/reisezeit/${dest.slug}/` },
+          { label: monthName },
+        ]}
+      />
+      <span class:list={['mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold', verdictClass]}>{v.label}</span>
+      <h1 class="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{dest.flag} {dest.name} im {monthName}</h1>
+      <p class="mt-3 max-w-2xl text-base text-white/85 sm:text-lg">{v.text}</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-4"><div class="text-xs font-bold uppercase text-ocean-900/55">Tagsüber</div><div class="mt-1 font-display text-2xl font-extrabold">{fmt(c.maxTemp[m])} °C</div></div>
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-4"><div class="text-xs font-bold uppercase text-ocean-900/55">Nachts</div><div class="mt-1 font-display text-2xl font-extrabold">{fmt(c.minTemp[m])} °C</div></div>
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-4"><div class="text-xs font-bold uppercase text-ocean-900/55">Meer</div><div class="mt-1 font-display text-2xl font-extrabold">{c.seaTemp ? `${fmt(c.seaTemp[m])} °C` : '–'}</div></div>
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-4"><div class="text-xs font-bold uppercase text-ocean-900/55">Sonne pro Tag</div><div class="mt-1 font-display text-2xl font-extrabold">{sunPerDay ? `${fmt(sunPerDay)} Std.` : '–'}</div></div>
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-4"><div class="text-xs font-bold uppercase text-ocean-900/55">{c.rainDays ? 'Regentage' : 'Regen'}</div><div class="mt-1 font-display text-2xl font-extrabold">{c.rainDays ? fmt(c.rainDays[m]) : c.rainMm ? `${c.rainMm[m]} mm` : '–'}</div></div>
+      <div class="rounded-2xl border border-azure-500/30 bg-azure-500/5 p-4">
+        <div class="text-xs font-bold uppercase text-azure-600">Woche ab</div>
+        <div class="mt-1 font-display text-2xl font-extrabold">{priceRow ? formatPrice(priceRow.min_price) : '–'}</div>
+      </div>
+    </div>
+    <p class="mt-3 text-xs text-ocean-900/55">
+      Klima: langjährige Mittelwerte, Station {c.station}, {c.source}{c.rainNote ? ` (${c.rainNote})` : ''}, laut <a href={c.wikiUrl} class="underline" rel="nofollow noopener" target="_blank">Wikipedia-Klimatabelle</a>.
+      {c.seaTemp && ` Meerestemperatur: ${c.seaSource}.`}
+      {priceRow && ` Preis: günstigste Pauschalreise p. P., 7 Nächte, 2 Erwachsene, inkl. Flug, Abreise im ${monthName} ${year}, gemessen ${formatObservedAt(priceRow.observed_at)}, Quelle specials.de.`}
+    </p>
+  </section>
+
+  <section class="mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 px-4 pt-10 sm:px-6 lg:grid-cols-3 lg:px-8">
+    <div class="rounded-2xl border border-ocean-900/10 bg-white p-5 lg:col-span-2">
+      <h2 class="font-display text-xl font-extrabold text-ocean-900">Was kostet {dest.name} im {monthName} {year}?</h2>
+      {priceRow ? (
+        <>
+          <p class="mt-2 text-sm leading-relaxed text-ocean-900/80">
+            Die günstigste Woche mit Abreise im {monthName} {year} kostet gerade <strong>{formatPrice(priceRow.min_price)}</strong> pro Person,
+            der mittlere Preis der {priceRow.offer_count} gefundenen Hotels liegt bei {formatPrice(priceRow.median_price)}.
+            {cheapestRow && cheapestRow.travel_month !== travelMonth && (
+              <> Am günstigsten ist gerade {MONTH_LABELS[Number(cheapestRow.travel_month.slice(5)) - 1]} {cheapestRow.travel_month.slice(0, 4)} mit ab {formatPrice(cheapestRow.min_price)}.</>
+            )}
+          </p>
+          {cheapest?.hotel && (
+            <p class="mt-2 text-xs text-ocean-900/65">Günstigstes Angebot: {cheapest.hotel}{cheapest.stars > 0 && ` (${cheapest.stars}★)`}{cheapest.board && `, ${cheapest.board}`}{cheapest.from && `, ${cheapest.from} – ${cheapest.to}`}</p>
+          )}
+        </>
+      ) : (
+        <p class="mt-2 text-sm text-ocean-900/70">Für den {monthName} {year} liegt noch keine Preismessung vor. Wir messen jeden der nächsten 11 Monate etwa alle 1,5 Tage.</p>
+      )}
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a href={travianetRegionUrl(dest.slug)} rel="sponsored" class="rounded-xl bg-coral-500 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-coral-600">Angebote für {dest.name} ansehen</a>
+        <a href={dest.priceUrl} class="rounded-xl border border-ocean-900/15 px-4 py-2.5 text-sm font-bold text-ocean-900 hover:bg-sand-100">Preisverlauf {dest.name}</a>
+      </div>
+    </div>
+    <div class="rounded-2xl border border-ocean-900/10 bg-white p-5">
+      <h2 class="font-display text-xl font-extrabold text-ocean-900">Ferien im {monthName}</h2>
+      {holidays.length > 0 ? (
+        <ul class="mt-3 space-y-1.5 text-sm">
+          {holidays.slice(0, 10).map((h) => (
+            <li><a href={h!.url} class="font-bold text-ocean-900 hover:text-coral-500">{h!.state.name}</a> <span class="text-ocean-900/60">{h!.period.label.split(' ')[0]}, {formatRange(h!.start, h!.end)}</span></li>
+          ))}
+        </ul>
+      ) : (
+        <p class="mt-2 text-sm text-ocean-900/70">Im {monthName} {year} beginnen oder laufen keine längeren Schulferien. Gut für alle ohne schulpflichtige Kinder: weniger Andrang.</p>
+      )}
+    </div>
+  </section>
+
+  {warmer.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+      <h2 class="font-display text-xl font-extrabold text-ocean-900">Wärmer im {monthName}</h2>
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {warmer.map((o) => (
+          <a href={`/reisezeit/${o.d.slug}/${MONTH_SLUGS[m]}/`} class="rounded-2xl border border-ocean-900/10 bg-white p-4 hover:border-coral-400">
+            <div class="font-bold text-ocean-900">{o.d.flag} {o.d.name}</div>
+            <div class="mt-1 text-sm text-ocean-900/70">{fmt(o.max)} °C{o.sea !== undefined && ` · Meer ${fmt(o.sea)} °C`}</div>
+            {o.price && <div class="mt-1 text-sm font-bold">Woche ab {formatPrice(o.price)}</div>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="mx-auto max-w-3xl px-4 pt-12 sm:px-6 lg:px-8">
+    <h2 class="font-display text-2xl font-extrabold text-ocean-900">Häufige Fragen</h2>
+    <div class="mt-4 space-y-3">
+      {faqs.map((f) => (
+        <details class="rounded-xl border border-ocean-900/10 bg-white p-4" open>
+          <summary class="cursor-pointer font-bold text-ocean-900">{f.q}</summary>
+          <p class="mt-2 text-sm leading-relaxed text-ocean-900/75">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-4 pt-10 sm:px-6 lg:px-8">
+    <h2 class="font-display text-lg font-extrabold text-ocean-900">{dest.name} in anderen Monaten</h2>
+    <div class="mt-3 flex flex-wrap gap-2">
+      {MONTH_SLUGS.map((s, i) => (
+        <a href={`/reisezeit/${dest.slug}/${s}/`} class:list={['rounded-full px-3.5 py-1.5 text-xs font-bold', i === m ? 'bg-ocean-900 text-white' : 'border border-ocean-900/10 bg-white text-ocean-900 hover:border-coral-400']}>{MONTH_LABELS[i]}</a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
