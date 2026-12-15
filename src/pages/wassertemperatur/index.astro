@@ -1,10 +1,11 @@
 ---
+import PriceFrom from '../../components/PriceFrom.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import PrintResultHeader from '../../components/PrintResultHeader.astro';
 import PrintResultButton from '../../components/PrintResultButton.astro';
 import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
-import { SITE_URL, countries, formatPrice } from '../../lib/travel';
+import { SITE_URL, countries, formatPrice, hasSourcedCountryPrice } from '../../lib/travel';
 import { MONTHS_META } from '../../lib/travelTools';
 
 applyEdgeCacheHeaders(Astro.response);
@@ -56,7 +57,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'WebApplication', na
             </div>
             <p class="mt-1 text-xs text-ocean-900/70">Luft ca. {item.air} °C · Flugzeit: {item.country.flightTime}</p>
             <div class="mt-4 flex items-center justify-between border-t border-sand-100 pt-3">
-              <span class="text-xs font-bold text-ocean-950">ab {formatPrice(item.country.startingPrice)}</span>
+              <span class="text-xs font-bold text-ocean-950"><PriceFrom price={item.country.startingPrice} sourced={hasSourcedCountryPrice(item.country)} /></span>
               <a href={`/urlaub/${item.country.slug}/`} class="text-xs font-bold text-coral-500 hover:underline print:hidden">Angebote →</a>
             </div>
           </article>

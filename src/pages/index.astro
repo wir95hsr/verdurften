@@ -1,4 +1,5 @@
 ---
+import PriceFrom from '../components/PriceFrom.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SearchMask from '../components/SearchMask.astro';
 import HotelCard from '../components/HotelCard.astro';
@@ -239,19 +240,26 @@ const websiteSchema = {
   showCompactSearch={false}
 >
   <Fragment slot="head">
+    <link rel="preload" as="image" type="image/webp" imagesrcset="/images/mallorca-800.webp 800w, /images/mallorca.webp 1376w" imagesizes="100vw" fetchpriority="high" />
     <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
   </Fragment>
   <!-- HERO SECTION: Sonnige Urlaubsstimmung wie ab-in-den-urlaub.de -->
   <section class="relative bg-sky-900 text-white">
     <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <img
-        src="/images/mallorca.jpg"
-        alt="Sonnenverwöhnte Mittelmeerküste mit türkisblauem Meer"
-        width="1600"
-        height="900"
-        class="h-full w-full object-cover opacity-90 saturate-125" loading="eager" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
-      />
+      <picture>
+        <source type="image/webp" srcset="/images/mallorca-800.webp 800w, /images/mallorca.webp 1376w" sizes="100vw" />
+        <img
+          src="/images/mallorca.jpg"
+          alt="Sonnenverwöhnte Mittelmeerküste mit türkisblauem Meer"
+          width="1376"
+          height="768"
+          class="h-full w-full object-cover opacity-90 saturate-125"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
       <div class="absolute inset-0 bg-gradient-to-b from-sky-950/60 via-sky-900/35 to-sky-950/75" />
     </div>
 
@@ -422,9 +430,12 @@ const websiteSchema = {
         >
           <div class="relative aspect-[16/9] overflow-hidden bg-ocean-900">
             <img
-              src={sp.image}
+              src={sp.image.replace(/\.jpg$/, '-640.jpg')}
               alt={sp.label}
+              width="640"
+              height="360"
               loading="lazy"
+              decoding="async"
               onerror="this.onerror=null;this.src='/images/sparten/pauschalreisen.jpg';"
               class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
             />
@@ -564,9 +575,12 @@ const websiteSchema = {
         <div class="group flex flex-col overflow-hidden rounded-3xl border border-ocean-900/10 bg-white transition hover:-translate-y-1 deal-card-shadow">
           <a href={`/${tc.slug}/`} class="relative block aspect-[4/3] overflow-hidden bg-ocean-900">
             <img
-              src={tc.image}
+              src={tc.image.replace(/\.jpg$/, '-640.jpg')}
               alt={tc.name}
+              width="640"
+              height="480"
               loading="lazy"
+              decoding="async"
               class="h-full w-full object-cover transition duration-500 group-hover:scale-105" onerror="this.onerror=null;this.src='/images/mallorca.jpg';"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/35 to-transparent" />
@@ -592,7 +606,7 @@ const websiteSchema = {
             </div>
             <div class="mt-auto flex items-center justify-between border-t border-ocean-900/10 pt-3">
               <span class="font-display text-sm font-extrabold text-ocean-900 tabular-price">
-                ab {formatPrice(tc.minPrice)}
+                <PriceFrom price={tc.minPrice} />
               </span>
               <a href={`/${tc.slug}/`} class="text-xs font-extrabold text-coral-600 hover:underline">
                 Entdecken →

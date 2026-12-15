@@ -1,7 +1,6 @@
 import type { APIRoute } from 'astro';
 import { buildUrlsetXml } from '../../lib/sitemaps';
-import { SITE_URL, countries, getAllSeoDestinations } from '../../lib/travel';
-import { MONTHS_META } from '../../lib/travelTools';
+import { SITE_URL, getAllSeoDestinations } from '../../lib/travel';
 
 export const GET: APIRoute = () => {
   const urls: string[] = [
@@ -13,11 +12,7 @@ export const GET: APIRoute = () => {
     ...getAllSeoDestinations().map((d) => `${SITE_URL}/beste-hotels/${d.slug}/`),
   ];
 
-  for (const c of countries) {
-    for (const m of MONTHS_META) {
-      urls.push(`${SITE_URL}/reisezeit/${c.slug}/${m.slug}/`);
-    }
-  }
+  // Phase 1: /reisezeit/<land>/<monat>/ ist ohne geprüfte Klimaquelle noindex und nicht mehr in der Sitemap.
 
   return new Response(buildUrlsetXml(urls), {
     headers: {

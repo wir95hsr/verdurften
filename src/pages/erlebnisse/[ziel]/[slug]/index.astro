@@ -1,4 +1,5 @@
 ---
+// Phase 1: Erlebnis-Seiten sind Vorlagen-Text ohne eigene Produktdaten -> noindex,follow, nicht in der Sitemap.
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../../components/HotelCard.astro';
@@ -50,6 +51,7 @@ const productSchema = {
 ---
 
 <BaseLayout
+  noindex={true}
   title={`${exc.title} — Tickets & Infos | www.verduften.de`}
   description={`${exc.title} in ${dest.name}: Dauer ${exc.duration}, beste Zeit ${exc.bestTimeOfDay}, ab ${formatPrice(exc.priceFrom)} online buchen.`}
   ogImage={exc.image}

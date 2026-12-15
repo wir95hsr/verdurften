@@ -26,3 +26,14 @@ Stand: 2026-12-14
 | `/urlaub/spanien/mallorca/` | 96 | 88 | 100 | 2,8 s | 0 | 50 ms |
 
 *Hinweis zu `/` (LCP 7,9 s):* Hauptursache ist das unkomprimierte Hero-Bild `/images/mallorca.jpg` (1,13 MB JPEG) sowie 93 Bilder im Initial-DOM (Länderkarten/Mega-Menü). Durch Konvertierung nach WebP/AVIF (< 120 KB) und Reduktion des Mega-Menü-DOMs lässt sich Performance auf `/` deutlich über 70 heben.
+
+## Nach Phase 1 „Aufräumen“ (15.12.2026, lokal mit `wrangler dev`, Lighthouse mobil)
+Externe Hotelbilder (media.traffics-switch.de) waren im Messumfeld gesperrt; beide Läufe unter gleichen Bedingungen.
+
+| URL | vorher (live) | nachher (lokal) | LCP vorher | LCP nachher |
+| :--- | ---: | ---: | ---: | ---: |
+| `/` | 68 | 86 | 7,7 s | 3,0 s |
+
+- Heldenbild: `mallorca.jpg` 1,13 MB → WebP 63 KB (mobil, 800 px) bzw. 160 KB (Desktop), mit `preload` und `fetchpriority="high"`.
+- Alle lokalen JPEGs neu komprimiert (13 MB → rund 3,5 MB), Kartenbilder als 640-px-Varianten.
+- Sitemap: rund 1.600 statt rund 5.200 URLs (Erlebnisse, Reisezeit-Monatsseiten, „Wo ist es warm“, Rechtstexte und noindex-Themenseiten entfernt).

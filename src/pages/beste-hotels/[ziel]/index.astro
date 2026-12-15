@@ -1,4 +1,5 @@
 ---
+const RANKING_STAND = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' }).format(new Date());
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../components/HotelCard.astro';
@@ -46,7 +47,7 @@ const listSchema = {
 ---
 
 <BaseLayout
-  title={`Die ${topHotels.length} besten Hotels in ${dest.name} (2027) — Top-Bewertungen | www.verduften.de`}
+  title={`Die ${topHotels.length} besten Hotels in ${dest.name} (${RANKING_STAND}) — Top-Bewertungen | www.verduften.de`}
   description={`Ranking der ${topHotels.length} besten Hotels in ${dest.name} (${dest.countryName}) nach Gästebewertung & Weiterempfehlung — ab ${formatPrice(cheapest)} direkt online buchen.`}
   ogImage={dest.heroImage}
   searchInitialQuery={dest.name}
@@ -66,7 +67,7 @@ const listSchema = {
           { label: 'Beste Hotels' },
         ]}
       />
-      <span class="mt-4 inline-flex rounded-full bg-mint-500 px-3 py-1 text-xs font-extrabold text-white">🏆 Top-Ranking 2027</span>
+      <span class="mt-4 inline-flex rounded-full bg-mint-500 px-3 py-1 text-xs font-extrabold text-white">🏆 Ranking · Stand {RANKING_STAND}</span>
       <h1 class="mt-3 font-display text-3xl font-extrabold sm:text-5xl">
         Die {topHotels.length} besten Hotels in {dest.name}
       </h1>

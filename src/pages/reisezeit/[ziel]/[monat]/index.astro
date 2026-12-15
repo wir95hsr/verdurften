@@ -3,7 +3,7 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../../components/HotelCard.astro';
 import { applyEdgeCacheHeaders, resolveCountry } from '../../../../lib/d1Catalog';
-import { SITE_URL, formatPrice, getHotelsByCountry } from '../../../../lib/travel';
+import { SITE_URL, getHotelsByCountry } from '../../../../lib/travel';
 import { MONTHS_META } from '../../../../lib/travelTools';
 
 const db = undefined;
@@ -14,11 +14,14 @@ if (!country || !monthMeta) {
 }
 applyEdgeCacheHeaders(Astro.response);
 
-const climate = country.climateTable?.[monthMeta.index];
-const airTemp = climate?.airTemp ?? (Number.parseInt(country.avgTemp, 10) || 22);
+// Phase 1: Klimawerte nur mit belegter Quelle (Entscheidung 4). Ohne Quelle keine
+// Zahlen und kein Index, damit keine geschätzten Werte als Fakten erscheinen.
+const climateSource = (country as { climateSource?: string }).climateSource ?? '';
+const climate = climateSource ? country.climateTable?.[monthMeta.index] : undefined;
+const airTemp = climate?.airTemp ?? null;
 const waterTemp = climate?.waterTemp ?? null;
-const sunHours = climate?.sunHours ?? 7;
-const rainDays = climate?.rainDays ?? 5;
+const sunHours = climate?.sunHours ?? null;
+const rainDays = climate?.rainDays ?? null;
 const topHotels = getHotelsByCountry(country.slug).slice(0, 6);
 
 const schema = {
@@ -30,8 +33,9 @@ const schema = {
 ---
 
 <BaseLayout
-  title={`${country.name} im ${monthMeta.name}: Wetter (${airTemp} °C), Tipps & Hotels | www.verduften.de`}
-  description={`Urlaub in ${country.name} im ${monthMeta.name}: Ca. ${airTemp} °C Lufttemperatur, ${sunHours} Sonnenstunden/Tag, ${rainDays} Regentage & Hotels ab ${formatPrice(country.startingPrice)}.`}
+  title={`${country.name} im ${monthMeta.name}: Reisezeit, Tipps & Hotels | www.verduften.de`}
+  description={`Urlaub in ${country.name} im ${monthMeta.name}: beste Reisezeit, passende Hotels und Angebote für deinen Termin.`}
+  noindex={!climate}
   ogImage={country.heroImage}
 >
   <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(schema)} /></Fragment>
@@ -50,12 +54,13 @@ const schema = {
         {country.flag} {country.name} im {monthMeta.name}
       </h1>
       <p class="mt-3 max-w-3xl text-base text-white/85">
-        Klima-Check &amp; Hotelangebote für deine Reise nach {country.name} im {monthMeta.name}.
+        Reisezeit-Tipps &amp; Hotelangebote für deine Reise nach {country.name} im {monthMeta.name}.
       </p>
     </div>
   </section>
 
   <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    {climate ? (
     <div class="grid gap-4 sm:grid-cols-4">
       <div class="rounded-2xl border border-sand-200 bg-white p-5 text-center">
         <div class="text-xs font-bold uppercase text-ocean-900/60">Lufttemperatur</div>
@@ -63,7 +68,7 @@ const schema = {
       </div>
       <div class="rounded-2xl border border-sand-200 bg-white p-5 text-center">
         <div class="text-xs font-bold uppercase text-ocean-900/60">Wassertemperatur</div>
-        <div class="mt-1 font-display text-2xl font-extrabold text-mint-600">{waterTemp ? `🌊 ${waterTemp} °C` : 'Kühl'}</div>
+        <div class="mt-1 font-display text-2xl font-extrabold text-mint-600">{waterTemp != null ? `🌊 ${waterTemp} °C` : '–'}</div>
       </div>
       <div class="rounded-2xl border border-sand-200 bg-white p-5 text-center">
         <div class="text-xs font-bold uppercase text-ocean-900/60">Sonnenstunden / Tag</div>
@@ -74,7 +79,11 @@ const schema = {
         <div class="mt-1 font-display text-2xl font-extrabold text-ocean-950">☔ ca. {rainDays} Tage</div>
       </div>
     </div>
-
+    ) : (
+      <p class="rounded-2xl border border-sand-200 bg-white p-5 text-sm text-ocean-900/80">
+        Beste Reisezeit für {country.name}: <strong>{country.bestTime}</strong>. Monatswerte zu Temperatur und Sonne zeigen wir erst, wenn sie aus einer geprüften Quelle stammen.
+      </p>
+    )}
     <div class="mt-8 flex flex-wrap gap-2">
       {MONTHS_META.map((m) => (
         <a

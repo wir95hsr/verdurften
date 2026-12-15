@@ -129,7 +129,8 @@ export interface SyncResult {
 export async function syncTopOffersToD1(db: D1Database): Promise<SyncResult> {
   const from = formatDate(7);
   const to = formatDate(45);
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const observedAt = new Date().toISOString();
+  const todayIso = observedAt.slice(0, 10);
 
   const bestByGiata = new Map<string, { hotel: Hotel; score: number }>();
   const minPriceByCountry = new Map<string, number>();
@@ -208,6 +209,8 @@ export async function syncTopOffersToD1(db: D1Database): Promise<SyncResult> {
           tags: ['Top-Schnäppchen', `${rec}% Empf.`, String(offer.board_name || 'Pauschal')],
           beachDistance: '',
           airportTransfer: 'Inkl. Transfer (je nach Tarif)',
+          // Ohne observedAt zeigt HotelCard keinen Preis (6-Stunden-Frische, Schritt 1.1).
+          observedAt,
           description: `Tagesaktuelles Top-Angebot: ${offer.hotel_name} (${stars}★) mit ${rec}% Weiterempfehlung ab ${price} € p. P.`,
           highlights: [
             `${rec}% Weiterempfehlung`,

@@ -15,6 +15,7 @@ import {
   SEO_THEMES,
   SITE_URL,
   formatPrice,
+  formatPriceStand,
   getDealsForThemeAndDestination,
   getHotelsForThemeAndDestination,
   getThemeBySlug,
@@ -48,7 +49,7 @@ const faqs = [
     q: `Was kostet ${theme.name} in ${dest.name}?`,
     a:
       matchingHotels.length > 0
-        ? `Geprüfte ${theme.name}-Hotels in ${dest.name} beginnen auf www.verduften.de ab ${formatPrice(minPrice)} pro Person (Ø ${formatPrice(avgPrice)} p. P.).`
+        ? `Geprüfte ${theme.name}-Hotels in ${dest.name} beginnen auf www.verduften.de ab ${formatPrice(minPrice)} pro Person (Ø ${formatPrice(avgPrice)} p. P., Stand ${formatPriceStand()}). Den aktuellen Preis zeigt die Suche für deinen Termin.`
         : `Aktuell sind in unserer Datenbank keine speziellen ${theme.name}-Hotels für ${dest.name} gelistet. Schau dir stattdessen alle Hotels in ${dest.name} an.`,
   },
   {
@@ -74,10 +75,10 @@ const pageSchema = {
 ---
 
 <BaseLayout
-  title={`${theme.name} ${dest.name}${minPrice ? ` ab ${formatPrice(minPrice)}` : ''}: Geprüfte Hotels & Angebote | www.verduften.de`}
+  title={`${theme.name} ${dest.name}: Geprüfte Hotels & Angebote | www.verduften.de`}
   description={
     matchingHotels.length > 0
-      ? `${matchingHotels.length} geprüfte ${theme.name}-Hotels in ${dest.name} (${dest.countryName}) ab ${formatPrice(minPrice)} p. P. inkl. Flug & Live-Reiserechner.`
+      ? `${matchingHotels.length} geprüfte ${theme.name}-Hotels in ${dest.name} (${dest.countryName}) inkl. Flug, mit Live-Preisen je Reisetermin.`
       : `${theme.name} in ${dest.name}: Übersicht & alternative Hotel-Empfehlungen auf www.verduften.de.`
   }
   noindex={isNoindex}
@@ -130,7 +131,7 @@ const pageSchema = {
             <div class="mt-0.5 font-display text-3xl font-extrabold text-amber-300 tabular-price">
               ab {formatPrice(minPrice)}
             </div>
-            <span class="block text-[11px] text-white/80">p. P. inkl. Flug · Angebot beim Reiseanbieter prüfen</span>
+            <span class="block text-[11px] text-white/80">p. P. inkl. Flug · Stand {formatPriceStand()} · aktuellen Preis beim Reiseanbieter prüfen</span>
           </div>
         )}
       </div>

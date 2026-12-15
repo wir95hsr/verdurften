@@ -1,15 +1,14 @@
 import type { APIRoute } from 'astro';
 import { buildUrlsetXml } from '../../lib/sitemaps';
 import { SITE_URL } from '../../lib/travel';
-import { CURATED_COMPARISONS, MONTHS_META } from '../../lib/travelTools';
+import { CURATED_COMPARISONS } from '../../lib/travelTools';
 
 export const GET: APIRoute = () => {
   const urls = [
     `${SITE_URL}/reise-tools/`,
     `${SITE_URL}/widget/`,
     `${SITE_URL}/brueckentage/`,
-    `${SITE_URL}/wo-ist-es-warm/`,
-    ...MONTHS_META.map((m) => `${SITE_URL}/wo-ist-es-warm/${m.slug}/`),
+    // /wo-ist-es-warm/ ist noindex (Klimadaten ohne geprüfte Quelle) und deshalb nicht in der Sitemap.
     `${SITE_URL}/vergleich/`,
     ...CURATED_COMPARISONS.map((d) => `${SITE_URL}/vergleich/${d.slug}/`),
     `${SITE_URL}/reisekosten-rechner/`,
