@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Sparkline from '../../components/prices/Sparkline.astro';
+import TrendBadge from '../../components/prices/TrendBadge.astro';
+import { applyEdgeCacheHeaders, getD1FromLocals } from '../../lib/d1Catalog';
+import {
+  PRICE_TRACKING_SINCE,
+  buildTrends,
+  formatObservedAt,
+  getAllMonthly,
+  getRecentDaily,
+  type PriceDb,
+} from '../../lib/priceData';
+import { TRACKED_DESTINATIONS, getTrackedDestination } from '../../lib/priceView';
+import { formatIsoDate, formatMonth } from '../../lib/schoolHolidays';
+import { SITE_URL, formatPrice } from '../../lib/travel';
+
+applyEdgeCacheHeaders(Astro.response, 0, 1800);
+const db = getD1FromLocals(Astro.locals) as unknown as PriceDb | undefined;
+const [daily, monthly] = await Promise.all([getRecentDaily(db, 60), getAllMonthly(db)]);
+const trends = buildTrends(daily).filter((t) => getTrackedDestination(t.regionSlug));
+const latestObserved = trends.reduce((acc, t) => (t.latest.observed_at > acc ? t.latest.observed_at : acc), '');
+
+const cheapestMonthBySlug = new Map<string, { month: string; price: number }>();
+for (const row of monthly) {
+  const prev = cheapestMonthBySlug.get(row.region_slug);
+  if (!prev || row.min_price < prev.price) cheapestMonthBySlug.set(row.region_slug, { month: row.travel_month, price: row.min_price });
+}
+const fallers = trends.filter((t) => (t.changePercent ?? 0) <= -3).sort((a, b) => (a.changePercent ?? 0) - (b.changePercent ?? 0));
+const hasData = trends.length > 0;
+const missing = TRACKED_DESTINATIONS.filter((d) => !trends.some((t) => t.regionSlug === d.slug));
+
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: 'verduften Preis-Radar: Pauschalreise-Preise für beliebte Urlaubsziele',
+  description:
+    'Täglich aufgezeichnete günstigste Pauschalreise-Preise (7 Nächte, 2 Erwachsene, inkl. Flug ab Deutschland) für beliebte Urlaubsziele.',
+  url: `${SITE_URL}/preise/`,
+  temporalCoverage: `${PRICE_TRACKING_SINCE}/..`,
+  creator: { '@type': 'Organization', name: 'verduften.de' },
+};
+---
+
+<BaseLayout
+  title="Preis-Radar: Was kostet eine Pauschalreise gerade? | verduften.de"
+  description="Täglich aktualisiert: günstigste Pauschalreise-Preise für Mallorca, Kanaren, Türkei, Ägypten, Griechenland und mehr. Mit Preisverlauf, Trend zur Vorwoche und günstigstem Reisemonat."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+  </Fragment>
+
+  <section class="bg-ocean-950 text-white">
+    <div class="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+      <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'Preis-Radar' }]} />
+      <span class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-azure-500 px-3.5 py-1 text-xs font-extrabold text-white">
+        📈 Täglich neu gemessen
+      </span>
+      <h1 class="mt-3 max-w-3xl font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+        Preis-Radar: So viel kostet Pauschalurlaub gerade
+      </h1>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
+        Wir fragen mehrmals täglich die Preise für {TRACKED_DESTINATIONS.length} beliebte Ziele ab und speichern den günstigsten Preis.
+        So siehst du, ob ein Ziel gerade günstiger oder teurer wird und welcher Reisemonat am wenigsten kostet.
+      </p>
+      <p class="mt-3 text-xs text-white/60">
+        Preis pro Person bei 2 Erwachsenen, 7 Nächte, Flug ab Deutschland inklusive, Abreise in den nächsten 7 bis 45 Tagen. Quelle: specials.de.
+        {latestObserved && <> Letzte Messung: {formatObservedAt(latestObserved)}.</>}
+      </p>
+    </div>
+  </section>
+
+  {!hasData && (
+    <section class="mx-auto max-w-3xl px-4 pt-12 sm:px-6 lg:px-8">
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-6 text-sm text-ocean-900/80">
+        <p class="font-bold text-ocean-900">Die Preisaufzeichnung läuft seit dem {formatIsoDate(PRICE_TRACKING_SINCE)}.</p>
+        <p class="mt-2">Die ersten Werte erscheinen nach der nächsten Messung. Schau in ein paar Stunden wieder vorbei.</p>
+      </div>
+    </section>
+  )}
+
+  {fallers.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+      <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">Gerade günstiger geworden</h2>
+      <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {fallers.slice(0, 3).map((t) => {
+          const dest = getTrackedDestination(t.regionSlug)!;
+          return (
+            <a href={dest.priceUrl} class="group flex items-center justify-between gap-4 rounded-2xl border border-mint-500/30 bg-mint-50 p-5 transition hover:shadow-lg">
+              <div>
+                <div class="text-sm font-bold text-ocean-900">{dest.flag} {dest.name}</div>
+                <div class="mt-1 font-display text-2xl font-extrabold text-ocean-900">ab {formatPrice(t.latest.min_price)}</div>
+                <div class="mt-1"><TrendBadge changePercent={t.changePercent} compact /></div>
+              </div>
+              <Sparkline series={t.series} label={`Preisverlauf ${dest.name}`} />
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  {hasData && (
+    <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+      <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">Alle Ziele nach Preis</h2>
+      <p class="mt-1 text-sm text-ocean-900/65">Sortiert vom günstigsten Ziel. Trend = Veränderung des günstigsten Preises zur Vorwoche.</p>
+      <div class="mt-5 overflow-x-auto rounded-2xl border border-ocean-900/10 bg-white">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="bg-sand-100 text-xs uppercase tracking-wide text-ocean-900/60">
+            <tr>
+              <th class="px-4 py-3">Ziel</th>
+              <th class="px-4 py-3">Günstigster Preis p. P.</th>
+              <th class="px-4 py-3">Mittlerer Preis</th>
+              <th class="px-4 py-3">Trend</th>
+              <th class="px-4 py-3">Verlauf</th>
+              <th class="px-4 py-3">Günstigster Monat</th>
+            </tr>
+          </thead>
+          <tbody>
+            {trends.map((t) => {
+              const dest = getTrackedDestination(t.regionSlug)!;
+              const cm = cheapestMonthBySlug.get(t.regionSlug);
+              return (
+                <tr class="border-t border-ocean-900/5 hover:bg-sand-50">
+                  <td class="px-4 py-3">
+                    <a href={dest.priceUrl} class="font-bold text-ocean-900 hover:text-coral-500">{dest.flag} {dest.name}</a>
+                    <div class="text-xs text-ocean-900/55">{dest.countryName}</div>
+                  </td>
+                  <td class="px-4 py-3 font-display text-lg font-extrabold text-ocean-900">{formatPrice(t.latest.min_price)}</td>
+                  <td class="px-4 py-3 text-ocean-900/75">{formatPrice(t.latest.median_price)}</td>
+                  <td class="px-4 py-3"><TrendBadge changePercent={t.changePercent} compact /></td>
+                  <td class="px-4 py-3"><Sparkline series={t.series} label={`Preisverlauf ${dest.name}`} /></td>
+                  <td class="px-4 py-3 text-ocean-900/75">{cm ? `${formatMonth(cm.month)} (ab ${formatPrice(cm.price)})` : '–'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {missing.length > 0 && (
+        <p class="mt-3 text-xs text-ocean-900/55">
+          Noch ohne aktuelle Messung: {missing.map((d) => d.name).join(', ')}.
+        </p>
+      )}
+    </section>
+  )}
+
+  <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+    <h2 class="font-display text-2xl font-extrabold text-ocean-900 sm:text-3xl">Preisverlauf je Ziel</h2>
+    <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {TRACKED_DESTINATIONS.map((d) => (
+        <a href={d.priceUrl} class="group relative overflow-hidden rounded-2xl bg-ocean-900 text-white">
+          <img src={d.heroImage} alt="" loading="lazy" class="h-24 w-full object-cover opacity-60 transition group-hover:opacity-80" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
+          <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ocean-950 to-transparent px-3 pb-2 pt-6 text-sm font-bold">{d.flag} {d.name}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-3xl px-4 pb-6 pt-14 sm:px-6 lg:px-8">
+    <h2 class="font-display text-xl font-extrabold text-ocean-900">So messen wir</h2>
+    <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ocean-900/75">
+      <li>Alle 3 Stunden fragen wir bei specials.de Pauschalreisen für jedes Ziel ab: 7 Nächte, 2 Erwachsene, Abflug ab Deutschland.</li>
+      <li>Pro Tag speichern wir den günstigsten und den mittleren Preis (Median) je Ziel. Jedes Hotel zählt nur einmal.</li>
+      <li>Für die Reisemonate fragen wir jeden Monat der nächsten 11 Monate etwa alle anderthalb Tage neu ab.</li>
+      <li>Preise ändern sich laufend. Der verbindliche Preis steht immer erst in der Buchung für deinen Termin und Abflughafen.</li>
+    </ul>
+    <p class="mt-4 text-sm"><a href="/ferien/" class="font-bold text-coral-600 hover:underline">Günstige Ziele in deinen Schulferien finden →</a></p>
+  </section>
+</BaseLayout>

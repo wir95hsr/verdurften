@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { applyEdgeCacheHeaders, getD1FromLocals } from '../../../lib/d1Catalog';
+import { getAllMonthly, type PriceDb } from '../../../lib/priceData';
+import { rankDestinationsForMonths } from '../../../lib/priceView';
+import {
+  FEDERAL_STATES,
+  daysUntil,
+  formatRange,
+  getStateBySlug,
+  getStateHolidays,
+  isTripHoliday,
+  isUpcoming,
+} from '../../../lib/schoolHolidays';
+import { formatPrice } from '../../../lib/travel';
+
+const state = getStateBySlug(Astro.params.bundesland ?? '');
+if (!state) {
+  return new Response('Bundesland nicht gefunden', { status: 404 });
+}
+applyEdgeCacheHeaders(Astro.response, 0, 1800);
+const db = getD1FromLocals(Astro.locals) as unknown as PriceDb | undefined;
+const monthly = await getAllMonthly(db);
+const today = new Date().toISOString().slice(0, 10);
+const holidays = getStateHolidays(state).filter((h) => isUpcoming(h, today));
+const rows = holidays.map((h) => ({ h, top: isTripHoliday(h) ? rankDestinationsForMonths(monthly, h.months).slice(0, 3) : [] }));
+const next = holidays.find(isTripHoliday);
+const otherStates = FEDERAL_STATES.filter((s) => s.slug !== state.slug);
+---
+
+<BaseLayout
+  title={`Schulferien ${state.name} 2027: Termine & günstige Urlaubsziele | verduften.de`}
+  description={`Alle Schulferien in ${state.name} bis Anfang 2028${next ? ` (nächste: ${next.period.label}, ${formatRange(next.start, next.end)})` : ''} mit den Urlaubszielen, die in deinen Ferien gerade am günstigsten sind.`}
+>
+  <section class="bg-ocean-950 text-white">
+    <div class="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+      <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'Ferien', href: '/ferien/' }, { label: state.name }]} />
+      <h1 class="mt-4 max-w-3xl font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+        Schulferien {state.name}: wohin günstig?
+      </h1>
+      {next && (
+        <p class="mt-4 max-w-2xl text-base text-white/80 sm:text-lg">
+          Die nächsten Ferien sind die <strong class="text-white">{next.period.label}</strong> vom {formatRange(next.start, next.end)}
+          {daysUntil(next.start, today) > 0 ? ` – noch ${daysUntil(next.start, today)} Tage.` : ' – sie laufen gerade.'}
+        </p>
+      )}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl space-y-4 px-4 pt-10 sm:px-6 lg:px-8">
+    {rows.map(({ h, top }) => (
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-5">
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+          <h2 class="font-display text-xl font-extrabold text-ocean-900">
+            {isTripHoliday(h) ? <a href={h.url} class="hover:text-coral-500">{h.period.label}</a> : h.period.label}
+          </h2>
+          <div class="text-sm text-ocean-900/70">{formatRange(h.start, h.end)} · {h.days} {h.days === 1 ? 'Tag' : 'Tage'}</div>
+        </div>
+        {top.length > 0 ? (
+          <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {top.map((t, i) => (
+              <a href={h.url} class="flex items-center justify-between rounded-xl bg-sand-100 px-3 py-2 text-sm hover:bg-sand-200">
+                <span class="font-bold text-ocean-900">{i + 1}. {t.dest.flag} {t.dest.name}</span>
+                <span class="font-display font-extrabold text-ocean-900">ab {formatPrice(t.price)}</span>
+              </a>
+            ))}
+          </div>
+        ) : isTripHoliday(h) ? (
+          <p class="mt-2 text-sm text-ocean-900/60">Preise für diesen Zeitraum werden gerade gemessen. <a href={h.url} class="font-bold text-coral-600 hover:underline">Zur Ferienseite →</a></p>
+        ) : (
+          <p class="mt-2 text-sm text-ocean-900/60">Zu kurz für eine Urlaubswoche. Ideal für ein verlängertes Wochenende.</p>
+        )}
+      </div>
+    ))}
+    <p class="text-xs text-ocean-900/55">
+      Preise: günstigste Pauschalreise p. P. (7 Nächte, 2 Erwachsene, Flug ab Deutschland) mit Abreise im Ferienmonat, täglich gemessen. Quelle: specials.de.
+      Termine: Kultusministerkonferenz und Länderbeschlüsse, ohne Gewähr.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-4 pt-12 sm:px-6 lg:px-8">
+    <h2 class="font-display text-lg font-extrabold text-ocean-900">Andere Bundesländer</h2>
+    <div class="mt-3 flex flex-wrap gap-2">
+      {otherStates.map((s) => (
+        <a href={`/ferien/${s.slug}/`} class="rounded-full border border-ocean-900/10 bg-white px-3 py-1.5 text-xs font-bold text-ocean-900 hover:border-coral-400 hover:text-coral-600">{s.name}</a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

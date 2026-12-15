@@ -1,0 +1,93 @@
+---
+/**
+ * Preisverlauf (günstigster Preis pro Tag). Eine Linie, eine Achse,
+ * Tooltip je Punkt (title) und Tabellenansicht zum Aufklappen.
+ */
+import { formatPrice } from '../../lib/travel';
+import { formatIsoDate } from '../../lib/schoolHolidays';
+
+interface Props {
+  series: { day: string; price: number }[];
+  title?: string;
+}
+const { series, title = 'Preisverlauf' } = Astro.props;
+const W = 640;
+const H = 220;
+const left = 52;
+const right = 16;
+const top = 14;
+const bottom = 30;
+const prices = series.map((p) => p.price);
+const rawMin = Math.min(...prices);
+const rawMax = Math.max(...prices);
+const stepCandidates = [10, 20, 25, 50, 100, 200, 250, 500];
+const rough = Math.max(1, (rawMax - rawMin) / 3);
+const step = stepCandidates.find((s) => s >= rough) ?? 1000;
+const yMin = Math.max(0, Math.floor((rawMin - step * 0.5) / step) * step);
+const yMax = Math.ceil((rawMax + step * 0.5) / step) * step;
+const ticks: number[] = [];
+for (let v = yMin; v <= yMax + 0.001; v += step) ticks.push(v);
+const x = (i: number) =>
+  series.length === 1 ? left + (W - left - right) / 2 : left + (i / (series.length - 1)) * (W - left - right);
+const y = (v: number) => top + (1 - (v - yMin) / (yMax - yMin || 1)) * (H - top - bottom);
+const path = series.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.price).toFixed(1)}`).join(' ');
+const minIdx = prices.indexOf(rawMin);
+const lastIdx = series.length - 1;
+const shortDate = (iso: string) => formatIsoDate(iso).slice(0, 6);
+---
+{series.length > 0 && (
+  <figure class="w-full">
+    <svg viewBox={`0 0 ${W} ${H}`} class="h-auto w-full" role="img" aria-label={title}>
+      {ticks.map((t) => (
+        <g>
+          <line x1={left} x2={W - right} y1={y(t)} y2={y(t)} stroke="#0b192c" stroke-opacity="0.08" />
+          <text x={left - 8} y={y(t) + 4} text-anchor="end" font-size="11" fill="#0b192c" fill-opacity="0.55">{t} €</text>
+        </g>
+      ))}
+      <text x={left} y={H - 8} font-size="11" fill="#0b192c" fill-opacity="0.55">{shortDate(series[0].day)}</text>
+      {series.length > 1 && (
+        <text x={W - right} y={H - 8} text-anchor="end" font-size="11" fill="#0b192c" fill-opacity="0.55">{shortDate(series[lastIdx].day)}</text>
+      )}
+      {series.length > 1 && (
+        <path d={path} fill="none" stroke="#0284c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      )}
+      {series.map((p, i) => (
+        <g class="group">
+          <circle cx={x(i)} cy={y(p.price)} r="12" fill="transparent">
+            <title>{formatIsoDate(p.day)}: ab {formatPrice(p.price)} p. P.</title>
+          </circle>
+          <circle
+            cx={x(i)}
+            cy={y(p.price)}
+            r={i === lastIdx || i === minIdx ? 4.5 : 3}
+            fill={i === lastIdx ? '#0284c7' : '#fff'}
+            stroke="#0284c7"
+            stroke-width="2"
+            pointer-events="none"
+          />
+        </g>
+      ))}
+      <text
+        x={Math.min(x(lastIdx), W - right - 2)}
+        y={y(series[lastIdx].price) - 10}
+        text-anchor={series.length === 1 ? 'middle' : 'end'}
+        font-size="12"
+        font-weight="700"
+        fill="#0b192c"
+      >
+        {formatPrice(series[lastIdx].price)}
+      </text>
+    </svg>
+    <details class="mt-2 text-xs text-ocean-900/70">
+      <summary class="cursor-pointer font-bold text-ocean-900/80">Werte als Tabelle</summary>
+      <table class="mt-2 w-full max-w-sm text-left">
+        <thead><tr><th class="py-1 pr-4">Tag</th><th class="py-1">Günstigster Preis p. P.</th></tr></thead>
+        <tbody>
+          {series.slice().reverse().map((p) => (
+            <tr class="border-t border-ocean-900/5"><td class="py-1 pr-4">{formatIsoDate(p.day)}</td><td class="py-1">{formatPrice(p.price)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  </figure>
+)}
