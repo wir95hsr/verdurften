@@ -1,4 +1,6 @@
 ---
+import ZielTafel from '../../../components/board/ZielTafel.astro';
+import { getClimate } from '../../../lib/climate';
 import PriceFrom from '../../../components/PriceFrom.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
@@ -271,7 +273,13 @@ const destinationSchema = {
     </section>
   )}
 
+  <!-- Abflugtafel je Region mit Klimadaten -->
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    {countryRegions.filter((r) => getClimate(r.slug)).map((r) => <ZielTafel slug={r.slug} />)}
+  </div>
+
   <!-- Active Country Deals -->
+  {countryDeals.length > 0 && (
   <section id="land-deals" class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
       <div>
@@ -293,6 +301,7 @@ const destinationSchema = {
       ))}
     </div>
   </section>
+  )}
 
   <!-- Top Hotels in Country -->
   <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">

@@ -6,6 +6,7 @@ import HotelCard from '../../../../components/HotelCard.astro';
 import FaqAccordion from '../../../../components/FaqAccordion.astro';
 import DestinationInfoTabs from '../../../../components/DestinationInfoTabs.astro';
 import NativeBookingBar from '../../../../components/NativeBookingBar.astro';
+import ZielTafel from '../../../../components/board/ZielTafel.astro';
 import { travianetRegionUrl } from '../../../../utils/travianet';
 import {
   applyEdgeCacheHeaders,
@@ -157,7 +158,12 @@ const regionSchema = {
     ]}
   />
 
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <ZielTafel slug={region.slug} />
+  </div>
+
   <!-- Active Region Deals -->
+  {regionDeals.length > 0 && (
   <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
       <div>
@@ -179,6 +185,7 @@ const regionSchema = {
       ))}
     </div>
   </section>
+  )}
 
   <!-- Region Hotels -->
   <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
@@ -328,17 +335,4 @@ const regionSchema = {
     </div>
   </section>
 
-  <!-- More Deals in Same Country -->
-  {moreCountryDeals.length > 0 && (
-    <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-      <h2 class="font-display text-2xl font-extrabold text-ocean-900">
-        Weitere spannende {country.name}-Deals
-      </h2>
-      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {moreCountryDeals.slice(0, 3).map((deal) => (
-          <DealCard deal={deal} />
-        ))}
-      </div>
-    </section>
-  )}
 </BaseLayout>
