@@ -42,6 +42,18 @@
   --color-sand-50: #fffdf8;
   --color-sand-100: #f8f5ee;
   --color-sand-200: #ebe5d8;
+
+  /* Abflugtafel: Tafel-Schwarz, Signal-Gelb, Ticket-Papier */
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-poster: "Archivo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-board-950: #07090c;
+  --color-board-900: #0e1116;
+  --color-board-800: #161a21;
+  --color-board-700: #232934;
+  --color-signal-400: #ffe14d;
+  --color-signal-500: #ffd400;
+  --color-signal-600: #e6bf00;
+  --color-ticket-50: #fbf7ec;
 }
 
 @layer base {
@@ -110,4 +122,118 @@
   .print-result-area * {
     color: #0b192c !important;
   }
+}
+
+/* ---------- Abflugtafel-Design ---------- */
+.font-poster {
+  font-family: var(--font-poster);
+  font-stretch: 82%;
+  font-variation-settings: "wdth" 82;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  word-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 0.88;
+}
+
+.board-grid {
+  background-color: var(--color-board-950);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Klappzeichen wie auf einer Abflugtafel */
+.flap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0.72em;
+  padding: 0.06em 0.08em;
+  margin: 0 0.03em;
+  border-radius: 0.08em;
+  background: linear-gradient(180deg, #1d222b 0 49%, #0b0e13 51% 100%);
+  color: var(--color-signal-500);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 1px 0 rgba(0, 0, 0, 0.6);
+  position: relative;
+}
+.flap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.75);
+}
+.flap.is-flipping {
+  animation: flap-flip 90ms linear;
+}
+@keyframes flap-flip {
+  0% { transform: scaleY(1); }
+  50% { transform: scaleY(0.15); }
+  100% { transform: scaleY(1); }
+}
+
+.board-row {
+  font-family: var(--font-mono);
+}
+.board-row:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.status-pill {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.status-baden { background: #00b67a; color: #04130d; }
+.status-warm { background: #ffd400; color: #1a1400; }
+.status-mild { background: #ff8a3d; color: #1f0c00; }
+.status-kuehl { background: #3a4252; color: #d7dde8; }
+
+.blink-dot {
+  animation: blink 1.2s steps(2, start) infinite;
+}
+@keyframes blink {
+  to { visibility: hidden; }
+}
+
+/* Ticket mit Abriss-Kante */
+.ticket {
+  background: var(--color-ticket-50);
+  border-radius: 18px;
+  position: relative;
+  --notch: 14px;
+}
+
+@media (min-width: 1024px) {
+  .ticket {
+    -webkit-mask: radial-gradient(circle var(--notch) at var(--notch-x, 68%) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at var(--notch-x, 68%) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    mask: radial-gradient(circle var(--notch) at var(--notch-x, 68%) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at var(--notch-x, 68%) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+}
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 60s linear infinite;
+}
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+input[type="range"].signal-range {
+  accent-color: var(--color-signal-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .blink-dot, .flap.is-flipping { animation: none; }
 }

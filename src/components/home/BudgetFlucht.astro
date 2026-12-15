@@ -1,0 +1,145 @@
+---
+/**
+ * USP 3: Budget-Flucht. Budget p. P. und Reisemonat wählen; je Ziel Wetterstatus,
+ * gemessener Preis (falls vorhanden) und die Suche bei specials.de mit gesetzter Preisgrenze.
+ * Die Buchungs-URLs kommen fertig vom Server; im Browser wird nur der Parameter maxPrice gesetzt.
+ */
+import type { BoardMonth } from '../../lib/homeBoard';
+
+interface Props {
+  months: BoardMonth[];
+}
+const { months } = Astro.props;
+const data = months.map((m) => ({
+  key: m.key,
+  label: m.label,
+  rows: m.rows.map((r) => ({
+    name: r.dest.name,
+    flag: r.dest.flag,
+    verdict: r.verdict,
+    maxTemp: Math.round(r.maxTemp),
+    price: r.price ?? null,
+    priceUrl: r.dest.priceUrl,
+    searchUrl: r.searchUrl,
+  })),
+}));
+const DEFAULT_BUDGET = 700;
+---
+
+<section id="budget-flucht" class="board-grid scroll-mt-24 text-white" aria-labelledby="budget-title">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="font-mono text-xs font-extrabold tracking-[0.2em] text-signal-500 uppercase">03 · Budget-Flucht</p>
+        <h2 id="budget-title" class="font-poster mt-3 text-5xl sm:text-6xl">Wie weit<br />kommst du mit</h2>
+        <output id="budget-value" for="budget-range" class="mt-4 flex text-5xl sm:text-7xl" aria-live="polite">
+          {`${DEFAULT_BUDGET} €`.split('').map((ch) => <span class="flap">{ch === ' ' ? ' ' : ch}</span>)}
+        </output>
+        <p class="mt-2 font-mono text-xs text-white/50 uppercase">pro Person · 1 Woche · inkl. Flug</p>
+
+        <label class="mt-8 block font-mono text-[11px] font-bold tracking-[0.2em] text-white/60 uppercase" for="budget-range">Budget</label>
+        <input id="budget-range" type="range" min="300" max="2500" step="50" value={DEFAULT_BUDGET} class="signal-range mt-2 w-full cursor-pointer" />
+        <div class="mt-1 flex justify-between font-mono text-[10px] text-white/40"><span>300 €</span><span>2.500 €</span></div>
+
+        <label class="mt-6 block font-mono text-[11px] font-bold tracking-[0.2em] text-white/60 uppercase" for="budget-month">Reisemonat</label>
+        <select id="budget-month" class="mt-2 w-full cursor-pointer rounded-xl border border-white/20 bg-board-900 px-4 py-3 font-mono text-sm font-bold text-white">
+          {data.map((m) => <option value={m.key}>{m.label} {m.key.slice(0, 4)}</option>)}
+        </select>
+        <p class="mt-6 text-sm leading-relaxed text-white/60">
+          Wir sortieren nach Wetter im gewählten Monat. Ein Klick öffnet die Suche bei specials.de schon mit deiner Preisgrenze und dem Reisezeitraum.
+        </p>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="rounded-3xl border border-white/10 bg-board-900">
+          <div class="flex items-center justify-between border-b border-white/10 px-5 py-3 font-mono text-[11px] font-bold tracking-[0.18em] text-white/50 uppercase">
+            <span>Ziel · Wetter</span>
+            <span id="budget-summary" class="text-signal-500"></span>
+          </div>
+          <ol id="budget-list" class="divide-y divide-white/5" data-budget={JSON.stringify(data)} data-default={DEFAULT_BUDGET}></ol>
+          <noscript><p class="p-5 text-sm text-white/60">Für die Budget-Flucht bitte JavaScript aktivieren.</p></noscript>
+        </div>
+        <p class="mt-3 text-[11px] leading-relaxed text-white/40">
+          „gemessen ab“ = günstigste von uns gemessene Pauschalreise p. P. (7 Nächte, 2 Erw.) im Monat. Ohne Messwert zeigen wir keinen Preis. Links = Anzeige/Provisionslink, Vermittlung durch specials.de (Ypsilon.Net AG).
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type Row = { name: string; flag: string; verdict: string; maxTemp: number; price: number | null; priceUrl: string; searchUrl: string };
+  type Month = { key: string; label: string; rows: Row[] };
+  const LABEL: Record<string, string> = { baden: 'Badewetter', warm: 'Warm', mild: 'Mild', kuehl: 'Kühl' };
+  const list = document.getElementById('budget-list');
+  const range = document.getElementById('budget-range') as HTMLInputElement | null;
+  const monthSel = document.getElementById('budget-month') as HTMLSelectElement | null;
+  const out = document.getElementById('budget-value');
+  const summary = document.getElementById('budget-summary');
+  if (list && range && monthSel && out && summary) {
+    const data: Month[] = JSON.parse(list.dataset.budget || '[]');
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const fmt = (n: number) => new Intl.NumberFormat('de-DE').format(n);
+    const withBudget = (url: string, budget: number) => {
+      try {
+        const u = new URL(url);
+        u.searchParams.set('maxPrice', String(budget));
+        return u.toString();
+      } catch {
+        return url;
+      }
+    };
+    let lastText = '';
+    const renderValue = (budget: number) => {
+      const text = `${fmt(budget)} €`;
+      if (text === lastText) return;
+      lastText = text;
+      out.innerHTML = text
+        .split('')
+        .map((c) => `<span class="flap is-flipping">${c === ' ' ? '&nbsp;' : esc(c)}</span>`)
+        .join('');
+    };
+    const render = () => {
+      const budget = Number(range.value);
+      const month = data.find((m) => m.key === monthSel.value) ?? data[0];
+      renderValue(budget);
+      const rows = month.rows.filter((r) => r.verdict !== 'kuehl');
+      const shown = rows.length > 0 ? rows : month.rows;
+      const measured = shown.filter((r) => r.price !== null);
+      const fits = measured.filter((r) => (r.price as number) <= budget).length;
+      summary.textContent = measured.length > 0 ? `${fits}/${measured.length} gemessen im Budget` : `${shown.length} Ziele`;
+      list.innerHTML = shown
+        .slice()
+        .sort((a, b) => {
+          const fa = a.price !== null && a.price > budget ? 1 : 0;
+          const fb = b.price !== null && b.price > budget ? 1 : 0;
+          return fa - fb;
+        })
+        .map((r) => {
+          const over = r.price !== null && r.price > budget;
+          const priceHtml =
+            r.price !== null
+              ? `<a href="${esc(r.priceUrl)}" class="${over ? 'text-white/40 line-through' : 'text-signal-500'} font-bold hover:underline">gemessen ab ${fmt(r.price)} €</a>`
+              : '';
+          return `<li class="board-row flex flex-wrap items-center justify-between gap-3 px-5 py-3 ${over ? 'opacity-60' : ''}">
+            <div class="min-w-0">
+              <div class="truncate text-sm font-extrabold uppercase">${esc(r.flag)} ${esc(r.name)}</div>
+              <div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-white/60"><span class="status-pill status-${esc(r.verdict)} rounded px-1.5 py-0.5 text-[9px]">${LABEL[r.verdict] ?? ''}</span><span>☀ ${r.maxTemp}°</span>${priceHtml}</div>
+            </div>
+            <a href="${esc(withBudget(r.searchUrl, budget))}" target="_blank" rel="sponsored noopener noreferrer" class="shrink-0 rounded-lg ${over ? 'border border-white/20 text-white/70' : 'bg-signal-500 text-board-950 hover:bg-signal-400'} px-3 py-2 font-mono text-xs font-extrabold uppercase transition">Bis ${fmt(budget)} € suchen ↗</a>
+          </li>`;
+        })
+        .join('');
+    };
+    range.addEventListener('input', render);
+    monthSel.addEventListener('change', render);
+    document.addEventListener('vd:month', (e) => {
+      const key = (e as CustomEvent<string>).detail;
+      if (data.some((m) => m.key === key)) {
+        monthSel.value = key;
+        render();
+      }
+    });
+    render();
+  }
+</script>

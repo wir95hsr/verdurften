@@ -1,0 +1,54 @@
+---
+/** Was verduften anders macht: vier Funktionen, jeweils mit Sprung zur Funktion */
+const usps = [
+  {
+    no: '01',
+    title: 'Abflugtafel',
+    text: 'Wetter, Flugzeit und gemessener Preis je Ziel in einer Zeile. Monat umschalten, sofort sehen, wo es warm ist.',
+    href: '#tafel',
+    cta: 'Zur Tafel',
+  },
+  {
+    no: '02',
+    title: 'Ferien-Fahrplan',
+    text: 'Bundesland wählen: Countdown bis zu deinen nächsten Ferien und die Ziele, an denen es genau dann warm ist.',
+    href: '#ferien-fahrplan',
+    cta: 'Ferien wählen',
+  },
+  {
+    no: '03',
+    title: 'Budget-Flucht',
+    text: 'Sag uns dein Limit pro Person. Wir zeigen, wohin es reicht, und öffnen die Suche schon auf dein Budget gefiltert.',
+    href: '#budget-flucht',
+    cta: 'Budget setzen',
+  },
+  {
+    no: '04',
+    title: 'Preis-Radar',
+    text: 'Wir fragen die Preise selbst regelmäßig ab und speichern den Verlauf. Du siehst, ob es gerade teurer oder günstiger wird.',
+    href: '/preise/',
+    cta: 'Preisverläufe',
+  },
+];
+---
+
+<section class="bg-signal-500 text-board-950" aria-labelledby="usp-title">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+    <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      <h2 id="usp-title" class="font-poster text-5xl sm:text-6xl lg:text-7xl">Kein Katalog.<br />Ein Fluchtplan.</h2>
+      <p class="max-w-md font-mono text-sm font-bold leading-relaxed">
+        Andere Portale zeigen dir 10.000 Hotels. Wir beantworten zuerst die drei Fragen davor: Wohin? Wann? Für wie viel?
+      </p>
+    </div>
+    <div class="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border-2 border-board-950 bg-board-950 sm:grid-cols-2 lg:grid-cols-4">
+      {usps.map((u) => (
+        <a href={u.href} class="group flex flex-col bg-signal-500 p-6 transition hover:bg-board-950 hover:text-signal-500">
+          <span class="font-mono text-5xl font-extrabold opacity-90">{u.no}</span>
+          <span class="font-poster mt-6 text-3xl">{u.title}</span>
+          <span class="mt-3 flex-1 text-sm font-medium leading-relaxed opacity-80">{u.text}</span>
+          <span class="mt-6 font-mono text-xs font-extrabold tracking-[0.16em] uppercase">{u.cta} →</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
