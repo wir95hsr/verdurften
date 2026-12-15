@@ -56,6 +56,7 @@ const boardOptions = getHotelBoardOptionsWithSurcharge(hotel);
 const calcBootstrap = {
   slug: hotel.slug,
   hotelName: hotel.name,
+  giataId: String((hotel as { giataId?: string | number }).giataId ?? ''),
   baseUrl: TRAVIANET_CLIENT_CONFIG.baseUrl,
   affiliateId: TRAVIANET_CLIENT_CONFIG.id,
   cntry: TRAVIANET_CLIENT_CONFIG.countryMap[country.slug] ?? '',
@@ -108,7 +109,7 @@ const isHotelQuality = isQualityHotel(hotel);
 
 <BaseLayout
   title={`${hotel.name} (${region.name}) — Bewertungen & Reiserechner | verduften.de`}
-  description={`${hotel.name} (${hotel.stars}*) in ${hotel.location}: Urlaubsangebot über travianet GmbH.`}
+  description={`${hotel.name} (${hotel.stars}*) in ${hotel.location}: Urlaubsangebot über specials.de.`}
   ogImage={hotel.image}
   noindex={!isHotelQuality}
   searchPlaceholder={`Weitere Hotels in ${region.name} suchen…`}
@@ -436,7 +437,7 @@ const isHotelQuality = isQualityHotel(hotel);
               </p>
             </div>
 
-            <!-- Direkter travianet Buchungs-CTA -->
+            <!-- Direkter specials.de Buchungs-CTA -->
             <a
               id="hotel-offer-cta"
               href={travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug })}
@@ -676,7 +677,7 @@ const isHotelQuality = isQualityHotel(hotel);
             `cntry=${enc(cfg.cntry || '')}`,
             `rgn=${enc(cfg.rgn || '')}`,
             'cty=',
-            'giata=',
+            `giata=${enc(cfg.giataId || '')}`,
             'iff=',
             'ddate=',
             'rdate=',
@@ -695,7 +696,7 @@ const isHotelQuality = isQualityHotel(hotel);
             `htln=${enc(cfg.hotelName || '')}`,
           ];
           const base = cfg.baseUrl || 'https://partner-app.tbe2.io/index.html';
-          ctaEl.setAttribute('href', `${base}#/hotel?${params.join('&')}`);
+          ctaEl.setAttribute('href', '/buchen/?url=' + encodeURIComponent(`${base}#/hotel?${params.join('&')}`));
         }
       }
 

@@ -29,18 +29,19 @@ export const LEGAL_CONFIG = {
     emailHref: 'mailto:info@verduften.de',
   },
 
+  // Buchungspartner seit Dezember 2026: specials.de (Marke der Ypsilon.Net AG), Partner-ID 993296
   broker: {
-    name: 'travianet GmbH',
-    street: 'Stadtfeldstraße 16',
-    postalCode: '94469',
-    city: 'Deggendorf',
+    name: 'Ypsilon.Net AG (specials.de)',
+    street: 'Vilbeler Landstraße 203',
+    postalCode: '60388',
+    city: 'Frankfurt am Main',
     country: 'Deutschland',
-    agencyId: 'A-30562-0',
-    website: 'https://www.travianet.de',
-    shopUrl: 'https://partner-app.tbe2.io/index.html#/region?ngn=package&pid=A-30562-0',
-    shopPrivacyUrl: 'https://partner-app.tbe2.io/index.html#/region?ngn=package&pid=A-30562-0',
-    shopTermsUrl: 'https://partner-app.tbe2.io/index.html#/region?ngn=package&pid=A-30562-0',
-    shopImprintUrl: 'https://partner-app.tbe2.io/index.html#/region?ngn=package&pid=A-30562-0',
+    agencyId: '993296',
+    website: 'https://www.specials.de',
+    shopUrl: 'https://b2b.specials.de/index/jump/119/2780/993296/',
+    shopPrivacyUrl: 'https://www.specials.de/datenschutz.html',
+    shopTermsUrl: 'https://www.specials.de/agb.html',
+    shopImprintUrl: 'https://www.specials.de/impressum.html',
   },
 
   supervisoryAuthority: {
@@ -54,5 +55,5 @@ export const LEGAL_CONFIG = {
   },
 
   footerDisclaimer:
-    'www.verduften.de ist das Online-Reiseportal der ZAQQ GmbH (kein Reiseveranstalter). Reisen werden direkt online über die angebundenen Buchungsstrecken gebucht; Vermittlung und Buchungsabwicklung erfolgen durch die travianet GmbH (Agentur-ID A-30562-0) für die jeweiligen Reiseveranstalter. Alle Angaben ohne Gewähr – verbindlich sind Preis und Verfügbarkeit in der Buchungsstrecke.',
+    'www.verduften.de ist das Online-Reiseportal der ZAQQ GmbH (kein Reiseveranstalter). Reisen werden direkt online über die angebundenen Buchungsstrecken gebucht; Vermittlung und Buchungsabwicklung erfolgen durch specials.de (Ypsilon.Net AG, Partner-ID 993296) für die jeweiligen Reiseveranstalter. Alle Angaben ohne Gewähr – verbindlich sind Preis und Verfügbarkeit in der Buchungsstrecke.',
 } as const;

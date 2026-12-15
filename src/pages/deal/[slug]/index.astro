@@ -45,6 +45,7 @@ const firstSlot = deal.exampleDates[0];
 const dealCalcBootstrap = {
   slug: deal.slug,
   hotelName: hotel.name,
+  giataId: String((hotel as { giataId?: string | number }).giataId ?? ''),
   baseUrl: TRAVIANET_CLIENT_CONFIG.baseUrl,
   affiliateId: TRAVIANET_CLIENT_CONFIG.id,
   cntry: TRAVIANET_CLIENT_CONFIG.countryMap[country.slug] ?? '',
@@ -396,7 +397,7 @@ const offerSchema = {
               </div>
             </div>
 
-            <!-- Direkter travianet Buchungs-CTA -->
+            <!-- Direkter specials.de Buchungs-CTA -->
             <a
               id="deal-offer-cta"
               href={travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug }, { dur: String(deal.nights) })}
@@ -496,7 +497,7 @@ const offerSchema = {
             `cntry=${enc(cfg.cntry || '')}`,
             `rgn=${enc(cfg.rgn || '')}`,
             'cty=',
-            'giata=',
+            `giata=${enc(cfg.giataId || '')}`,
             'iff=',
             'ddate=',
             'rdate=',
@@ -515,7 +516,7 @@ const offerSchema = {
             `htln=${enc(cfg.hotelName || '')}`,
           ];
           const base = cfg.baseUrl || 'https://partner-app.tbe2.io/index.html';
-          ctaEl.setAttribute('href', `${base}#/hotel?${params.join('&')}`);
+          ctaEl.setAttribute('href', '/buchen/?url=' + encodeURIComponent(`${base}#/hotel?${params.join('&')}`));
         }
       }
 
