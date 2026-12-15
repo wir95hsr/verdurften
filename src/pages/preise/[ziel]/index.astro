@@ -7,6 +7,8 @@ import MonthBars from '../../../components/prices/MonthBars.astro';
 import TrendBadge from '../../../components/prices/TrendBadge.astro';
 import PriceAlertForm from '../../../components/prices/PriceAlertForm.astro';
 import ZielTafel from '../../../components/board/ZielTafel.astro';
+import OperatorTable from '../../../components/prices/OperatorTable.astro';
+import { getLatestOperatorsForRegion, getLatestSpreadForRegion, mergeOperatorRows, mergeSpreadRows } from '../../../lib/operatorPrices';
 import { travianetRegionUrl } from '../../../utils/travianet';
 import { applyEdgeCacheHeaders, getD1FromLocals, resolveTopBargainHotels } from '../../../lib/d1Catalog';
 import {
@@ -30,11 +32,15 @@ if (!dest) {
 applyEdgeCacheHeaders(Astro.response, 0, 1800);
 const dbRaw = getD1FromLocals(Astro.locals);
 const db = dbRaw as unknown as PriceDb | undefined;
-const [daily, monthly, liveHotels] = await Promise.all([
+const [daily, monthly, liveHotels, operatorRowsRaw, spreadRows] = await Promise.all([
   getDailyForRegion(db, dest.slug, 120),
   getMonthlyForRegion(db, dest.slug),
   resolveTopBargainHotels(dbRaw, { limit: 120 }),
+  getLatestOperatorsForRegion(db, dest.slug),
+  getLatestSpreadForRegion(db, dest.slug),
 ]);
+const operatorRows = mergeOperatorRows(operatorRowsRaw);
+const operatorSpread = mergeSpreadRows(spreadRows);
 const trend = buildTrends(daily)[0];
 const latest = trend?.latest;
 const cheapest = parseCheapest(latest?.cheapest_json);
@@ -184,6 +190,12 @@ const schema = [
         </a>
         <p class="mt-2 text-[11px] text-ocean-900/55">Buchung über unseren Partner specials.de. Der verbindliche Preis steht in der Buchung.</p>
       </div>
+    </section>
+  )}
+
+  {operatorRows.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+      <OperatorTable destName={dest.name} rows={operatorRows} spread={operatorSpread} />
     </section>
   )}
 

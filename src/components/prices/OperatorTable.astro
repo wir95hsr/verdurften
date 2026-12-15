@@ -1,0 +1,68 @@
+---
+import type { OperatorRow, SpreadRow } from '../../lib/operatorPrices';
+import { parseBest } from '../../lib/operatorPrices';
+import { operatorName } from '../../lib/operators';
+import { formatPrice } from '../../lib/travel';
+import { formatObservedAt } from '../../lib/priceData';
+
+interface Props {
+  destName: string;
+  rows: OperatorRow[];
+  spread?: SpreadRow;
+}
+const { destName, rows, spread } = Astro.props;
+const floor = rows[0]?.min_price ?? 0;
+const best = parseBest(spread?.best_json);
+const observedAt = rows.map((r) => r.observed_at).sort().pop();
+---
+
+{rows.length > 0 && (
+  <div class="rounded-2xl border border-ocean-900/10 bg-white p-5">
+    <h2 class="font-display text-xl font-extrabold text-ocean-900">Veranstalter-Vergleich {destName}</h2>
+    <p class="mt-1 text-sm text-ocean-900/75">
+      {rows.length} Reiseveranstalter einzeln abgefragt.
+      {spread && spread.hotels_compared > 0 && (
+        <> Bei {spread.hotels_compared} Hotels, die mehrere Veranstalter mit gleicher Verpflegung anbieten, lag der Preis im Schnitt <strong>{formatPrice(spread.avg_spread_eur)} ({String(spread.avg_spread_pct).replace('.', ',')} %)</strong> auseinander.</>
+      )}
+    </p>
+    {best && (
+      <p class="mt-2 rounded-xl bg-sand-100 p-3 text-xs text-ocean-900/80">
+        Größter Unterschied: <strong>{best.hotel}</strong> ({best.board}) kostete bei {operatorName(best.cheapCode)} {formatPrice(best.cheapPrice)}, bei {operatorName(best.dearCode)} {formatPrice(best.dearPrice)} p. P.
+      </p>
+    )}
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-[11px] uppercase tracking-wide text-ocean-900/55">
+            <th class="pb-1 pr-3">Veranstalter</th>
+            <th class="pb-1 pr-3 text-right">ab p. P.</th>
+            <th class="pb-1 pr-3 text-right">Mittel</th>
+            <th class="pb-1 pr-3 text-right">Hotels</th>
+            <th class="pb-1 text-right">am günstigsten bei</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr class="border-t border-ocean-900/10">
+              <td class="py-2 pr-3 font-bold text-ocean-900">
+                {i === 0 && '🏆 '}{operatorName(r.operator_code)} <span class="text-[10px] font-normal text-ocean-900/45">{r.operator_code}</span>
+              </td>
+              <td class="py-2 pr-3 text-right font-display font-extrabold tabular-price">
+                {formatPrice(r.min_price)}
+                {r.min_price > floor && <span class="block text-[11px] font-semibold text-coral-600">+{formatPrice(r.min_price - floor)}</span>}
+              </td>
+              <td class="py-2 pr-3 text-right tabular-price">{formatPrice(r.median_price)}</td>
+              <td class="py-2 pr-3 text-right">{r.hotel_count}</td>
+              <td class="py-2 text-right">{r.compared > 0 ? `${r.wins} von ${r.compared}` : '–'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-[11px] text-ocean-900/55">
+      „Am günstigsten bei“: bei wie vielen Hotels, die auch andere Veranstalter anbieten, dieser Veranstalter den niedrigsten Preis hatte (gleiche Verpflegung).
+      7 Nächte inkl. Flug, 2 Erwachsene, Abreise in 7 bis 45 Tagen. Quelle: specials.de.{observedAt && ` Stand ${formatObservedAt(observedAt)}.`}
+      <a href="/preise/veranstalter/" class="font-bold underline">Alle Ziele im Veranstalter-Index →</a>
+    </p>
+  </div>
+)}
