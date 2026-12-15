@@ -57,7 +57,7 @@ const pct = (n: number) => String(n).replace('.', ',');
           ? `Bei ${totalCompared} Hotels, die mehrere Veranstalter mit gleicher Verpflegung anbieten, lagen die Preise im Schnitt ${formatPrice(avgSpreadEur)} (${pct(avgSpreadPct)} %) pro Person auseinander.`
           : 'Wir fragen je Urlaubsziel bis zu 10 Reiseveranstalter einzeln ab und vergleichen die Preise für dieselben Hotels.'}
       </p>
-      {latestObserved && <p class="mt-2 text-xs text-white/60">Stand: {formatObservedAt(latestObserved)}. Quelle der Rohpreise: specials.de (Traffics-Datenpool).</p>}
+      {latestObserved && <p class="mt-2 text-xs text-white/60">Stand: {formatObservedAt(latestObserved)}. Quelle der Rohpreise: Live-Abfrage bei unserem Buchungspartner.</p>}
     </div>
   </section>
 
@@ -119,7 +119,7 @@ const pct = (n: number) => String(n).replace('.', ',');
   <section class="mx-auto max-w-3xl px-4 pb-4 pt-10 sm:px-6 lg:px-8">
     <h2 class="font-display text-xl font-extrabold text-ocean-900">Methode</h2>
     <p class="mt-2 text-sm leading-relaxed text-ocean-900/75">
-      Je Ziel fragen wir die bis zu 10 Veranstalter mit den meisten Hotels einzeln über die Such-Schnittstelle unseres Partners specials.de ab: Pauschalreise inkl. Flug ab Deutschland, 7 Nächte, 2 Erwachsene, Abreise in 7 bis 45 Tagen, günstigster Preis pro Person je Hotel.
+      Je Ziel fragen wir die bis zu 10 Veranstalter mit den meisten Hotels einzeln über die Such-Schnittstelle unseres Buchungspartners ab: Pauschalreise inkl. Flug ab Deutschland, 7 Nächte, 2 Erwachsene, Abreise in 7 bis 45 Tagen, günstigster Preis pro Person je Hotel.
       Verglichen wird ein Hotel nur, wenn mindestens zwei Veranstalter es mit derselben Verpflegung anbieten. Termin und Abflughafen können abweichen.
       „Am günstigsten“ zählt, wie oft ein Veranstalter bei diesen Hotels den niedrigsten Preis hatte. Jedes Ziel wird etwa alle 30 Stunden neu gemessen.
       Kürzel, deren Veranstalter wir nicht sicher zuordnen können, zeigen wir als Kürzel. Medien dürfen die Zahlen mit Quellenangabe „verduften.de Veranstalter-Index“ und Link verwenden.

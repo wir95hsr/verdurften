@@ -75,7 +75,7 @@ const topSummer = periodRows.find((r) => r.label.startsWith('Sommer'));
           ? `In den Sommerferien kostet die günstigste Woche im Mittel ${topSummer.median} % mehr als im günstigsten Monat desselben Ziels.`
           : 'Wir vergleichen für jedes Ziel den Preis in den Ferienmonaten mit dem günstigsten Monat. Eigene Messung, täglich aktualisiert.'}
       </p>
-      {latestObserved && <p class="mt-2 text-xs text-white/60">Stand: {formatObservedAt(latestObserved)}. Quelle der Rohpreise: specials.de.</p>}
+      {latestObserved && <p class="mt-2 text-xs text-white/60">Stand: {formatObservedAt(latestObserved)}. Quelle der Rohpreise: Live-Abfrage bei unserem Buchungspartner.</p>}
     </div>
   </section>
 

@@ -633,8 +633,7 @@ const CHILD_AGE_OPTIONS = Array.from({ length: 18 }, (_, i) => i);
 
           const targetUrl = `${base}#/${view}?${params.join('&')}`;
           const buchenUrl = '/buchen/?url=' + encodeURIComponent(targetUrl);
-          const win = window.open(buchenUrl, '_blank', 'noopener,noreferrer');
-          if (!win) window.location.href = buchenUrl;
+          window.location.href = buchenUrl;
         });
       })();
     </script>
