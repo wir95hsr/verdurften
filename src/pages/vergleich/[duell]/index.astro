@@ -1,11 +1,12 @@
 ---
+import PriceFrom from '../../../components/PriceFrom.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import HotelCard from '../../../components/HotelCard.astro';
 import PrintResultHeader from '../../../components/PrintResultHeader.astro';
 import PrintResultButton from '../../../components/PrintResultButton.astro';
 import { applyEdgeCacheHeaders } from '../../../lib/d1Catalog';
-import { SITE_URL, formatPrice, getHotelsByCountry, getHotelsByRegion } from '../../../lib/travel';
+import { SITE_URL, formatPrice, getHotelsByCountry, getHotelsByRegion, hasSourcedCountryPrice } from '../../../lib/travel';
 import { resolveComparisonTarget } from '../../../lib/travelTools';
 
 const duellParam = Astro.params.duell ?? '';
@@ -33,7 +34,7 @@ const schema = {
 
 <BaseLayout
   title={`${left.name} vs. ${right.name} — Was lohnt sich mehr? | www.verduften.de`}
-  description={`${left.name} oder ${right.name}? Direkter Vergleich von Temperaturen, Flugzeit, bester Reisezeit, Preisen ab ${formatPrice(Math.min(left.startingPrice, right.startingPrice))} & Top-Hotels.`}
+  description={`${left.name} oder ${right.name}? Direkter Vergleich von Temperaturen, Flugzeit, bester Reisezeit & Top-Hotels.`}
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
@@ -90,8 +91,8 @@ const schema = {
           </tr>
           <tr>
             <td class="px-5 py-4 font-bold text-ocean-900">Reisen ab</td>
-            <td class="px-5 py-4 font-extrabold text-coral-600">{formatPrice(left.startingPrice)} p. P.</td>
-            <td class="px-5 py-4 font-extrabold text-coral-600">{formatPrice(right.startingPrice)} p. P.</td>
+            <td class="px-5 py-4 font-extrabold text-coral-600"><PriceFrom price={left.startingPrice} sourced={hasSourcedCountryPrice({ slug: left.countrySlug, startingPrice: left.startingPrice })} suffix=" p. P." /></td>
+            <td class="px-5 py-4 font-extrabold text-coral-600"><PriceFrom price={right.startingPrice} sourced={hasSourcedCountryPrice({ slug: right.countrySlug, startingPrice: right.startingPrice })} suffix=" p. P." /></td>
           </tr>
           <tr>
             <td class="px-5 py-4 font-bold text-ocean-900">Währung</td>

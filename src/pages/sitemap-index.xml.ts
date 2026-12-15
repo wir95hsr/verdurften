@@ -7,7 +7,6 @@ const SITEMAP_TYPES = [
   'regionen',
   'orte',
   'ausfluege',
-  'erlebnisse',
   'sehenswuerdigkeiten',
   'hotels',
   'abflughaefen',

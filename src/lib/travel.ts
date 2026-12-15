@@ -699,6 +699,30 @@ export const TRAVELER_OPTIONS = [
   { value: '4', label: '2 Erw. + 2 Kinder (4 Pers.)' },
 ] as const;
 
+/**
+ * Phase 1 (Preise mit Datum): Die gebündelten "ab"-Preise stammen aus dem
+ * specials.de-Abzug in src/data/specialsLive.json (syncedAt). Beim nächsten
+ * `npm run sync:specials` + `node scripts/buildCatalog.mjs` dieses Datum mitziehen.
+ */
+export const PRICE_SNAPSHOT_AT = '2026-12-03';
+
+/** "03.12.2026" */
+export function formatPriceStand(iso: string = PRICE_SNAPSHOT_AT): string {
+  const [y, m, d] = iso.slice(0, 10).split('-');
+  return `${d}.${m}.${y}`;
+}
+
+const SOURCED_PRICE_COUNTRIES = new Set<string>(rawData.countries.map((c: { slug: string }) => c.slug));
+
+/**
+ * Nur Länder aus travelData.json haben einen belegten Preis aus dem specials.de-Abzug.
+ * Die Startpreise der worldCatalog-Länder sind feste Platzhalter ohne Quelle und
+ * werden nicht angezeigt.
+ */
+export function hasSourcedCountryPrice(country: Pick<Country, 'slug' | 'startingPrice'> | undefined | null): boolean {
+  return Boolean(country && country.startingPrice > 0 && SOURCED_PRICE_COUNTRIES.has(country.slug));
+}
+
 export function formatPrice(price: number): string {
   return new Intl.NumberFormat('de-DE', {
     style: 'currency',

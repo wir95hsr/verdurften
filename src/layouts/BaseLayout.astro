@@ -10,6 +10,8 @@ import {
   countries,
   deals,
   formatPrice,
+  formatPriceStand,
+  hasSourcedCountryPrice,
   getHotelBySlug,
   getRegionOnlyBySlug,
   getRegionsByCountry,
@@ -194,7 +196,7 @@ const escapeDeals = deals
                         <span class="truncate">
                           {country.flag} {country.name}
                         </span>
-                        <span class="shrink-0 text-[11px] font-bold text-mint-600">ab {country.startingPrice} €</span>
+                        {hasSourcedCountryPrice(country) && <span class="shrink-0 text-[11px] font-bold text-mint-600" title={`Preis p. P., Stand ${formatPriceStand()}`}>ab {country.startingPrice} € <span class="font-medium text-ocean-900/50">({formatPriceStand().slice(0, 6)})</span></span>}
                       </a>
                       <div class="mt-1.5 flex flex-wrap gap-1">
                         {countryRegions.map((reg) => (

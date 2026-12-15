@@ -1,8 +1,9 @@
 ---
+import PriceFrom from '../../components/PriceFrom.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { applyEdgeCacheHeaders } from '../../lib/d1Catalog';
-import { GERMAN_AIRPORTS, SITE_URL, countries, formatPrice } from '../../lib/travel';
+import { GERMAN_AIRPORTS, SITE_URL, countries, formatPrice, hasSourcedCountryPrice } from '../../lib/travel';
 import { parseFlightHours } from '../../lib/travelTools';
 
 applyEdgeCacheHeaders(Astro.response);
@@ -69,7 +70,7 @@ const schema = {
             <p class="mt-1 text-xs text-ocean-900/70">{c.subtitle}</p>
           </div>
           <div class="mt-4 flex items-center justify-between border-t border-sand-100 pt-3">
-            <span class="font-display text-sm font-extrabold text-ocean-950">ab {formatPrice(c.startingPrice)}</span>
+            <span class="font-display text-sm font-extrabold text-ocean-950"><PriceFrom price={c.startingPrice} sourced={hasSourcedCountryPrice(c)} /></span>
             <a href={`/ab-frankfurt/${c.slug}/`} class="fz-link rounded-xl bg-ocean-950 px-3.5 py-2 text-xs font-bold text-white hover:bg-coral-500">
               Ab Flughafen prüfen →
             </a>

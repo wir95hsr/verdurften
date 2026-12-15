@@ -1,9 +1,10 @@
 ---
+import PriceFrom from '../../components/PriceFrom.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import DealCard from '../../components/DealCard.astro';
 import NativeBookingBar from '../../components/NativeBookingBar.astro';
-import { countries, formatPrice, getEarlyBirdDeals } from '../../lib/travel';
+import { countries, formatPrice, getEarlyBirdDeals, hasSourcedCountryPrice } from '../../lib/travel';
 
 const earlyDeals = getEarlyBirdDeals();
 ---
@@ -88,7 +89,7 @@ const earlyDeals = getEarlyBirdDeals();
             href={`/urlaub/${c.slug}/`}
             class="rounded-full border border-ocean-900/10 bg-white px-4 py-2 text-xs font-bold text-ocean-900 transition hover:border-coral-500 hover:text-coral-600"
           >
-            {c.flag} {c.name} ab {formatPrice(c.startingPrice)}
+            {c.flag} {c.name}{hasSourcedCountryPrice(c) && <> <PriceFrom price={c.startingPrice} /></>}
           </a>
         ))}
       </div>

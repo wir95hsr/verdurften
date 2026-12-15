@@ -1,8 +1,9 @@
 ---
+import PriceFrom from '../../../components/PriceFrom.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { applyEdgeCacheHeaders } from '../../../lib/d1Catalog';
-import { SITE_URL, formatPrice } from '../../../lib/travel';
+import { SITE_URL, formatPrice, hasSourcedCountryPrice } from '../../../lib/travel';
 import { MONTHS_META, getWarmDestinationsForMonth } from '../../../lib/travelTools';
 
 const monthSlug = Astro.params.monat ?? '';
@@ -93,7 +94,7 @@ const schema = {
 
           <div class="mt-4 flex items-center justify-between border-t border-sand-100 pt-3">
             <span class="font-display text-sm font-extrabold text-ocean-950">
-              ab {formatPrice(item.country.startingPrice)}
+              <PriceFrom price={item.country.startingPrice} sourced={hasSourcedCountryPrice(item.country)} />
             </span>
             <a
               href={`/urlaub/${item.country.slug}/`}

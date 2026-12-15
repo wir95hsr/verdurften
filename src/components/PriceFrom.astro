@@ -1,0 +1,33 @@
+---
+/**
+ * Phase 1: "ab"-Preise nur mit Datum. Ohne belegten Preis erscheint ein Hinweis
+ * statt einer erfundenen Zahl.
+ */
+import { formatPrice, formatPriceStand } from '../lib/travel';
+
+interface Props {
+  price?: number | null;
+  /** false = Preis hat keine Quelle (z. B. Platzhalter) -> nicht anzeigen */
+  sourced?: boolean;
+  observedAt?: string;
+  suffix?: string;
+  fallback?: string;
+  stampClass?: string;
+}
+
+const {
+  price,
+  sourced = true,
+  observedAt,
+  suffix = '',
+  fallback = 'Preis live prüfen',
+  stampClass = 'opacity-70',
+} = Astro.props;
+const show = sourced && typeof price === 'number' && Number.isFinite(price) && price > 0;
+const stand = formatPriceStand(observedAt);
+---
+{show ? (
+  <>ab {formatPrice(price as number)}{suffix}<span class={`ml-1 whitespace-nowrap text-[10px] font-medium ${stampClass}`} title={`Preis pro Person, Stand ${stand}. Der aktuelle Preis wird bei Terminauswahl live ermittelt.`}>Stand {stand}</span></>
+) : (
+  <span class="text-[11px] font-semibold">{fallback}</span>
+)}
