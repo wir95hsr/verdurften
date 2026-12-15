@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import { travianetRegionUrl } from '../../../../utils/travianet';
+import { applyEdgeCacheHeaders, getD1FromLocals } from '../../../../lib/d1Catalog';
+import { formatObservedAt, getAllMonthly, parseCheapest, type PriceDb } from '../../../../lib/priceData';
+import { rankDestinationsForMonths } from '../../../../lib/priceView';
+import {
+  FEDERAL_STATES,
+  daysUntil,
+  formatMonth,
+  formatRange,
+  getPeriodByKey,
+  getStateBySlug,
+  getStateHoliday,
+  getStateHolidays,
+  isTripHoliday,
+} from '../../../../lib/schoolHolidays';
+import { SITE_URL, formatPrice } from '../../../../lib/travel';
+
+const state = getStateBySlug(Astro.params.bundesland ?? '');
+const period = getPeriodByKey(Astro.params.ferien ?? '');
+const holiday = state && period ? getStateHoliday(state, period) : undefined;
+if (!state || !period || !holiday || !isTripHoliday(holiday)) {
+  return new Response('Ferien nicht gefunden', { status: 404 });
+}
+applyEdgeCacheHeaders(Astro.response, 0, 1800);
+const db = getD1FromLocals(Astro.locals) as unknown as PriceDb | undefined;
+const monthly = await getAllMonthly(db);
+const today = new Date().toISOString().slice(0, 10);
+const ranked = rankDestinationsForMonths(monthly, holiday.months);
+
+// Ferienaufschlag: Preis im Ferienmonat gegen den günstigsten gemessenen Monat desselben Ziels
+const cheapestAnyMonth = new Map<string, { month: string; price: number }>();
+for (const row of monthly) {
+  const prev = cheapestAnyMonth.get(row.region_slug);
+  if (!prev || row.min_price < prev.price) cheapestAnyMonth.set(row.region_slug, { month: row.travel_month, price: row.min_price });
+}
+const rows = ranked.map((r) => {
+  const best = cheapestAnyMonth.get(r.dest.slug);
+  const surcharge = best && best.price > 0 && best.month !== r.month ? Math.round(((r.price - best.price) / best.price) * 100) : 0;
+  return { ...r, best, surcharge, cheapest: parseCheapest(r.cheapestJson) };
+});
+const top = rows[0];
+const latestObserved = rows.reduce((acc, r) => (r.observedAt > acc ? r.observedAt : acc), '');
+const until = daysUntil(holiday.start, today);
+const isPast = holiday.end < today;
+const monthLabel = holiday.months.map(formatMonth).join(' / ');
+const kindName = period.label.replace(/ \d{4}(\/\d{2})?$/, '');
+const sameDates = FEDERAL_STATES.filter((s) => s.slug !== state.slug)
+  .map((s) => getStateHoliday(s, period))
+  .filter((h) => h && h.start === holiday.start && h.end === holiday.end && isTripHoliday(h));
+const otherHolidays = getStateHolidays(state).filter((h) => h.period.key !== period.key && isTripHoliday(h) && h.end >= today);
+
+const title = `${period.label} ${state.name}: günstige Urlaubsziele${top ? ` ab ${formatPrice(top.price)}` : ''} | verduften.de`;
+const description = top
+  ? `${period.label} in ${state.name} (${formatRange(holiday.start, holiday.end)}): ${top.dest.name} ist gerade am günstigsten, ab ${formatPrice(top.price)} p. P. für 7 Nächte inkl. Flug. Alle Ziele im Preisvergleich, täglich gemessen.`
+  : `${period.label} in ${state.name} vom ${formatRange(holiday.start, holiday.end)}: Termine, Tage bis Ferienbeginn und günstige Urlaubsziele.`;
+
+const faqs = [
+  {
+    q: `Wann sind die ${period.label} in ${state.name}?`,
+    a: `Die ${period.label} in ${state.name} gehen vom ${formatRange(holiday.start, holiday.end)} (${holiday.days} Tage einschließlich Wochenenden).`,
+  },
+  ...(top
+    ? [
+        {
+          q: `Wohin kann man in den ${kindName} ${state.name} günstig verreisen?`,
+          a: `Bei unserer letzten Messung war ${top.dest.name} am günstigsten: ab ${formatPrice(top.price)} pro Person für 7 Nächte inklusive Flug mit Abreise im ${monthLabel}. Danach folgen ${rows.slice(1, 3).map((r) => `${r.dest.name} (ab ${formatPrice(r.price)})`).join(' und ')}.`,
+        },
+      ]
+    : []),
+];
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: `${period.label} ${state.name}: günstige Urlaubsziele`,
+    url: `${SITE_URL}${holiday.url}`,
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} noindex={rows.length === 0 || isPast}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </Fragment>
+
+  <section class="bg-ocean-950 text-white">
+    <div class="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        dark
+        items={[
+          { label: 'Startseite', href: '/' },
+          { label: 'Ferien', href: '/ferien/' },
+          { label: state.name, href: `/ferien/${state.slug}/` },
+          { label: period.label },
+        ]}
+      />
+      <div class="mt-4 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1 text-xs font-extrabold text-white">
+            🏫 {state.name} · {formatRange(holiday.start, holiday.end)}
+          </span>
+          <h1 class="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+            {period.label} {state.name}: wohin günstig?
+          </h1>
+          <p class="mt-3 text-base text-white/80 sm:text-lg">
+            {holiday.days} Tage frei.
+            {isPast ? ' Diese Ferien sind vorbei.' : until > 0 ? ` Noch ${until} Tage bis Ferienbeginn.` : ' Die Ferien laufen gerade.'}
+            {' '}Hier siehst du, welche Ziele mit Abreise im {monthLabel} gerade am günstigsten sind.
+          </p>
+        </div>
+        {top && (
+          <div class="shrink-0 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md">
+            <span class="text-xs font-semibold text-white/75">Günstigstes Ziel gerade</span>
+            <div class="mt-0.5 font-display text-2xl font-extrabold">{top.dest.flag} {top.dest.name}</div>
+            <div class="font-display text-3xl font-extrabold text-amber-300">ab {formatPrice(top.price)}<span class="text-xs font-medium text-white/75"> p. P.</span></div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+    <h2 class="font-display text-2xl font-extrabold text-ocean-900">Alle Ziele im Preisvergleich</h2>
+    <p class="mt-1 text-sm text-ocean-900/65">
+      Günstigste Pauschalreise p. P., 7 Nächte, 2 Erwachsene, inkl. Flug ab Deutschland, Abreise im {monthLabel}.
+      {latestObserved && <> Letzte Messung: {formatObservedAt(latestObserved)}.</>}
+    </p>
+    {rows.length === 0 ? (
+      <div class="mt-5 rounded-2xl border border-ocean-900/10 bg-white p-6 text-sm text-ocean-900/75">
+        Für den {monthLabel} messen wir die Preise gerade. Die ersten Werte erscheinen spätestens in zwei Tagen.
+        Bis dahin findest du die aktuellen Preise im <a href="/preise/" class="font-bold text-coral-600 hover:underline">Preis-Radar</a>.
+      </div>
+    ) : (
+      <div class="mt-5 space-y-3">
+        {rows.map((r, i) => (
+          <div class="flex flex-col gap-3 rounded-2xl border border-ocean-900/10 bg-white p-4 sm:flex-row sm:items-center">
+            <img src={r.dest.heroImage} alt="" loading="lazy" class="h-20 w-full rounded-xl object-cover sm:w-32" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
+            <div class="flex-1">
+              <div class="text-xs font-bold text-ocean-900/50">Platz {i + 1}</div>
+              <a href={r.dest.priceUrl} class="font-display text-lg font-extrabold text-ocean-900 hover:text-coral-500">{r.dest.flag} {r.dest.name}</a>
+              <div class="text-xs text-ocean-900/65">
+                {r.dest.countryName}{r.dest.flightTime && ` · Flug ${r.dest.flightTime}`} · {r.offers} Hotels gefunden · mittlerer Preis {formatPrice(r.median)}
+              </div>
+              {r.cheapest?.hotel && (
+                <div class="mt-1 text-xs text-ocean-900/60">Günstigstes Hotel: {r.cheapest.hotel}{r.cheapest.stars > 0 && ` (${r.cheapest.stars}★)`}{r.cheapest.board && `, ${r.cheapest.board}`}</div>
+              )}
+              {r.best && r.surcharge >= 5 && (
+                <div class="mt-1 text-xs font-bold text-coral-600">
+                  ↑ {r.surcharge} % teurer als im günstigsten Monat ({formatMonth(r.best.month)}, ab {formatPrice(r.best.price)})
+                </div>
+              )}
+            </div>
+            <div class="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+              <div class="font-display text-2xl font-extrabold text-ocean-900">ab {formatPrice(r.price)}</div>
+              <a
+                href={travianetRegionUrl(r.dest.slug, { ddate: holiday.start, rdate: holiday.end })}
+                rel="sponsored"
+                class="rounded-xl bg-coral-500 px-4 py-2 text-xs font-extrabold text-white hover:bg-coral-600"
+              >
+                Angebote in den Ferien
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+    <p class="mt-3 text-xs text-ocean-900/55">
+      Die Buchungslinks öffnen die Suche unseres Partners travianet mit deinen Ferienterminen. Der verbindliche Preis hängt von Termin, Abflughafen und Zimmer ab.
+      {state.airports.length > 0 && <> Flughäfen in der Nähe: {state.airports.join(', ')}.</>}
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-3xl px-4 pt-12 sm:px-6 lg:px-8">
+    <h2 class="font-display text-2xl font-extrabold text-ocean-900">Häufige Fragen</h2>
+    <div class="mt-4 space-y-3">
+      {faqs.map((f) => (
+        <details class="rounded-xl border border-ocean-900/10 bg-white p-4" open>
+          <summary class="cursor-pointer font-bold text-ocean-900">{f.q}</summary>
+          <p class="mt-2 text-sm leading-relaxed text-ocean-900/75">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-4 pt-12 sm:px-6 lg:px-8">
+    {sameDates.length > 0 && (
+      <p class="text-sm text-ocean-900/70">
+        Gleiche Ferientermine haben: {sameDates.map((h, i) => <>{i > 0 && ', '}<a href={h!.url} class="font-bold hover:text-coral-500">{h!.state.name}</a></>)}.
+      </p>
+    )}
+    {otherHolidays.length > 0 && (
+      <>
+        <h2 class="mt-6 font-display text-lg font-extrabold text-ocean-900">Weitere Ferien in {state.name}</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {otherHolidays.map((h) => (
+            <a href={h.url} class="rounded-full border border-ocean-900/10 bg-white px-3 py-1.5 text-xs font-bold text-ocean-900 hover:border-coral-400 hover:text-coral-600">{h.period.label} ({formatRange(h.start, h.end)})</a>
+          ))}
+        </div>
+      </>
+    )}
+    <p class="mt-6 text-xs text-ocean-900/55">Ferientermine: Kultusministerkonferenz und Länderbeschlüsse, ohne Gewähr. Bewegliche Ferientage fehlen.</p>
+  </section>
+</BaseLayout>

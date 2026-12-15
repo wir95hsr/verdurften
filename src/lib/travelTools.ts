@@ -1,3 +1,4 @@
+import { FEDERAL_STATES, HOLIDAY_PERIODS, formatRange as formatHolidayRange } from './schoolHolidays';
 import { countries, getAllSeoDestinations, regions, type Country, type SeoDestination } from './travel';
 
 export type BundeslandCode =
@@ -364,21 +365,19 @@ export interface SchoolHolidayEntry {
   weihnachten: string;
 }
 
-export const SCHOOL_HOLIDAYS_2027: SchoolHolidayEntry[] = [
-  { stateCode: 'BW', stateName: 'Baden-Württemberg', ostern: '22.03. – 02.04.2027', pfingsten: '18.05. – 29.05.2027', sommer: '29.07. – 11.09.2027', herbst: '02.11. – 06.11.2027', weihnachten: '23.12.2027 – 08.01.2028' },
-  { stateCode: 'BY', stateName: 'Bayern', ostern: '22.03. – 02.04.2027', pfingsten: '18.05. – 29.05.2027', sommer: '02.08. – 13.09.2027', herbst: '02.11. – 05.11.2027', weihnachten: '24.12.2027 – 07.01.2028' },
-  { stateCode: 'BE', stateName: 'Berlin', ostern: '22.03. – 02.04.2027', pfingsten: '18.05.2027', sommer: '01.07. – 14.08.2027', herbst: '11.10. – 23.10.2027', weihnachten: '23.12.2027 – 04.01.2028' },
-  { stateCode: 'BB', stateName: 'Brandenburg', ostern: '22.03. – 02.04.2027', pfingsten: '18.05.2027', sommer: '01.07. – 14.08.2027', herbst: '11.10. – 23.10.2027', weihnachten: '23.12.2027 – 04.01.2028' },
-  { stateCode: 'HB', stateName: 'Bremen', ostern: '22.03. – 03.04.2027', pfingsten: '18.05.2027', sommer: '08.07. – 18.08.2027', herbst: '18.10. – 30.10.2027', weihnachten: '23.12.2027 – 08.01.2028' },
-  { stateCode: 'HH', stateName: 'Hamburg', ostern: '01.03. – 12.03.2027', pfingsten: '18.05. – 21.05.2027', sommer: '08.07. – 18.08.2027', herbst: '18.10. – 29.10.2027', weihnachten: '23.12.2027 – 07.01.2028' },
-  { stateCode: 'HE', stateName: 'Hessen', ostern: '22.03. – 03.04.2027', pfingsten: '—', sommer: '28.06. – 06.08.2027', herbst: '04.10. – 16.10.2027', weihnachten: '23.12.2027 – 11.01.2028' },
-  { stateCode: 'MV', stateName: 'Mecklenburg-Vorpommern', ostern: '22.03. – 31.03.2027', pfingsten: '14.05. – 18.05.2027', sommer: '05.07. – 14.08.2027', herbst: '18.10. – 23.10.2027', weihnachten: '23.12.2027 – 04.01.2028' },
-  { stateCode: 'NI', stateName: 'Niedersachsen', ostern: '22.03. – 03.04.2027', pfingsten: '18.05.2027', sommer: '08.07. – 18.08.2027', herbst: '18.10. – 30.10.2027', weihnachten: '23.12.2027 – 08.01.2028' },
-  { stateCode: 'NW', stateName: 'Nordrhein-Westfalen', ostern: '22.03. – 03.04.2027', pfingsten: '18.05.2027', sommer: '19.07. – 31.08.2027', herbst: '18.10. – 30.10.2027', weihnachten: '23.12.2027 – 07.01.2028' },
-  { stateCode: 'RP', stateName: 'Rheinland-Pfalz', ostern: '22.03. – 02.04.2027', pfingsten: '—', sommer: '28.06. – 06.08.2027', herbst: '04.10. – 15.10.2027', weihnachten: '23.12.2027 – 07.01.2028' },
-  { stateCode: 'SL', stateName: 'Saarland', ostern: '22.03. – 02.04.2027', pfingsten: '—', sommer: '28.06. – 06.08.2027', herbst: '04.10. – 15.10.2027', weihnachten: '23.12.2027 – 07.01.2028' },
-  { stateCode: 'SN', stateName: 'Sachsen', ostern: '26.03. – 02.04.2027', pfingsten: '14.05. – 18.05.2027', sommer: '12.07. – 20.08.2027', herbst: '11.10. – 23.10.2027', weihnachten: '23.12.2027 – 04.01.2028' },
-  { stateCode: 'ST', stateName: 'Sachsen-Anhalt', ostern: '22.03. – 03.04.2027', pfingsten: '15.05. – 22.05.2027', sommer: '12.07. – 21.08.2027', herbst: '18.10. – 30.10.2027', weihnachten: '23.12.2027 – 05.01.2028' },
-  { stateCode: 'SH', stateName: 'Schleswig-Holstein', ostern: '30.03. – 10.04.2027', pfingsten: '07.05.2027', sommer: '12.07. – 21.08.2027', herbst: '18.10. – 30.10.2027', weihnachten: '23.12.2027 – 08.01.2028' },
-  { stateCode: 'TH', stateName: 'Thüringen', ostern: '22.03. – 03.04.2027', pfingsten: '15.05. – 18.05.2027', sommer: '12.07. – 20.08.2027', herbst: '11.10. – 23.10.2027', weihnachten: '23.12.2027 – 04.01.2028' },
-];
+// Termine aus src/lib/schoolHolidays.ts (KMK-Ferienkalender, geprüft 15.12.2026)
+function holidayLabel(code: Exclude<BundeslandCode, 'all'>, key: string): string {
+  const period = HOLIDAY_PERIODS.find((p) => p.key === key);
+  const range = period?.dates[code];
+  return range ? formatHolidayRange(range[0], range[1]) : '—';
+}
+
+export const SCHOOL_HOLIDAYS_2027: SchoolHolidayEntry[] = FEDERAL_STATES.map((st) => ({
+  stateCode: st.code,
+  stateName: st.name,
+  ostern: holidayLabel(st.code, 'osterferien-2027'),
+  pfingsten: holidayLabel(st.code, 'pfingstferien-2027'),
+  sommer: holidayLabel(st.code, 'sommerferien-2027'),
+  herbst: holidayLabel(st.code, 'herbstferien-2027'),
+  weihnachten: holidayLabel(st.code, 'weihnachtsferien-2027'),
+}));

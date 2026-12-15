@@ -1,7 +1,7 @@
 import type { SSRManifest } from 'astro';
 import { App } from 'astro/app';
 import { handle } from '@astrojs/cloudflare/handler';
-import { syncTopOffersToD1, type D1Database } from './lib/liveSync';
+import { syncMonthPricesToD1, syncTopOffersToD1, type D1Database } from './lib/liveSync';
 
 interface WorkerEnv {
   DB?: D1Database;
@@ -30,7 +30,7 @@ export function createExports(manifest: SSRManifest) {
         return await handle(manifest, app, request, env as any, context as any);
       },
       async scheduled(
-        _controller: WorkerScheduledController,
+        controller: WorkerScheduledController,
         env: WorkerEnv,
         context: WorkerExecutionContext,
       ) {
@@ -43,15 +43,27 @@ export function createExports(manifest: SSRManifest) {
           console.error(JSON.stringify({ event: 'live_sync_skipped', reason: 'DB binding missing' }));
           return;
         }
+        const db = env.DB;
         context.waitUntil(
-          syncTopOffersToD1(env.DB).catch((err) => {
-            console.error(
-              JSON.stringify({
-                event: 'live_sync_error',
-                message: err instanceof Error ? err.message : String(err),
-              }),
-            );
-          }),
+          (async () => {
+            await syncTopOffersToD1(db).catch((err) => {
+              console.error(
+                JSON.stringify({
+                  event: 'live_sync_error',
+                  message: err instanceof Error ? err.message : String(err),
+                }),
+              );
+            });
+            // Phase 2: Monatspreise (ein Reisemonat pro Lauf, rollierend)
+            await syncMonthPricesToD1(db, controller.scheduledTime || Date.now()).catch((err) => {
+              console.error(
+                JSON.stringify({
+                  event: 'price_monthly_error',
+                  message: err instanceof Error ? err.message : String(err),
+                }),
+              );
+            });
+          })(),
         );
       },
     },

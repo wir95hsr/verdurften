@@ -24,6 +24,11 @@ import {
   regions,
   siteInfo,
 } from '../lib/travel';
+import Sparkline from '../components/prices/Sparkline.astro';
+import TrendBadge from '../components/prices/TrendBadge.astro';
+import { buildTrends, formatObservedAt, getRecentDaily, type PriceDb } from '../lib/priceData';
+import { getTrackedDestination } from '../lib/priceView';
+import { FEDERAL_STATES, daysUntil, formatRange, getStateHolidays, isTripHoliday, isUpcoming } from '../lib/schoolHolidays';
 
 applyEdgeCacheHeaders(Astro.response);
 const db = getD1FromLocals(Astro.locals);
@@ -38,6 +43,17 @@ const topHotelBookingUrl = travianetHotelUrl({
   countrySlug: topHotel.countrySlug,
 });
 const topHotelHasFreshPrice = isFreshPrice(topHotel.observedAt);
+
+// Phase 2: Preis-Radar (täglich gemessene Preise aus D1)
+const radarTrends = buildTrends(await getRecentDaily(db as unknown as PriceDb | undefined, 30))
+  .filter((t) => getTrackedDestination(t.regionSlug))
+  .slice(0, 8);
+const radarObserved = radarTrends.reduce((acc, t) => (t.latest.observed_at > acc ? t.latest.observed_at : acc), '');
+const todayIso = new Date().toISOString().slice(0, 10);
+const nextHolidays = FEDERAL_STATES.map((st) => ({
+  state: st,
+  next: getStateHolidays(st).find((h) => isUpcoming(h, todayIso) && isTripHoliday(h)),
+})).filter((x) => x.next);
 
 const themeCards = [
   {
@@ -400,6 +416,67 @@ const websiteSchema = {
       </div>
     </div>
   </section>
+
+  <!-- PHASE 2: PREIS-RADAR (live gemessen) + FERIEN-PLANER -->
+  {radarTrends.length > 0 && (
+    <section id="preis-radar" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-azure-500/10 px-3 py-1 text-xs font-extrabold tracking-wide text-azure-600 uppercase">
+            📈 Preis-Radar · täglich gemessen
+          </span>
+          <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ocean-900 sm:text-4xl">
+            Was eine Woche Urlaub gerade kostet
+          </h2>
+          <p class="mt-1.5 text-sm text-ocean-900/65 sm:text-base">
+            Günstigste Pauschalreise p. P., 7 Nächte inkl. Flug, 2 Erwachsene.{radarObserved && ` Stand ${formatObservedAt(radarObserved)}.`}
+          </p>
+        </div>
+        <a href="/preise/" class="text-sm font-bold text-coral-600 hover:underline">Alle Ziele mit Preisverlauf →</a>
+      </div>
+      <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {radarTrends.map((t) => {
+          const d = getTrackedDestination(t.regionSlug)!;
+          return (
+            <a href={d.priceUrl} class="flex items-center justify-between gap-3 rounded-2xl border border-ocean-900/10 bg-white p-4 transition hover:border-azure-500/40 hover:shadow-lg">
+              <div class="min-w-0">
+                <div class="truncate text-sm font-bold text-ocean-900">{d.flag} {d.name}</div>
+                <div class="mt-0.5 font-display text-xl font-extrabold text-ocean-900">ab {formatPrice(t.latest.min_price)}</div>
+                <div class="mt-1"><TrendBadge changePercent={t.changePercent} compact /></div>
+              </div>
+              <Sparkline series={t.series} label={`Preisverlauf ${d.name}`} />
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  {nextHolidays.length > 0 && (
+    <section id="ferien-planer" class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+      <div class="rounded-3xl bg-ocean-900 p-6 text-white sm:p-8">
+        <div class="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+          <div>
+            <span class="text-xs font-extrabold tracking-wide text-coral-400 uppercase">🏫 Ferien-Planer</span>
+            <h2 class="mt-1 font-display text-2xl font-extrabold sm:text-3xl">Wohin in deinen nächsten Ferien?</h2>
+            <p class="mt-1 text-sm text-white/70">Wähle dein Bundesland und sieh, welche Ziele in deinen Ferien gerade am günstigsten sind.</p>
+          </div>
+          <a href="/ferien/" class="text-sm font-bold text-coral-400 hover:underline">Alle Ferientermine →</a>
+        </div>
+        <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+          {nextHolidays.map(({ state, next }) => {
+            const days = daysUntil(next!.start, todayIso);
+            return (
+              <a href={next!.url} class="rounded-xl bg-white/10 px-3 py-2 transition hover:bg-white/20" title={`${next!.period.label}: ${formatRange(next!.start, next!.end)}`}>
+                <div class="truncate text-xs font-bold">{state.name}</div>
+                <div class="text-[11px] text-white/65">{days > 0 ? `in ${days} Tagen` : 'jetzt'}</div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
 
   <!-- (Klimaleiste entfernt gemäß Entscheidung 4: keine unbelegten numerischen Klimawerte) -->
 

@@ -6,6 +6,15 @@ import {
   computeHotelBargainScore,
   isTopBargainHotel,
 } from './dealFilter';
+import {
+  dailyUpsertSql,
+  ensurePriceTables,
+  monthForRun,
+  monthlyUpsertSql,
+  monthWindow,
+  summarizeOffers,
+  type OfferLike,
+} from './priceData';
 
 export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -25,7 +34,7 @@ interface RegionTarget {
   regionSlug: string;
 }
 
-const SYNC_REGIONS: RegionTarget[] = [
+export const SYNC_REGIONS: RegionTarget[] = [
   { regionId: '133', countrySlug: 'spanien', regionSlug: 'mallorca' },
   { regionId: '127', countrySlug: 'spanien', regionSlug: 'kanaren' },
   { regionId: '128', countrySlug: 'spanien', regionSlug: 'kanaren' },
@@ -52,7 +61,7 @@ const MAX_TOP_BARGAINS = 120;
 const FETCH_BATCH_SIZE = 5;
 const LIVE_CITY_MARKER = '__live__';
 
-interface RawSpecialsOffer {
+interface RawSpecialsOffer extends OfferLike {
   giata_id?: string | number;
   hotel_name?: string;
   price_adult?: string | number;
@@ -64,6 +73,8 @@ interface RawSpecialsOffer {
   board_name?: string;
   lodging_name?: string;
   picture_url?: string;
+  from?: string;
+  to?: string;
 }
 
 function slugify(input: string): string {
@@ -136,6 +147,8 @@ export async function syncTopOffersToD1(db: D1Database): Promise<SyncResult> {
   const minPriceByCountry = new Map<string, number>();
   let regionsFetched = 0;
   let regionsFailed = 0;
+  // Phase 2: alle Angebote je Ziel (nicht nur Top-Schnäppchen) für den Preisverlauf
+  const allOffersBySlug = new Map<string, { countrySlug: string; offers: RawSpecialsOffer[] }>();
 
   for (let i = 0; i < SYNC_REGIONS.length; i += FETCH_BATCH_SIZE) {
     const batch = SYNC_REGIONS.slice(i, i + FETCH_BATCH_SIZE);
@@ -148,6 +161,9 @@ export async function syncTopOffersToD1(db: D1Database): Promise<SyncResult> {
       }
       regionsFetched += 1;
       const { reg, offers } = item.value;
+      const bucket = allOffersBySlug.get(reg.regionSlug) ?? { countrySlug: reg.countrySlug, offers: [] };
+      bucket.offers.push(...offers);
+      allOffersBySlug.set(reg.regionSlug, bucket);
 
       const validPrices = offers
         .map((o) => Math.round(Number(o.price_adult) || 0))
@@ -252,6 +268,36 @@ export async function syncTopOffersToD1(db: D1Database): Promise<SyncResult> {
     .slice(0, MAX_TOP_BARGAINS)
     .map((entry) => entry.hotel);
 
+  // Phase 2: Tageswert je Ziel speichern (auch wenn keine Top-Schnäppchen dabei sind)
+  try {
+    await ensurePriceTables(db);
+    const dailyStatements: D1PreparedStatement[] = [];
+    for (const [slug, { countrySlug, offers }] of allOffersBySlug) {
+      const summary = summarizeOffers(offers);
+      if (!summary) continue;
+      dailyStatements.push(
+        db
+          .prepare(dailyUpsertSql())
+          .bind(
+            todayIso,
+            slug,
+            countrySlug,
+            summary.min,
+            summary.median,
+            summary.count,
+            summary.cheapest ? JSON.stringify(summary.cheapest) : null,
+            observedAt,
+          ),
+      );
+    }
+    if (dailyStatements.length > 0) await db.batch(dailyStatements);
+    console.log(JSON.stringify({ event: 'price_daily_saved', regions: dailyStatements.length, day: todayIso }));
+  } catch (err) {
+    console.error(
+      JSON.stringify({ event: 'price_daily_error', message: err instanceof Error ? err.message : String(err) }),
+    );
+  }
+
   if (topBargains.length === 0) {
     console.warn('[liveSync] No qualifying top offers found; keeping existing D1 data.');
     return {
@@ -315,4 +361,75 @@ export async function syncTopOffersToD1(db: D1Database): Promise<SyncResult> {
     regionsFailed,
     updatedAt: new Date().toISOString(),
   };
+}
+
+function parseGermanDate(value: string | undefined): string | undefined {
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(value || '').trim());
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : undefined;
+}
+
+export interface MonthSyncResult {
+  month: string;
+  regionsSaved: number;
+  regionsFailed: number;
+}
+
+/**
+ * Phase 2: Preise je Reisemonat. Pro Cron-Lauf wird ein Monat für alle Ziele abgefragt
+ * (rollierend über die nächsten Monate, siehe monthForRun). Nur Angebote mit Abreise
+ * im jeweiligen Monat zählen.
+ */
+export async function syncMonthPricesToD1(db: D1Database, scheduledTime: number): Promise<MonthSyncResult> {
+  const month = monthForRun(scheduledTime);
+  const window = monthWindow(month);
+  if (!window) return { month, regionsSaved: 0, regionsFailed: 0 };
+  await ensurePriceTables(db);
+
+  const observedAt = new Date().toISOString();
+  const offersBySlug = new Map<string, { countrySlug: string; offers: RawSpecialsOffer[] }>();
+  let regionsFailed = 0;
+
+  for (let i = 0; i < SYNC_REGIONS.length; i += FETCH_BATCH_SIZE) {
+    const batch = SYNC_REGIONS.slice(i, i + FETCH_BATCH_SIZE);
+    const settled = await Promise.allSettled(batch.map((reg) => fetchRegionOffers(reg, window.from, window.to)));
+    for (const item of settled) {
+      if (item.status !== 'fulfilled') {
+        regionsFailed += 1;
+        continue;
+      }
+      const { reg, offers } = item.value;
+      const inMonth = offers.filter((o) => {
+        const dep = parseGermanDate(o.from);
+        return !dep || dep.startsWith(month);
+      });
+      const bucket = offersBySlug.get(reg.regionSlug) ?? { countrySlug: reg.countrySlug, offers: [] };
+      bucket.offers.push(...inMonth);
+      offersBySlug.set(reg.regionSlug, bucket);
+    }
+  }
+
+  const statements: D1PreparedStatement[] = [];
+  for (const [slug, { countrySlug, offers }] of offersBySlug) {
+    const summary = summarizeOffers(offers);
+    if (!summary) continue;
+    statements.push(
+      db
+        .prepare(monthlyUpsertSql())
+        .bind(
+          month,
+          slug,
+          countrySlug,
+          summary.min,
+          summary.median,
+          summary.count,
+          summary.cheapest ? JSON.stringify(summary.cheapest) : null,
+          observedAt,
+        ),
+    );
+  }
+  if (statements.length > 0) await db.batch(statements);
+
+  const result = { month, regionsSaved: statements.length, regionsFailed };
+  console.log(JSON.stringify({ event: 'price_monthly_saved', ...result }));
+  return result;
 }

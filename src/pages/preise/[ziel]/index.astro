@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import HotelCard from '../../../components/HotelCard.astro';
+import PriceLineChart from '../../../components/prices/PriceLineChart.astro';
+import MonthBars from '../../../components/prices/MonthBars.astro';
+import TrendBadge from '../../../components/prices/TrendBadge.astro';
+import { travianetRegionUrl } from '../../../utils/travianet';
+import { applyEdgeCacheHeaders, getD1FromLocals, resolveTopBargainHotels } from '../../../lib/d1Catalog';
+import {
+  PRICE_TRACKING_SINCE,
+  buildTrends,
+  formatObservedAt,
+  getDailyForRegion,
+  getMonthlyForRegion,
+  parseCheapest,
+  type PriceDb,
+} from '../../../lib/priceData';
+import { TRACKED_DESTINATIONS, getTrackedDestination } from '../../../lib/priceView';
+import { FEDERAL_STATES, formatIsoDate, formatMonth, getStateHoliday, HOLIDAY_PERIODS } from '../../../lib/schoolHolidays';
+import { SITE_URL, formatPrice } from '../../../lib/travel';
+
+const dest = getTrackedDestination(Astro.params.ziel ?? '');
+if (!dest) {
+  return new Response('Ziel nicht gefunden', { status: 404 });
+}
+applyEdgeCacheHeaders(Astro.response, 0, 1800);
+const dbRaw = getD1FromLocals(Astro.locals);
+const db = dbRaw as unknown as PriceDb | undefined;
+const [daily, monthly, liveHotels] = await Promise.all([
+  getDailyForRegion(db, dest.slug, 120),
+  getMonthlyForRegion(db, dest.slug),
+  resolveTopBargainHotels(dbRaw, { limit: 120 }),
+]);
+const trend = buildTrends(daily)[0];
+const latest = trend?.latest;
+const cheapest = parseCheapest(latest?.cheapest_json);
+const months = monthly.map((m) => ({ month: m.travel_month, price: m.min_price }));
+const cheapestMonth = monthly.length > 0 ? monthly.reduce((a, b) => (b.min_price < a.min_price ? b : a)) : undefined;
+const priciestMonth = monthly.length > 0 ? monthly.reduce((a, b) => (b.min_price > a.min_price ? b : a)) : undefined;
+const hotels = (liveHotels ?? []).filter((h) => h.regionSlug === dest.slug).slice(0, 6);
+const others = TRACKED_DESTINATIONS.filter((d) => d.slug !== dest.slug);
+
+// Welche Ferien fallen in den günstigsten Monat?
+const holidaysInCheapest = cheapestMonth
+  ? HOLIDAY_PERIODS.flatMap((p) =>
+      FEDERAL_STATES.map((s) => getStateHoliday(s, p)).filter(
+        (h) => h && h.days >= 5 && h.months.includes(cheapestMonth.travel_month),
+      ),
+    )
+  : [];
+const holidayNames = Array.from(new Set(holidaysInCheapest.map((h) => h!.period.label)));
+
+const hasData = Boolean(latest);
+const title = `${dest.name} Preise: Was kostet eine Pauschalreise gerade? | verduften.de`;
+const description = hasData
+  ? `${dest.name} Pauschalreise aktuell ab ${formatPrice(latest!.min_price)} p. P. (7 Nächte inkl. Flug, Stand ${formatIsoDate(latest!.day)}). Preisverlauf, Trend und günstigster Reisemonat, täglich aktualisiert.`
+  : `Preisverlauf für Pauschalreisen nach ${dest.name}: täglich gemessen, mit Trend und günstigstem Reisemonat.`;
+
+const faqs = hasData
+  ? [
+      {
+        q: `Was kostet eine Woche ${dest.name} gerade?`,
+        a: `Die günstigste Pauschalreise nach ${dest.name} kostete bei unserer letzten Messung (${formatObservedAt(latest!.observed_at)}) ${formatPrice(latest!.min_price)} pro Person für 7 Nächte inklusive Flug bei 2 Erwachsenen. Der mittlere Preis aller ${latest!.offer_count} gefundenen Hotels lag bei ${formatPrice(latest!.median_price)}.`,
+      },
+      ...(cheapestMonth
+        ? [
+            {
+              q: `Wann ist ${dest.name} am günstigsten?`,
+              a: `Von den nächsten Monaten ist laut unseren Messungen ${formatMonth(cheapestMonth.travel_month)} am günstigsten (ab ${formatPrice(cheapestMonth.min_price)} p. P.)${priciestMonth && priciestMonth.travel_month !== cheapestMonth.travel_month ? `, am teuersten ist ${formatMonth(priciestMonth.travel_month)} (ab ${formatPrice(priciestMonth.min_price)})` : ''}.`,
+            },
+          ]
+        : []),
+    ]
+  : [];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: `${dest.name}: Preisverlauf für Pauschalreisen`,
+    url: `${SITE_URL}${dest.priceUrl}`,
+    description,
+  },
+  ...(faqs.length > 0
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+        },
+      ]
+    : []),
+];
+---
+
+<BaseLayout title={title} description={description} ogImage={dest.heroImage} noindex={!hasData}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </Fragment>
+
+  <section class="relative overflow-hidden bg-ocean-950 text-white">
+    <img src={dest.heroImage} alt={`Urlaub ${dest.name}`} class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" onerror="this.onerror=null;this.src='/images/mallorca.jpg';" />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/70 to-ocean-950/50" />
+    <div class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        dark
+        items={[
+          { label: 'Startseite', href: '/' },
+          { label: 'Preis-Radar', href: '/preise/' },
+          { label: dest.name },
+        ]}
+      />
+      <div class="mt-4 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-azure-500 px-3.5 py-1 text-xs font-extrabold text-white">
+            📈 Preisverlauf {dest.flag} {dest.name}
+          </span>
+          <h1 class="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+            Was kostet {dest.name} gerade?
+          </h1>
+          <p class="mt-3 text-base text-white/80 sm:text-lg">
+            Günstigster Preis für eine Woche Pauschalurlaub, mehrmals täglich gemessen. Mit Trend und dem günstigsten Reisemonat.
+          </p>
+        </div>
+        {hasData && (
+          <div class="shrink-0 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md">
+            <span class="text-xs font-semibold text-white/75">Günstigste Woche gerade</span>
+            <div class="mt-0.5 font-display text-4xl font-extrabold text-amber-300">
+              {formatPrice(latest!.min_price)}<span class="text-xs font-medium text-white/75"> p. P.</span>
+            </div>
+            <div class="mt-1 flex items-center gap-2 text-xs text-white/80">
+              <TrendBadge changePercent={trend?.changePercent} compact /> zur Vorwoche
+            </div>
+            <span class="mt-1 block text-[11px] text-white/60">Stand {formatObservedAt(latest!.observed_at)}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {!hasData && (
+    <section class="mx-auto max-w-3xl px-4 pt-12 sm:px-6 lg:px-8">
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-6 text-sm text-ocean-900/80">
+        <p class="font-bold text-ocean-900">Für {dest.name} liegt noch keine Messung vor.</p>
+        <p class="mt-2">Die Aufzeichnung läuft seit dem {formatIsoDate(PRICE_TRACKING_SINCE)}; die ersten Werte erscheinen nach der nächsten Messung.</p>
+      </div>
+    </section>
+  )}
+
+  {hasData && (
+    <section class="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 pt-12 sm:px-6 lg:grid-cols-3 lg:px-8">
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-5 lg:col-span-2">
+        <h2 class="font-display text-xl font-extrabold text-ocean-900">Preisverlauf: günstigste Woche {dest.name}</h2>
+        <p class="mt-1 text-xs text-ocean-900/60">
+          Je Tag der günstigste Preis p. P. (7 Nächte, 2 Erwachsene, inkl. Flug, Abreise in 7 bis 45 Tagen). Aufgezeichnet seit {formatIsoDate(trend!.series[0].day)}.
+        </p>
+        <div class="mt-4"><PriceLineChart series={trend!.series} title={`Preisverlauf ${dest.name}`} /></div>
+      </div>
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-5">
+        <h2 class="font-display text-xl font-extrabold text-ocean-900">Heute gemessen</h2>
+        <dl class="mt-3 space-y-3 text-sm">
+          <div class="flex justify-between gap-3"><dt class="text-ocean-900/65">Günstigster Preis</dt><dd class="font-bold">{formatPrice(latest!.min_price)}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-ocean-900/65">Mittlerer Preis</dt><dd class="font-bold">{formatPrice(latest!.median_price)}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-ocean-900/65">Hotels gefunden</dt><dd class="font-bold">{latest!.offer_count}</dd></div>
+          {dest.flightTime && <div class="flex justify-between gap-3"><dt class="text-ocean-900/65">Flugzeit</dt><dd class="font-bold">{dest.flightTime}</dd></div>}
+        </dl>
+        {cheapest && (
+          <div class="mt-4 rounded-xl bg-sand-100 p-3 text-xs text-ocean-900/80">
+            <div class="font-bold text-ocean-900">Günstigstes Angebot</div>
+            <div class="mt-1">{cheapest.hotel}{cheapest.stars > 0 && ` (${cheapest.stars}★)`}{cheapest.city && `, ${cheapest.city}`}</div>
+            <div>{[cheapest.board, cheapest.from && cheapest.to ? `${cheapest.from} – ${cheapest.to}` : '', cheapest.recommendation ? `${cheapest.recommendation} % Weiterempfehlung` : ''].filter(Boolean).join(' · ')}</div>
+          </div>
+        )}
+        <a href={travianetRegionUrl(dest.slug)} class="mt-4 flex w-full items-center justify-center rounded-xl bg-coral-500 px-4 py-3 text-sm font-extrabold text-white hover:bg-coral-600" rel="sponsored">
+          Termine & Preise für {dest.name} prüfen
+        </a>
+        <p class="mt-2 text-[11px] text-ocean-900/55">Buchung über unseren Partner travianet. Der verbindliche Preis steht in der Buchung.</p>
+      </div>
+    </section>
+  )}
+
+  {months.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+      <div class="rounded-2xl border border-ocean-900/10 bg-white p-5">
+        <h2 class="font-display text-xl font-extrabold text-ocean-900">Günstigster Reisemonat für {dest.name}</h2>
+        {cheapestMonth && (
+          <p class="mt-1 text-sm text-ocean-900/75">
+            Am günstigsten ist gerade <strong>{formatMonth(cheapestMonth.travel_month)}</strong> mit ab {formatPrice(cheapestMonth.min_price)} p. P.
+            {holidayNames.length > 0 && <> In diesen Monat fallen: {holidayNames.join(', ')}.</>}
+          </p>
+        )}
+        <div class="mt-4"><MonthBars months={months} title={`Preise nach Reisemonat ${dest.name}`} /></div>
+        <p class="mt-2 text-xs text-ocean-900/55">Günstigster Preis p. P. mit Abreise im jeweiligen Monat, 7 Nächte inkl. Flug. Jeder Monat wird etwa alle 1,5 Tage neu gemessen.</p>
+      </div>
+    </section>
+  )}
+
+  {hotels.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+      <h2 class="font-display text-2xl font-extrabold text-ocean-900">Top-bewertete Schnäppchen in {dest.name}</h2>
+      <div class="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {hotels.map((h) => <HotelCard hotel={h} />)}
+      </div>
+    </section>
+  )}
+
+  {faqs.length > 0 && (
+    <section class="mx-auto max-w-3xl px-4 pt-12 sm:px-6 lg:px-8">
+      <h2 class="font-display text-2xl font-extrabold text-ocean-900">Häufige Fragen</h2>
+      <div class="mt-4 space-y-3">
+        {faqs.map((f) => (
+          <details class="rounded-xl border border-ocean-900/10 bg-white p-4" open>
+            <summary class="cursor-pointer font-bold text-ocean-900">{f.q}</summary>
+            <p class="mt-2 text-sm leading-relaxed text-ocean-900/75">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="mx-auto max-w-7xl px-4 pb-4 pt-12 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap gap-2 text-sm">
+      <a href={dest.url} class="rounded-full bg-ocean-900 px-4 py-2 font-bold text-white hover:bg-ocean-800">Alles über {dest.name} →</a>
+      <a href="/ferien/" class="rounded-full bg-sand-200 px-4 py-2 font-bold text-ocean-900 hover:bg-sand-100">Günstig in den Schulferien →</a>
+    </div>
+    <h2 class="mt-10 font-display text-lg font-extrabold text-ocean-900">Preise anderer Ziele</h2>
+    <div class="mt-3 flex flex-wrap gap-2">
+      {others.map((d) => (
+        <a href={d.priceUrl} class="rounded-full border border-ocean-900/10 bg-white px-3 py-1.5 text-xs font-bold text-ocean-900 hover:border-coral-400 hover:text-coral-600">{d.flag} {d.name}</a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

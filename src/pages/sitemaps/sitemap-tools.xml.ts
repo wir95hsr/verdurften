@@ -2,9 +2,20 @@ import type { APIRoute } from 'astro';
 import { buildUrlsetXml } from '../../lib/sitemaps';
 import { SITE_URL } from '../../lib/travel';
 import { CURATED_COMPARISONS } from '../../lib/travelTools';
+import { TRACKED_DESTINATIONS } from '../../lib/priceView';
+import { FEDERAL_STATES, getAllTripHolidayPages } from '../../lib/schoolHolidays';
 
 export const GET: APIRoute = () => {
+  const today = new Date().toISOString().slice(0, 10);
   const urls = [
+    // Phase 2: Preis-Radar und Ferien-Seiten
+    `${SITE_URL}/preise/`,
+    ...TRACKED_DESTINATIONS.map((d) => `${SITE_URL}${d.priceUrl}`),
+    `${SITE_URL}/ferien/`,
+    ...FEDERAL_STATES.map((s) => `${SITE_URL}/ferien/${s.slug}/`),
+    ...getAllTripHolidayPages()
+      .filter((h) => h.end >= today)
+      .map((h) => `${SITE_URL}${h.url}`),
     `${SITE_URL}/reise-tools/`,
     `${SITE_URL}/widget/`,
     `${SITE_URL}/brueckentage/`,

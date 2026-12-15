@@ -22,6 +22,9 @@ import {
   getHotelsByRegion,
   getRegionsByCountry,
 } from '../../../../lib/travel';
+import TrendBadge from '../../../../components/prices/TrendBadge.astro';
+import { buildTrends, formatObservedAt, getDailyForRegion, type PriceDb } from '../../../../lib/priceData';
+import { getTrackedDestination } from '../../../../lib/priceView';
 
 const db = getD1FromLocals(Astro.locals);
 const country = await resolveCountry(Astro.params.land ?? '', db);
@@ -42,6 +45,12 @@ const lowestPrice = regionHotels.length > 0
   : regionDeals.length > 0
     ? Math.min(...regionDeals.map((d) => d.price))
     : country.startingPrice;
+
+// Phase 2: live gemessener Preis (D1), falls das Ziel im Preis-Radar ist
+const tracked = getTrackedDestination(region.slug);
+const liveTrend = tracked
+  ? buildTrends(await getDailyForRegion(db as unknown as PriceDb | undefined, region.slug, 30))[0]
+  : undefined;
 
 const regionSchema = {
   '@context': 'https://schema.org',
@@ -105,6 +114,19 @@ const regionSchema = {
           </p>
         </div>
 
+        {liveTrend && tracked ? (
+          <a href={tracked.priceUrl} class="block shrink-0 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md transition hover:bg-white/15">
+            <span class="text-xs font-semibold text-white/75">Günstigste Woche {region.name} gerade</span>
+            <div class="mt-0.5 font-display text-3xl font-extrabold text-amber-300 tabular-price">
+              ab {formatPrice(liveTrend.latest.min_price)}
+              <span class="text-xs font-medium text-white/75"> p. P. inkl. Flug</span>
+            </div>
+            <span class="mt-1 flex items-center gap-2 text-xs text-white/80">
+              <TrendBadge changePercent={liveTrend.changePercent} compact /> Stand {formatObservedAt(liveTrend.latest.observed_at)}
+            </span>
+            <span class="mt-1 block text-xs font-bold text-white/90 underline">Preisverlauf ansehen →</span>
+          </a>
+        ) : (
         <div class="shrink-0 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md">
           <span class="text-xs font-semibold text-white/75">Bester {region.name}-Deal</span>
           <div class="mt-0.5 font-display text-3xl font-extrabold text-amber-300 tabular-price">
@@ -115,6 +137,7 @@ const regionSchema = {
             ☀️ {region.avgTemp} · ✈️ {region.flightTime} · 📅 {region.bestMonths}
           </span>
         </div>
+        )}
       </div>
     </div>
   </section>

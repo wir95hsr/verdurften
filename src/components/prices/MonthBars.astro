@@ -1,0 +1,64 @@
+---
+/** Günstigster Preis je Reisemonat als Säulen. Der günstigste Monat ist hervorgehoben und beschriftet. */
+import { formatPrice } from '../../lib/travel';
+import { formatMonth } from '../../lib/schoolHolidays';
+
+interface Props {
+  months: { month: string; price: number }[];
+  title?: string;
+}
+const { months, title = 'Preise nach Reisemonat' } = Astro.props;
+const W = 640;
+const H = 220;
+const left = 8;
+const right = 8;
+const top = 26;
+const bottom = 30;
+const max = Math.max(...months.map((m) => m.price), 1);
+const minPrice = Math.min(...months.map((m) => m.price));
+const slot = (W - left - right) / Math.max(months.length, 1);
+const barW = Math.min(44, slot - 6);
+const short = (key: string) => formatMonth(key).slice(0, 3) + ' ' + key.slice(2, 4);
+const r = 4;
+function barPath(x0: number, y0: number, w: number, h: number): string {
+  const rr = Math.min(r, h, w / 2);
+  const yb = y0 + h;
+  return `M${x0},${yb} L${x0},${y0 + rr} Q${x0},${y0} ${x0 + rr},${y0} L${x0 + w - rr},${y0} Q${x0 + w},${y0} ${x0 + w},${y0 + rr} L${x0 + w},${yb} Z`;
+}
+---
+{months.length > 0 && (
+  <figure class="w-full">
+    <svg viewBox={`0 0 ${W} ${H}`} class="h-auto w-full" role="img" aria-label={title}>
+      <line x1={left} x2={W - right} y1={H - bottom} y2={H - bottom} stroke="#0b192c" stroke-opacity="0.15" />
+      {months.map((m, i) => {
+        const h = Math.max(2, (m.price / max) * (H - top - bottom));
+        const cx = left + slot * i + slot / 2;
+        const isMin = m.price === minPrice;
+        return (
+          <g>
+            <path d={barPath(cx - barW / 2, H - bottom - h, barW, h)} fill={isMin ? '#0284c7' : '#7cc4e8'}>
+              <title>{formatMonth(m.month)}: ab {formatPrice(m.price)} p. P.</title>
+            </path>
+            {isMin && (
+              <text x={cx} y={H - bottom - h - 8} text-anchor="middle" font-size="12" font-weight="700" fill="#0b192c">
+                {formatPrice(m.price)}
+              </text>
+            )}
+            <text x={cx} y={H - 10} text-anchor="middle" font-size="11" fill="#0b192c" fill-opacity="0.6">{short(m.month)}</text>
+          </g>
+        );
+      })}
+    </svg>
+    <details class="mt-2 text-xs text-ocean-900/70">
+      <summary class="cursor-pointer font-bold text-ocean-900/80">Werte als Tabelle</summary>
+      <table class="mt-2 w-full max-w-sm text-left">
+        <thead><tr><th class="py-1 pr-4">Reisemonat</th><th class="py-1">Günstigster Preis p. P.</th></tr></thead>
+        <tbody>
+          {months.map((m) => (
+            <tr class="border-t border-ocean-900/5"><td class="py-1 pr-4">{formatMonth(m.month)}</td><td class="py-1">{formatPrice(m.price)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  </figure>
+)}
