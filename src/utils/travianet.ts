@@ -1,13 +1,28 @@
 import data from '../data/travianetData.json';
+import {
+  LEGACY_ID_MAP,
+  SPECIALS_AGENT_ID,
+  SPECIALS_START_URL,
+  giataIdForHotelName,
+  specialsRegionIdForCountry,
+  specialsRegionIdForRegion,
+  specialsUrl,
+  toSpecialsBoard,
+  type SpecialsProduct,
+} from './specials';
 
 /**
- * Zentraler Link- & Buchungsstrecken-Builder für verduften.de (Agentur-ID A-30562-0).
- * Um später auf eine eigene Buchungs-Subdomain (z. B. 'https://buchen.verduften.de/') umzustellen,
- * genügt die Anpassung der zentralen Konstante TRAVIANET_BASE_URL.
+ * Zentraler Link-Builder für Buchungen auf verduften.de.
+ * Seit Dezember 2026 laufen alle Buchungen über specials.de (Partner-ID 993296) per Deeplink,
+ * ohne iFrame. Die Funktionsnamen (travianet…) bleiben aus Kompatibilitätsgründen bestehen,
+ * die Parameter der alten Buchungsstrecke werden in specials-Parameter übersetzt (siehe ./specials.ts).
  */
-export const TRAVIANET_BASE_URL = 'https://partner-app.tbe2.io/index.html';
-export const TRAVIANET_AFFILIATE_ID = 'A-30562-0';
-export const TRAVIANET_START_URL = `${TRAVIANET_BASE_URL}#/region?ngn=package&pid=${TRAVIANET_AFFILIATE_ID}`;
+export const TRAVIANET_BASE_URL = SPECIALS_START_URL;
+export const TRAVIANET_AFFILIATE_ID = SPECIALS_AGENT_ID;
+export const TRAVIANET_START_URL = SPECIALS_START_URL;
+
+/** specials.de hat keine Kreuzfahrten: Kreuzfahrt-Suche des Partners CruiseCompass (neuer Tab, kein iFrame). */
+export const CRUISE_URL = 'https://www.travialinks.de/link/A-30562-0/A/cruisecompass';
 
 export interface TravianetAirport {
   code: string;
@@ -32,9 +47,15 @@ export type TravianetSite =
 
 /** Einstiegsseite einer Sparte über die zentrale Partner-Buchungs-URL. */
 export function travianetSiteUrl(site: TravianetSite | '' = ''): string {
+  if (site === 'mw') return specialsUrl({ product: 'car' });
+  if (site === 'kf') return CRUISE_URL;
   const ngn: 'package' | 'flight' | 'hotel' =
-    site === 'hotels' ? 'hotel' : site === 'charter' || site === 'linienflug' ? 'flight' : 'package';
-  return travianetBookingUrl({ view: 'region', ngn });
+    site === 'hotels' || site === 'fewo'
+      ? 'hotel'
+      : site === 'charter' || site === 'linienflug'
+        ? 'flight'
+        : 'package';
+  return travianetBookingUrl({ view: 'region', ngn, ...(site === 'lastminute' ? { ddate: 3, rdate: 21 } : {}) });
 }
 
 export interface TravianetBookingParams {
@@ -69,48 +90,38 @@ export interface TravianetBookingParams {
   /** Reisende: z. B. 2 oder "2,5,8" (Erwachsene, Kindesalter) */
   trvlr?: string | number;
   adults?: number;
+  /** specials-Region (hat Vorrang vor cntry/rgn) */
+  regionId?: string;
+  /** GIATA-ID des Hotels */
+  giataId?: string;
 }
 
-function formatDateParam(v: number | string | undefined): string {
-  if (v === undefined || String(v).trim() === '') return '';
-  const raw = String(v).trim();
-  if (/^\d{1,3}$/.test(raw)) {
-    return new Date(Date.now() + Number(raw) * 86400000).toISOString().split('T')[0];
-  }
-  return raw;
-}
-
-/** Baut die parametrisierte Deep-Link-URL der Buchungsstrecke (partner-app.tbe2.io). */
+/** Baut den specials.de-Deeplink aus den (alten) Buchungsparametern. */
 export function travianetBookingUrl(p: TravianetBookingParams = {}): string {
-  const view = p.view ?? (p.rgn || p.htln ? 'hotel' : 'region');
-  const enc = (v: string | number | undefined) =>
-    v === undefined ? '' : encodeURIComponent(String(v).trim()).replace(/%2C/g, ',');
-  const trvlr = p.trvlr ?? (p.adults && p.adults > 0 ? p.adults : 2);
-  const params = [
-    `ngn=${enc(p.ngn ?? 'package')}`,
-    `pid=${enc(TRAVIANET_AFFILIATE_ID)}`,
-    `cntry=${enc(p.cntry ?? '')}`,
-    `rgn=${enc(p.rgn ?? '')}`,
-    `cty=`,
-    `giata=`,
-    `iff=`,
-    `ddate=${enc(formatDateParam(p.ddate))}`,
-    `rdate=${enc(formatDateParam(p.rdate))}`,
-    `dur=${enc(p.dur ?? '')}`,
-    `attr=${enc(p.attr ?? '')}`,
-    `trvlr=${enc(trvlr)}`,
-    `room=${enc(p.room ?? '')}`,
-    `meal=${enc(p.meal ?? '')}`,
-    `prtr=${enc(p.prtr ?? '')}`,
-    `dep=${enc(p.dep ?? '')}`,
-    `cat=${enc(p.cat ?? 0)}`,
-    `rtng=0`,
-    `rtnga=0`,
-    `rcmnd=0`,
-    `htl=`,
-    `htln=${enc(p.htln ?? '')}`,
-  ];
-  return `${TRAVIANET_BASE_URL}#/${view}?${params.join('&')}`;
+  const product: SpecialsProduct = p.ngn === 'hotel' ? 'hotel' : p.ngn === 'flight' ? 'flight' : 'package';
+  const regionId =
+    p.regionId ||
+    (p.rgn ? LEGACY_ID_MAP.region[String(p.rgn)] : undefined) ||
+    (p.cntry ? LEGACY_ID_MAP.country[String(p.cntry)] : undefined);
+  const giataId = p.giataId || giataIdForHotelName(p.htln);
+  const trvlr = String(p.trvlr ?? (p.adults && p.adults > 0 ? p.adults : 2));
+  const [adultsRaw, ...childAges] = trvlr.split(',').map((x) => x.trim()).filter(Boolean);
+  const maxPrice = p.price ? String(p.price).split(',').pop() : undefined;
+  return specialsUrl({
+    product,
+    regionId,
+    giataId,
+    hotelName: giataId ? undefined : p.htln,
+    departures: p.dep,
+    from: p.ddate,
+    to: p.rdate,
+    duration: p.dur,
+    adults: Number(adultsRaw) || 2,
+    children: childAges.length ? childAges.join(',') : undefined,
+    boardCode: toSpecialsBoard(p.meal),
+    category: p.cat,
+    maxPrice,
+  });
 }
 
 export interface TravianetCruiseParams {
@@ -123,7 +134,7 @@ export interface TravianetCruiseParams {
 }
 
 export function travianetCruiseUrl(_p: TravianetCruiseParams = {}): string {
-  return travianetBookingUrl({ view: 'region', ngn: 'package' });
+  return CRUISE_URL;
 }
 
 export interface TravianetOption {
@@ -145,33 +156,26 @@ export type TravianetOptions = Omit<TravianetBookingParams, 'cntry' | 'rgn' | 'h
 
 /** Buchungsstrecke für ein Land (z. B. spanien) */
 export function travianetCountryUrl(countrySlug: string, o: TravianetOptions = {}): string {
-  return travianetBookingUrl({ view: 'region', cntry: countryMap[countrySlug], ...o });
+  return travianetBookingUrl({ view: 'region', regionId: specialsRegionIdForCountry(countrySlug), ...o });
 }
 
 /** Buchungsstrecke für eine Region (z. B. mallorca) */
 export function travianetRegionUrl(regionSlug: string, o: TravianetOptions = {}): string {
-  const ref = regionMap[regionSlug];
-  if (!ref) return travianetBookingUrl({ view: 'region', ...o });
-  return travianetBookingUrl({
-    view: ref.rgn ? 'hotel' : 'region',
-    cntry: ref.cntry,
-    rgn: ref.rgn || undefined,
-    ...o,
-  });
+  return travianetBookingUrl({ view: 'hotel', regionId: specialsRegionIdForRegion(regionSlug), ...o });
 }
 
 /** Buchungsstrecke für ein konkretes Hotel (Region vorbelegt, Hotelname als Filter) */
 export function travianetHotelUrl(
-  hotel: { name: string; regionSlug?: string; countrySlug?: string },
+  hotel: { name: string; regionSlug?: string; countrySlug?: string; giataId?: string | number },
   o: TravianetOptions = {},
 ): string {
-  const ref = hotel.regionSlug ? regionMap[hotel.regionSlug] : undefined;
-  const cntry = ref?.cntry ?? (hotel.countrySlug ? countryMap[hotel.countrySlug] : undefined);
+  const regionId =
+    specialsRegionIdForRegion(hotel.regionSlug) ?? specialsRegionIdForCountry(hotel.countrySlug);
   return travianetBookingUrl({
     view: 'hotel',
-    cntry,
-    rgn: ref?.rgn || undefined,
+    regionId,
     htln: hotel.name,
+    giataId: hotel.giataId ? String(hotel.giataId) : undefined,
     ...o,
   });
 }
@@ -286,9 +290,15 @@ export function mapDaysToDur(days: string | number): string {
   return '14';
 }
 
+/**
+ * Browser-Suchmasken bauen weiterhin Links im alten Format und öffnen sie über /buchen/?url=…;
+ * /buchen/ übersetzt sie sofort in einen specials.de-Deeplink (kein iFrame).
+ */
+export const LEGACY_LINK_BASE = 'https://partner-app.tbe2.io/index.html';
+
 export const TRAVIANET_CLIENT_CONFIG = {
-  baseUrl: TRAVIANET_BASE_URL,
-  id: TRAVIANET_AFFILIATE_ID,
+  baseUrl: LEGACY_LINK_BASE,
+  id: 'A-30562-0',
   countryMap,
   regionMap,
 };
