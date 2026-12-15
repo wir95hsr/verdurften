@@ -3,6 +3,7 @@ import { buildUrlsetXml } from '../../lib/sitemaps';
 import { SITE_URL } from '../../lib/travel';
 import { CURATED_COMPARISONS } from '../../lib/travelTools';
 import { TRACKED_DESTINATIONS } from '../../lib/priceView';
+import { CLIMATE, MONTH_SLUGS } from '../../lib/climate';
 import { FEDERAL_STATES, getAllTripHolidayPages } from '../../lib/schoolHolidays';
 
 export const GET: APIRoute = () => {
@@ -11,6 +12,11 @@ export const GET: APIRoute = () => {
     // Phase 2: Preis-Radar und Ferien-Seiten
     `${SITE_URL}/preise/`,
     ...TRACKED_DESTINATIONS.map((d) => `${SITE_URL}${d.priceUrl}`),
+    // Phase 3: Reisezeit je Ziel und Monat (nur Ziele mit Klimadaten aus geprüfter Quelle)
+    ...TRACKED_DESTINATIONS.filter((d) => CLIMATE[d.slug]).flatMap((d) => [
+      `${SITE_URL}/reisezeit/${d.slug}/`,
+      ...MONTH_SLUGS.map((m) => `${SITE_URL}/reisezeit/${d.slug}/${m}/`),
+    ]),
     `${SITE_URL}/ferien/`,
     ...FEDERAL_STATES.map((s) => `${SITE_URL}/ferien/${s.slug}/`),
     ...getAllTripHolidayPages()

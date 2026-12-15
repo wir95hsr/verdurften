@@ -1,0 +1,61 @@
+---
+/** Phase 3: Preisalarm-Formular. Wird nur angezeigt, wenn ein Mail-Dienst eingerichtet ist. */
+import { isAlertEnabled, type AlertEnv } from '../../lib/priceAlert';
+interface Props {
+  regionSlug: string;
+  regionName: string;
+  suggestedPrice?: number;
+}
+const { regionSlug, regionName, suggestedPrice } = Astro.props;
+const env = (Astro.locals as { runtime?: { env?: AlertEnv } })?.runtime?.env;
+const enabled = isAlertEnabled(env);
+const suggestion = suggestedPrice ? Math.max(100, Math.floor((suggestedPrice * 0.9) / 10) * 10) : 400;
+---
+{enabled && (
+  <div class="rounded-2xl border border-coral-400/30 bg-coral-50 p-5" data-price-alert>
+    <h2 class="font-display text-xl font-extrabold text-ocean-900">🔔 Preisalarm für {regionName}</h2>
+    <p class="mt-1 text-sm text-ocean-900/70">Wir schreiben dir, sobald eine Woche {regionName} höchstens deinen Wunschpreis kostet. Kostenlos, jederzeit abbestellbar.</p>
+    <form class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_140px_auto]" data-region={regionSlug}>
+      <input name="email" type="email" required placeholder="deine@email.de" autocomplete="email" class="h-11 rounded-xl border border-ocean-900/15 bg-white px-3 text-sm" />
+      <label class="flex h-11 items-center gap-1 rounded-xl border border-ocean-900/15 bg-white px-3 text-sm">
+        <span class="sr-only">Wunschpreis</span>bis
+        <input name="maxPrice" type="number" min="100" max="10000" step="10" value={suggestion} required class="w-full bg-transparent outline-none" /> €
+      </label>
+      <button type="submit" class="h-11 rounded-xl bg-coral-500 px-5 text-sm font-extrabold text-white hover:bg-coral-600">Alarm anlegen</button>
+      <input name="website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+      <label class="flex items-start gap-2 text-xs text-ocean-900/70 sm:col-span-3">
+        <input name="consent" type="checkbox" required class="mt-0.5" />
+        <span>Ich möchte per E-Mail benachrichtigt werden. Meine Adresse wird nur dafür gespeichert und nach dem Abbestellen nicht mehr genutzt. Details in der <a href="/datenschutz/" class="underline">Datenschutzerklärung</a>.</span>
+      </label>
+      <p class="text-sm font-bold sm:col-span-3" data-msg role="status"></p>
+    </form>
+  </div>
+)}
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-price-alert] form').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const msg = form.querySelector('[data-msg]') as HTMLElement;
+      msg.textContent = 'Wird gesendet …';
+      try {
+        const res = await fetch('/api/preisalarm/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: fd.get('email'),
+            maxPrice: fd.get('maxPrice'),
+            region: form.dataset.region,
+            consent: fd.get('consent') === 'on',
+            website: fd.get('website'),
+          }),
+        });
+        const data = await res.json();
+        msg.textContent = data.ok ? 'Fast geschafft: Bitte bestätige den Link in der Mail, die wir dir gerade geschickt haben.' : data.error || 'Das hat nicht geklappt.';
+        if (data.ok) form.reset();
+      } catch {
+        msg.textContent = 'Das hat nicht geklappt. Bitte versuche es später.';
+      }
+    });
+  });
+</script>
