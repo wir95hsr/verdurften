@@ -4,6 +4,7 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import DealCard from '../../../components/DealCard.astro';
 import HotelCard from '../../../components/HotelCard.astro';
 import NativeBookingBar from '../../../components/NativeBookingBar.astro';
+import OperatorCompare from '../../../components/prices/OperatorCompare.astro';
 import { TRAVIANET_CLIENT_CONFIG, travianetHotelUrl } from '../../../utils/travianet';
 import {
   applyEdgeCacheHeaders,
@@ -49,6 +50,10 @@ const similarHotels = getHotelsByRegion(hotel.regionSlug)
     h.priceFrom <= hotel.priceFrom * 1.5,
   )
   .slice(0, 3);
+
+// GIATA-ID für den Veranstalter-Vergleich (Feld oder Endung des Slugs)
+const hotelGiataId = String((hotel as { giataId?: string | number }).giataId ?? hotel.slug.match(/-(\d{2,10})$/)?.[1] ?? '');
+const operatorBookingUrl = travianetHotelUrl({ name: hotel.name, regionSlug: region.slug, countrySlug: country.slug, giataId: hotelGiataId || undefined });
 
 const departureAirports = getHotelDepartureAirports(hotel);
 const boardOptions = getHotelBoardOptionsWithSurcharge(hotel);
@@ -222,6 +227,8 @@ const isHotelQuality = isQualityHotel(hotel);
             ))}
           </div>
         </div>
+
+        <OperatorCompare giataId={hotelGiataId} hotelName={hotel.name} bookingUrl={operatorBookingUrl} />
 
         <!-- Room Categories (Connected to Reiserechner) -->
         <div class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8">

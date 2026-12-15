@@ -5,6 +5,10 @@ import { syncMonthPricesToD1, syncTopOffersToD1, type D1Database } from './lib/l
 import { checkPriceAlerts, type AlertEnv } from './lib/priceAlert';
 import type { PriceDb } from './lib/priceData';
 import { getTrackedDestination } from './lib/priceView';
+import { syncOperatorPricesToD1 } from './lib/operatorPrices';
+
+/** Eigener Cron für den Veranstalter-Vergleich, damit jeder Lauf unter dem Abruf-Limit je Aufruf bleibt. */
+const OPERATOR_CRON = '45 */3 * * *';
 
 interface WorkerEnv extends AlertEnv {
   DB?: D1Database;
@@ -47,6 +51,21 @@ export function createExports(manifest: SSRManifest) {
           return;
         }
         const db = env.DB;
+        if (controller.cron === OPERATOR_CRON) {
+          context.waitUntil(
+            syncOperatorPricesToD1(db as unknown as PriceDb, controller.scheduledTime || Date.now())
+              .then((r) => console.log(JSON.stringify({ event: 'operator_prices_saved', ...r })))
+              .catch((err) => {
+                console.error(
+                  JSON.stringify({
+                    event: 'operator_prices_error',
+                    message: err instanceof Error ? err.message : String(err),
+                  }),
+                );
+              }),
+          );
+          return;
+        }
         context.waitUntil(
           (async () => {
             await syncTopOffersToD1(db).catch((err) => {

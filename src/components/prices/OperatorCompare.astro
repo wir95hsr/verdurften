@@ -1,0 +1,84 @@
+---
+/**
+ * Live-Vergleich: dasselbe Hotel bei allen Reiseveranstaltern, die es über specials.de anbieten.
+ * Lädt erst im Browser (kein Bremsklotz für die Seite), Daten aus /api/veranstalter-vergleich/.
+ */
+interface Props {
+  giataId: string;
+  hotelName: string;
+  bookingUrl: string;
+}
+const { giataId, hotelName, bookingUrl } = Astro.props;
+const cfg = { giataId, bookingUrl };
+---
+
+{giataId && (
+  <div id="operator-compare" class="rounded-3xl border border-ocean-900/10 bg-white p-6 sm:p-8" data-giata={giataId}>
+    <h2 class="font-display text-2xl font-extrabold text-ocean-900">Veranstalter-Vergleich</h2>
+    <p class="mt-1 text-sm text-ocean-900/70">
+      {hotelName} wird von mehreren Reiseveranstaltern angeboten. Wir fragen jeden einzeln ab und zeigen den günstigsten Preis je Veranstalter.
+    </p>
+    <div id="operator-compare-body" class="mt-4 text-sm text-ocean-900/70">Preise werden abgefragt …</div>
+    <p class="mt-3 text-[11px] text-ocean-900/55">
+      Pauschalreise inkl. Flug, 7 Nächte, 2 Erwachsene, Preis pro Person, Abreise in 7 bis 45 Tagen. Verpflegung und Termin können je Veranstalter abweichen. Quelle: specials.de (Traffics-Datenpool). Der verbindliche Preis steht in der Buchung.
+    </p>
+  </div>
+)}
+
+<script is:inline define:vars={{ cfg }}>
+  (function () {
+    var box = document.getElementById('operator-compare-body');
+    if (!box || !cfg.giataId) return;
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function eur(n) {
+      return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+    }
+    var started = false;
+    function load() {
+      if (started) return;
+      started = true;
+      fetch('/api/veranstalter-vergleich/?giata=' + encodeURIComponent(cfg.giataId))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok || !d.offers || d.offers.length === 0) {
+            box.textContent = 'Gerade findet keiner der Veranstalter ein Angebot im Zeitraum. Prüfe andere Termine direkt in der Buchung.';
+            return;
+          }
+          var min = d.offers[0].price;
+          var max = d.offers[d.offers.length - 1].price;
+          var rows = d.offers.map(function (o, i) {
+            var diff = o.price - min;
+            return '<tr class="border-t border-ocean-900/10">' +
+              '<td class="py-2 pr-3 font-bold text-ocean-900">' + (i === 0 ? '🏆 ' : '') + esc(o.name) +
+                ' <span class="text-[10px] font-normal text-ocean-900/45">' + esc(o.code) + '</span></td>' +
+              '<td class="py-2 pr-3 text-xs">' + esc(o.board) + (o.from ? '<br><span class="text-ocean-900/55">' + esc(o.from) + ' – ' + esc(o.to) + '</span>' : '') + '</td>' +
+              '<td class="py-2 text-right font-display font-extrabold text-ocean-900 tabular-price">' + eur(o.price) +
+                (diff > 0 ? '<br><span class="text-[11px] font-semibold text-coral-600">+' + eur(diff) + '</span>' : '<br><span class="text-[11px] font-semibold text-lagoon-600">günstigster</span>') + '</td>' +
+            '</tr>';
+          }).join('');
+          var head = d.offers.length > 1
+            ? '<p class="mb-2 text-sm font-semibold text-ocean-900">' + d.offers.length + ' Veranstalter verglichen. Unterschied zwischen günstigstem und teuerstem: <strong>' + eur(max - min) + ' p. P.</strong></p>'
+            : '<p class="mb-2 text-sm font-semibold text-ocean-900">Gerade bietet nur ein Veranstalter dieses Hotel im Zeitraum an.</p>';
+          box.innerHTML = head +
+            '<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-[11px] uppercase tracking-wide text-ocean-900/55"><th class="pb-1">Veranstalter</th><th class="pb-1">Verpflegung / Termin</th><th class="pb-1 text-right">p. P.</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+            '<a href="' + esc(cfg.bookingUrl) + '" rel="sponsored noopener" class="mt-4 flex h-11 w-full items-center justify-center rounded-xl bg-coral-500 text-sm font-extrabold text-white hover:bg-coral-600">Alle Veranstalter in der Buchung ansehen →</a>';
+        })
+        .catch(function () {
+          box.textContent = 'Der Vergleich ist gerade nicht erreichbar. Bitte später erneut versuchen.';
+        });
+    }
+    var root = document.getElementById('operator-compare');
+    if ('IntersectionObserver' in window && root) {
+      var io = new IntersectionObserver(function (es) {
+        if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); }
+      }, { rootMargin: '400px' });
+      io.observe(root);
+    } else {
+      load();
+    }
+  })();
+</script>

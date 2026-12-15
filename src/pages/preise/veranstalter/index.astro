@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { applyEdgeCacheHeaders, getD1FromLocals } from '../../../lib/d1Catalog';
+import { formatObservedAt, type PriceDb } from '../../../lib/priceData';
+import {
+  buildOperatorIndex,
+  getRecentOperatorRows,
+  getRecentSpreadRows,
+  mergeOperatorRows,
+  mergeSpreadRows,
+  parseBest,
+} from '../../../lib/operatorPrices';
+import { operatorName } from '../../../lib/operators';
+import { TRACKED_DESTINATIONS } from '../../../lib/priceView';
+import { SITE_URL, formatPrice } from '../../../lib/travel';
+
+applyEdgeCacheHeaders(Astro.response, 0, 1800);
+const db = getD1FromLocals(Astro.locals) as unknown as PriceDb | undefined;
+const [opRows, spreadRows] = await Promise.all([getRecentOperatorRows(db, 4), getRecentSpreadRows(db, 4)]);
+
+const index = buildOperatorIndex(opRows).filter((e) => e.compared >= 3);
+const destRows = TRACKED_DESTINATIONS.map((dest) => {
+  const ops = mergeOperatorRows(opRows.filter((r) => r.region_slug === dest.slug));
+  const spread = mergeSpreadRows(spreadRows.filter((r) => r.region_slug === dest.slug));
+  return { dest, ops, spread, best: parseBest(spread?.best_json) };
+})
+  .filter((r) => r.ops.length > 0)
+  .sort((a, b) => (b.spread?.avg_spread_pct ?? 0) - (a.spread?.avg_spread_pct ?? 0));
+
+const totalCompared = destRows.reduce((s, r) => s + (r.spread?.hotels_compared ?? 0), 0);
+const avgSpreadPct = totalCompared
+  ? Math.round((destRows.reduce((s, r) => s + (r.spread?.avg_spread_pct ?? 0) * (r.spread?.hotels_compared ?? 0), 0) / totalCompared) * 10) / 10
+  : 0;
+const avgSpreadEur = totalCompared
+  ? Math.round(destRows.reduce((s, r) => s + (r.spread?.avg_spread_eur ?? 0) * (r.spread?.hotels_compared ?? 0), 0) / totalCompared)
+  : 0;
+const latestObserved = opRows.reduce((acc, r) => (r.observed_at > acc ? r.observed_at : acc), '');
+const enoughData = destRows.length >= 3 && totalCompared >= 20;
+const pct = (n: number) => String(n).replace('.', ',');
+---
+
+<BaseLayout
+  title="Veranstalter-Vergleich: Welcher Reiseveranstalter ist am günstigsten? | verduften.de"
+  description="Eigene Messung: Wir fragen dieselben Hotels bei bis zu 10 Reiseveranstaltern je Ziel ab und zeigen, wer wie oft am günstigsten ist und wie weit die Preise für dasselbe Hotel auseinanderliegen."
+  noindex={!enoughData}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'Dataset', name: 'verduften Veranstalter-Index', url: `${SITE_URL}/preise/veranstalter/`, creator: { '@type': 'Organization', name: 'verduften.de' } })} />
+  </Fragment>
+  <section class="bg-ocean-950 text-white">
+    <div class="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 lg:px-8">
+      <Breadcrumbs dark items={[{ label: 'Startseite', href: '/' }, { label: 'Preis-Radar', href: '/preise/' }, { label: 'Veranstalter-Vergleich' }]} />
+      <h1 class="mt-4 max-w-3xl font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Gleiches Hotel, anderer Preis: der Veranstalter-Vergleich</h1>
+      <p class="mt-3 max-w-2xl text-base text-white/80 sm:text-lg">
+        {totalCompared > 0
+          ? `Bei ${totalCompared} Hotels, die mehrere Veranstalter mit gleicher Verpflegung anbieten, lagen die Preise im Schnitt ${formatPrice(avgSpreadEur)} (${pct(avgSpreadPct)} %) pro Person auseinander.`
+          : 'Wir fragen je Urlaubsziel bis zu 10 Reiseveranstalter einzeln ab und vergleichen die Preise für dieselben Hotels.'}
+      </p>
+      {latestObserved && <p class="mt-2 text-xs text-white/60">Stand: {formatObservedAt(latestObserved)}. Quelle der Rohpreise: specials.de (Traffics-Datenpool).</p>}
+    </div>
+  </section>
+
+  {!enoughData && (
+    <section class="mx-auto max-w-3xl px-4 pt-10 sm:px-6 lg:px-8">
+      <p class="rounded-2xl border border-ocean-900/10 bg-white p-5 text-sm text-ocean-900/75">
+        Die Messung läuft. Alle 3 Stunden kommen zwei Ziele dazu, nach gut einem Tag sind alle {TRACKED_DESTINATIONS.length} Ziele erfasst.
+      </p>
+    </section>
+  )}
+
+  {index.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+      <h2 class="font-display text-2xl font-extrabold text-ocean-900">Wer ist am häufigsten am günstigsten?</h2>
+      <div class="mt-4 overflow-x-auto rounded-2xl border border-ocean-900/10 bg-white">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="bg-sand-100 text-xs uppercase tracking-wide text-ocean-900/60">
+            <tr><th class="px-4 py-3">Veranstalter</th><th class="px-4 py-3">Am günstigsten</th><th class="px-4 py-3">Ø über Bestpreis je Ziel</th><th class="px-4 py-3">Ziele</th><th class="px-4 py-3">Hotels</th></tr>
+          </thead>
+          <tbody>
+            {index.map((e, i) => (
+              <tr class="border-t border-ocean-900/5">
+                <td class="px-4 py-2.5 font-bold">{i === 0 && '🏆 '}{operatorName(e.code)} <span class="text-[10px] font-normal text-ocean-900/45">{e.code}</span></td>
+                <td class="px-4 py-2.5"><span class="font-display text-lg font-extrabold">{e.winRate} %</span> <span class="text-xs text-ocean-900/55">({e.wins} von {e.compared})</span></td>
+                <td class="px-4 py-2.5">{e.avgPremiumPct > 0 ? `+${pct(e.avgPremiumPct)} %` : 'Bestpreis'}</td>
+                <td class="px-4 py-2.5">{e.regions}</td>
+                <td class="px-4 py-2.5">{e.hotels}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  {destRows.length > 0 && (
+    <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+      <h2 class="font-display text-2xl font-extrabold text-ocean-900">Preisunterschiede je Ziel</h2>
+      <div class="mt-4 overflow-x-auto rounded-2xl border border-ocean-900/10 bg-white">
+        <table class="w-full min-w-[720px] text-left text-sm">
+          <thead class="bg-sand-100 text-xs uppercase tracking-wide text-ocean-900/60">
+            <tr><th class="px-4 py-3">Ziel</th><th class="px-4 py-3">Günstigster Veranstalter</th><th class="px-4 py-3">Ø Unterschied gleiches Hotel</th><th class="px-4 py-3">Größter Unterschied</th></tr>
+          </thead>
+          <tbody>
+            {destRows.map((r) => (
+              <tr class="border-t border-ocean-900/5 align-top">
+                <td class="px-4 py-2.5"><a href={r.dest.priceUrl} class="font-bold hover:text-coral-500">{r.dest.flag} {r.dest.name}</a><span class="block text-xs text-ocean-900/55">{r.ops.length} Veranstalter</span></td>
+                <td class="px-4 py-2.5">{operatorName(r.ops[0].operator_code)}: <strong>{formatPrice(r.ops[0].min_price)}</strong></td>
+                <td class="px-4 py-2.5">{r.spread && r.spread.hotels_compared > 0 ? <><strong>{formatPrice(r.spread.avg_spread_eur)}</strong> ({pct(r.spread.avg_spread_pct)} %, {r.spread.hotels_compared} Hotels)</> : '–'}</td>
+                <td class="px-4 py-2.5 text-xs">{r.best ? <>{r.best.hotel}: {formatPrice(r.best.cheapPrice)} bei {operatorName(r.best.cheapCode)}, {formatPrice(r.best.dearPrice)} bei {operatorName(r.best.dearCode)}</> : '–'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  <section class="mx-auto max-w-3xl px-4 pb-4 pt-10 sm:px-6 lg:px-8">
+    <h2 class="font-display text-xl font-extrabold text-ocean-900">Methode</h2>
+    <p class="mt-2 text-sm leading-relaxed text-ocean-900/75">
+      Je Ziel fragen wir die bis zu 10 Veranstalter mit den meisten Hotels einzeln über die Such-Schnittstelle unseres Partners specials.de ab: Pauschalreise inkl. Flug ab Deutschland, 7 Nächte, 2 Erwachsene, Abreise in 7 bis 45 Tagen, günstigster Preis pro Person je Hotel.
+      Verglichen wird ein Hotel nur, wenn mindestens zwei Veranstalter es mit derselben Verpflegung anbieten. Termin und Abflughafen können abweichen.
+      „Am günstigsten“ zählt, wie oft ein Veranstalter bei diesen Hotels den niedrigsten Preis hatte. Jedes Ziel wird etwa alle 30 Stunden neu gemessen.
+      Kürzel, deren Veranstalter wir nicht sicher zuordnen können, zeigen wir als Kürzel. Medien dürfen die Zahlen mit Quellenangabe „verduften.de Veranstalter-Index“ und Link verwenden.
+    </p>
+    <p class="mt-4 text-sm"><a href="/preise/" class="font-bold text-coral-600 hover:underline">← Zum Preis-Radar</a></p>
+  </section>
+</BaseLayout>

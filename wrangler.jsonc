@@ -17,13 +17,13 @@
     }
   ],
   // Variablen hier statt im Dashboard: jeder Deploy aus GitHub ersetzt Dashboard-Variablen.
-  // ENABLE_LIVE_SYNC_CRON: "false" setzen, um den Schnäppchen-Sync (alle 3 Std.) abzuschalten.
+  // ENABLE_LIVE_SYNC_CRON: "false" setzen, um den Schnäppchen-Sync (alle 3 Std.) und den Veranstalter-Vergleich (:45) abzuschalten.
   // Geheimnisse (z. B. SPECIALS_ACCESS_KEY) nur per `wrangler secret put`, nie hier.
   "vars": {
     "ENABLE_LIVE_SYNC_CRON": "true"
   },
   "triggers": {
-    "crons": ["15 */3 * * *"]
+    "crons": ["15 */3 * * *", "45 */3 * * *"]
   },
   "observability": {
     "enabled": true,
