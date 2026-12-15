@@ -11,6 +11,7 @@ export const GET: APIRoute = () => {
   const urls = [
     // Phase 2: Preis-Radar und Ferien-Seiten
     `${SITE_URL}/preise/`,
+    `${SITE_URL}/preise/ferienaufschlag/`,
     ...TRACKED_DESTINATIONS.map((d) => `${SITE_URL}${d.priceUrl}`),
     // Phase 3: Reisezeit je Ziel und Monat (nur Ziele mit Klimadaten aus geprüfter Quelle)
     ...TRACKED_DESTINATIONS.filter((d) => CLIMATE[d.slug]).flatMap((d) => [
