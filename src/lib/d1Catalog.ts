@@ -35,7 +35,8 @@ export function getD1FromLocals(locals: unknown): D1DatabaseLike | undefined {
   return runtime?.env?.DB;
 }
 
-export function applyEdgeCacheHeaders(response: { headers: Headers }, maxAge = 1800, sMaxAge = 3600): void {
+// Browser-Cache 0: neue Deployments sind sofort sichtbar; Edge (s-maxage) bleibt.
+export function applyEdgeCacheHeaders(response: { headers: Headers }, maxAge = 0, sMaxAge = 3600): void {
   response.headers.set(
     'Cache-Control',
     `public, max-age=${maxAge}, s-maxage=${sMaxAge}, stale-while-revalidate=7200`,
