@@ -5,6 +5,7 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { applyEdgeCacheHeaders } from '../../../lib/d1Catalog';
 import { SITE_URL, formatPrice, hasSourcedCountryPrice } from '../../../lib/travel';
 import { MONTHS_META, getWarmDestinationsForMonth } from '../../../lib/travelTools';
+import { travianetCountryUrl } from '../../../utils/travianet';
 
 const monthSlug = Astro.params.monat ?? '';
 const monthMeta = MONTHS_META.find((m) => m.slug === monthSlug);
@@ -97,7 +98,8 @@ const schema = {
               <PriceFrom price={item.country.startingPrice} sourced={hasSourcedCountryPrice(item.country)} />
             </span>
             <a
-              href={`/urlaub/${item.country.slug}/`}
+              href={travianetCountryUrl(item.country.slug)}
+              rel="sponsored"
               class="rounded-xl bg-ocean-950 px-3.5 py-2 text-xs font-bold text-white hover:bg-coral-500"
             >
               Urlaub buchen →
