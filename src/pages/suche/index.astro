@@ -614,6 +614,44 @@ import { AIRPORTS } from '../../lib/travel';
               .join('');
           }
 
+          const mealCode = state.boards.includes('All Inclusive')
+            ? 'AI'
+            : state.boards.includes('Halbpension')
+              ? 'HB'
+              : state.boards.includes('Frühstück')
+                ? 'BF'
+                : state.boards.includes('Ohne')
+                  ? 'OS'
+                  : '';
+          const buildLiveOfferUrl = (baseOfferUrl) => {
+            if (!baseOfferUrl) return '/buchen/';
+            try {
+              if (baseOfferUrl.startsWith('/buchen/')) {
+                // Filter der Suche in den Partner-Link (specials.de) übernehmen
+                const outer = new URL(baseOfferUrl, window.location.origin);
+                const inner = new URL(outer.searchParams.get('url') || '');
+                const boardMap = { AI: 'AI', HB: 'HP', BF: 'UF', OS: 'OV', FB: 'VP' };
+                if (state.airport && /^[A-Za-z]{3}$/.test(state.airport)) inner.searchParams.set('departures', state.airport.toUpperCase());
+                if (state.days) inner.searchParams.set('duration', `${state.days}-${state.days}`);
+                if (mealCode && boardMap[mealCode]) inner.searchParams.set('boardCode', boardMap[mealCode]);
+                if (state.travelers) inner.searchParams.set('adults', String(state.travelers));
+                outer.searchParams.set('url', inner.toString());
+                return outer.pathname + outer.search;
+              }
+              const [prefix, hash] = baseOfferUrl.split('#');
+              if (!hash) return baseOfferUrl;
+              const [route, qs] = hash.split('?');
+              const sp = new URLSearchParams(qs || '');
+              if (state.airport) sp.set('dep', state.airport);
+              if (state.days) sp.set('dur', String(state.days));
+              if (mealCode) sp.set('meal', mealCode);
+              if (state.travelers) sp.set('trvlr', String(state.travelers));
+              return `${prefix}#${route}?${sp.toString()}`;
+            } catch (_) {
+              return baseOfferUrl;
+            }
+          };
+
           // Render Deals
           if (dealsSection && dealsGrid && dealsCount) {
             dealsCount.textContent = String(matchedDeals.length);
@@ -622,7 +660,7 @@ import { AIRPORTS } from '../../lib/travel';
             dealsGrid.innerHTML = matchedDeals
               .map((d) => {
                 const totalPrice = d.adjustedPrice * state.travelers;
-                const offerHref = d.offerUrl;
+                const offerHref = buildLiveOfferUrl(d.offerUrl);
                 const favJson = esc(JSON.stringify({
                   id: `deal:${d.slug}`,
                   type: 'deal',
@@ -671,7 +709,7 @@ import { AIRPORTS } from '../../lib/travel';
                           <div class="text-[11px] font-semibold text-ocean-900/60">Gesamt (${state.travelers} Pers.): ${fmt(totalPrice)}</div>
                         </div>
                         <div class="flex flex-col gap-1.5">
-                          <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-coral-500 px-3.5 py-2 text-center font-display text-xs font-bold text-white hover:bg-coral-600">Zum Deal ↗</a>
+                          <a href="${offerHref}" rel="sponsored" class="rounded-xl bg-coral-500 px-3.5 py-2 text-center font-display text-xs font-bold text-white hover:bg-coral-600">Zum Deal →</a>
                           <a href="${offerHref}" rel="sponsored" class="text-center text-[11px] font-bold text-lagoon-600 hover:underline">Jetzt Reise buchen ↗</a>
                         </div>
                       </div>
@@ -685,43 +723,6 @@ import { AIRPORTS } from '../../lib/travel';
           if (hotelsSection && hotelsGrid && hotelsCount) {
             hotelsCount.textContent = String(matchedHotels.length);
             hotelsSection.classList.toggle('hidden', matchedHotels.length === 0);
-            const mealCode = state.boards.includes('All Inclusive')
-              ? 'AI'
-              : state.boards.includes('Halbpension')
-                ? 'HB'
-                : state.boards.includes('Frühstück')
-                  ? 'BF'
-                  : state.boards.includes('Ohne')
-                    ? 'OS'
-                    : '';
-            const buildLiveOfferUrl = (baseOfferUrl) => {
-              if (!baseOfferUrl) return '/buchen/';
-              try {
-                if (baseOfferUrl.startsWith('/buchen/')) {
-                  // Filter der Suche in den Partner-Link (specials.de) übernehmen
-                  const outer = new URL(baseOfferUrl, window.location.origin);
-                  const inner = new URL(outer.searchParams.get('url') || '');
-                  const boardMap = { AI: 'AI', HB: 'HP', BF: 'UF', OS: 'OV', FB: 'VP' };
-                  if (state.airport && /^[A-Za-z]{3}$/.test(state.airport)) inner.searchParams.set('departures', state.airport.toUpperCase());
-                  if (state.days) inner.searchParams.set('duration', `${state.days}-${state.days}`);
-                  if (mealCode && boardMap[mealCode]) inner.searchParams.set('boardCode', boardMap[mealCode]);
-                  if (state.travelers) inner.searchParams.set('adults', String(state.travelers));
-                  outer.searchParams.set('url', inner.toString());
-                  return outer.pathname + outer.search;
-                }
-                const [prefix, hash] = baseOfferUrl.split('#');
-                if (!hash) return baseOfferUrl;
-                const [route, qs] = hash.split('?');
-                const sp = new URLSearchParams(qs || '');
-                if (state.airport) sp.set('dep', state.airport);
-                if (state.days) sp.set('dur', String(state.days));
-                if (mealCode) sp.set('meal', mealCode);
-                if (state.travelers) sp.set('trvlr', String(state.travelers));
-                return `${prefix}#${route}?${sp.toString()}`;
-              } catch (_) {
-                return baseOfferUrl;
-              }
-            };
             hotelsGrid.innerHTML = matchedHotels
               .map((h) => {
                 const totalPrice = h.adjustedPrice * state.travelers;
