@@ -1,6 +1,6 @@
 ---
 import { BOARD_OPTIONS } from '../lib/travel';
-import { SPARTEN, TRAVIANET_AIRPORTS, TRAVIANET_CLIENT_CONFIG } from '../utils/travianet';
+import { SPARTEN, TRAVIANET_AIRPORTS, TRAVIANET_CLIENT_CONFIG, travianetSiteUrl } from '../utils/travianet';
 
 interface Props {
   variant?: 'hero' | 'compact';
@@ -104,6 +104,8 @@ const CHILD_AGE_OPTIONS = Array.from({ length: 18 }, (_, i) => i);
     data-hero-booking={isHero ? '1' : '0'}
     data-base-url={TRAVIANET_CLIENT_CONFIG.baseUrl}
     data-affiliate-id={TRAVIANET_CLIENT_CONFIG.id}
+    data-fewo-url={travianetSiteUrl('fewo')}
+    data-car-url={travianetSiteUrl('mw')}
     class:list={[
       isHero
         ? 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end'
@@ -541,6 +543,14 @@ const CHILD_AGE_OPTIONS = Array.from({ length: 18 }, (_, i) => i);
           }
           const trvlr = childAges.length > 0 ? `${adults},${childAges.join(',')}` : adults;
 
+          // Buchen führt immer in die Buchung (specials.de unter /buchen/), nicht auf unsere Übersichten
+          if (sparte === 'ferienhaeuser' || sparte === 'mietwagen') {
+            const direct = heroForm.getAttribute(sparte === 'mietwagen' ? 'data-car-url' : 'data-fewo-url');
+            if (direct) {
+              window.location.href = direct;
+              return;
+            }
+          }
           if (['kreuzfahrten', 'ferienhaeuser', 'mietwagen', 'parken-am-flughafen'].includes(sparte)) {
             window.location.href = selectedPath || '/suche/';
             return;

@@ -672,7 +672,7 @@ import { AIRPORTS } from '../../lib/travel';
                         </div>
                         <div class="flex flex-col gap-1.5">
                           <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-coral-500 px-3.5 py-2 text-center font-display text-xs font-bold text-white hover:bg-coral-600">Zum Deal ↗</a>
-                          <a href="${offerHref}" target="_blank" rel="noopener noreferrer" class="text-center text-[11px] font-bold text-lagoon-600 hover:underline">Jetzt Reise buchen ↗</a>
+                          <a href="${offerHref}" rel="sponsored" class="text-center text-[11px] font-bold text-lagoon-600 hover:underline">Jetzt Reise buchen ↗</a>
                         </div>
                       </div>
                     </div>
@@ -695,8 +695,20 @@ import { AIRPORTS } from '../../lib/travel';
                     ? 'OS'
                     : '';
             const buildLiveOfferUrl = (baseOfferUrl) => {
-              if (!baseOfferUrl) return '/suche/';
+              if (!baseOfferUrl) return '/buchen/';
               try {
+                if (baseOfferUrl.startsWith('/buchen/')) {
+                  // Filter der Suche in den Partner-Link (specials.de) übernehmen
+                  const outer = new URL(baseOfferUrl, window.location.origin);
+                  const inner = new URL(outer.searchParams.get('url') || '');
+                  const boardMap = { AI: 'AI', HB: 'HP', BF: 'UF', OS: 'OV', FB: 'VP' };
+                  if (state.airport && /^[A-Za-z]{3}$/.test(state.airport)) inner.searchParams.set('departures', state.airport.toUpperCase());
+                  if (state.days) inner.searchParams.set('duration', `${state.days}-${state.days}`);
+                  if (mealCode && boardMap[mealCode]) inner.searchParams.set('boardCode', boardMap[mealCode]);
+                  if (state.travelers) inner.searchParams.set('adults', String(state.travelers));
+                  outer.searchParams.set('url', inner.toString());
+                  return outer.pathname + outer.search;
+                }
                 const [prefix, hash] = baseOfferUrl.split('#');
                 if (!hash) return baseOfferUrl;
                 const [route, qs] = hash.split('?');
@@ -773,7 +785,7 @@ import { AIRPORTS } from '../../lib/travel';
                           <a href="${h.url}" target="_blank" rel="noopener noreferrer" class="block w-full rounded-xl bg-ocean-900 px-3 py-2.5 text-center font-display text-xs font-bold text-white transition hover:bg-ocean-800">
                             Hotel &amp; Reiserechner ↗
                           </a>
-                          <a href="${offerHref}" target="_blank" rel="noopener noreferrer" class="block w-full rounded-xl bg-coral-500 px-3 py-2 text-center font-display text-xs font-bold text-white transition hover:bg-coral-600">
+                          <a href="${offerHref}" rel="sponsored" class="block w-full rounded-xl bg-coral-500 px-3 py-2 text-center font-display text-xs font-bold text-white transition hover:bg-coral-600">
                             Jetzt Reise buchen ↗
                           </a>
                         </div>

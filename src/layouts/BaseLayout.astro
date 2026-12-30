@@ -20,7 +20,7 @@ import {
   regions,
   siteInfo,
 } from '../lib/travel';
-import { travianetHotelUrl } from '../utils/travianet';
+import { travianetHotelUrl, travianetSiteUrl } from '../utils/travianet';
 
 interface Props {
   title: string;
@@ -179,7 +179,7 @@ const escapeDeals = deals
                 <span class="font-display text-xs font-extrabold tracking-wider text-ocean-900/55 uppercase">
                   Alle {countries.length} Urlaubsländer &amp; {regions.length} Regionen
                 </span>
-                <a href="/suche/" class="text-xs font-bold text-coral-500 hover:underline">
+                <a href={travianetSiteUrl('pauschal')} rel="sponsored" class="text-xs font-bold text-coral-500 hover:underline">
                   Alle {hotels.length} Hotels direkt buchen →
                 </a>
               </div>
